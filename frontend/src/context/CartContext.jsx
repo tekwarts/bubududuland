@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { PARK_ZONES } from "../data/parkZones";
+import { useLocale } from "./LocaleContext";
 
 const CartContext = createContext(null);
 const STORAGE_KEY = "bubududuland_cart_v2";
@@ -39,6 +40,7 @@ function loadSavedIds() {
 }
 
 export function CartProvider({ children }) {
+  const { t, localize } = useLocale();
   const initial = useMemo(loadStoredCart, []);
   const [items, setItems] = useState(initial.items);
   const [isOpen, setIsOpen] = useState(false);
@@ -91,9 +93,9 @@ export function CartProvider({ children }) {
     if (promoCode === "GRANDTOUR20" && !passportComplete) {
       setPromoCode("");
       setPromoDiscountPct(0);
-      showToast("GRANDTOUR20 removed — collect all 5 Lands to re-unlock 20% off");
+      showToast(t("toast.grandRemoved"));
     }
-  }, [promoCode, passportComplete, showToast]);
+  }, [promoCode, passportComplete, showToast, t]);
 
   const addItem = useCallback(
     (product, variant, quantity = 1) => {
@@ -108,9 +110,9 @@ export function CartProvider({ children }) {
         }
         return [...prev, { product, variant, quantity }];
       });
-      showToast(`Added ${product.name} to your bag`);
+      showToast(t("toast.added", { name: localize(product).name }));
     },
-    [showToast]
+    [showToast, t, localize]
   );
 
   const updateQuantity = useCallback((productId, variantId, quantity) => {
@@ -135,6 +137,19 @@ export function CartProvider({ children }) {
     );
   }, []);
 
+  // Refresh saved cart lines with the live catalog (admin may have changed
+  // prices, variants, or removed an item since the cart was saved).
+  const syncWithCatalog = useCallback((catalog) => {
+    const byId = new Map(catalog.map((p) => [p.id, p]));
+    setItems((prev) =>
+      prev.flatMap((entry) => {
+        const product = byId.get(entry.product.id);
+        const variant = product?.variants.find((v) => v.id === entry.variant.id);
+        return product && variant ? [{ ...entry, product, variant }] : [];
+      })
+    );
+  }, []);
+
   const clearCart = useCallback(() => {
     setItems([]);
     setGiftNote("");
@@ -149,14 +164,14 @@ export function CartProvider({ children }) {
 
   const toggleSaved = useCallback(
     (product) => {
-      setSavedIds((prev) => {
-        const exists = prev.includes(product.id);
-        const next = exists ? prev.filter((id) => id !== product.id) : [...prev, product.id];
-        showToast(exists ? `Removed ${product.name} from saved` : `Saved ${product.name} to keepsakes`);
-        return next;
-      });
+      const exists = savedIds.includes(product.id);
+      setSavedIds((prev) =>
+        prev.includes(product.id) ? prev.filter((id) => id !== product.id) : [...prev, product.id]
+      );
+      const name = localize(product).name;
+      showToast(exists ? t("toast.unsaved", { name }) : t("toast.saved", { name }));
     },
-    [showToast]
+    [savedIds, showToast, t, localize]
   );
 
   const totals = useMemo(() => {
@@ -210,6 +225,7 @@ export function CartProvider({ children }) {
         updateQuantity,
         removeItem,
         clearCart,
+        syncWithCatalog,
         totals,
       }}
     >

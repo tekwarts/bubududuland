@@ -1,10 +1,11 @@
 import { Gift, Sparkles } from "lucide-react";
 import { useCart } from "../context/CartContext";
-import { formatUsd } from "../utils/format";
+import { useLocale } from "../context/LocaleContext";
 import ProductMockup from "./ProductMockup";
 
 export default function BundleBanner({ giftBoxProduct }) {
   const { addItem, setIsOpen } = useCart();
+  const { t, formatPrice } = useLocale();
 
   if (!giftBoxProduct) return null;
 
@@ -20,25 +21,26 @@ export default function BundleBanner({ giftBoxProduct }) {
           <div>
             <div className="hero-pill" style={{ marginBottom: 12 }}>
               <Sparkles size={14} />
-              <span>Best Value Gift • Save $15</span>
+              <span>
+                {t("bundle.pill", {
+                  amount: formatPrice(Math.max(0, (giftBoxProduct.compare_at_cents || 0) - giftBoxProduct.price_cents)),
+                })}
+              </span>
             </div>
             <h2 style={{ fontSize: "2rem", marginBottom: 12 }}>
-              The Couple&apos;s Souvenir Gift Trunk
+              {t("bundle.title")}
             </h2>
             <p style={{ color: "var(--cocoa-light)", lineHeight: 1.6, marginTop: 0, marginBottom: 20 }}>
-              Surprise your favorite person (or treat yourself!) with our curated pastel keepsake trunk:
-              <strong> Starlight Cocoa Mug</strong>, <strong>Cuddle Mochi Plush Pillow</strong>,
-              <strong> 6-Piece Vinyl Sticker Sheet</strong>, and a foil-stamped park map card.
-              Automatically unlocks <strong>Free Express Shipping</strong>!
+              {t("bundle.desc")}
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16 }}>
               <button type="button" className="btn-primary" onClick={handleAddBundle}>
                 <Gift size={18} />
-                <span>Add Gift Trunk — {formatUsd(giftBoxProduct.price_cents)}</span>
+                <span>{t("bundle.add", { price: formatPrice(giftBoxProduct.price_cents) })}</span>
               </button>
               {giftBoxProduct.compare_at_cents && (
                 <span style={{ fontWeight: 700, color: "var(--cocoa-light)", textDecoration: "line-through" }}>
-                  {formatUsd(giftBoxProduct.compare_at_cents)} value
+                  {t("bundle.value", { price: formatPrice(giftBoxProduct.compare_at_cents) })}
                 </span>
               )}
             </div>

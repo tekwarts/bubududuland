@@ -1,9 +1,12 @@
 import { Heart, ShoppingBag } from "lucide-react";
 import { useCart } from "../context/CartContext";
+import { useLocale } from "../context/LocaleContext";
 import { PARK_ZONES, ZONE_BY_ID } from "../data/parkZones";
+import LocaleSwitcher from "./LocaleSwitcher";
 
 export default function Navbar({ theme, onChangeTheme, savedOnly, onToggleSavedOnly }) {
   const { setIsOpen, totals, savedIds } = useCart();
+  const { t, formatPrice } = useLocale();
   const activeTheme = ZONE_BY_ID[theme] || PARK_ZONES[0];
 
   const handleSavedClick = () => {
@@ -14,54 +17,56 @@ export default function Navbar({ theme, onChangeTheme, savedOnly, onToggleSavedO
   return (
     <>
       <div className="announcement-bar">
-        Free Pastel Parcel Shipping over $50 • Stamp all 5 Lands for{" "}
-        <strong>GRANDTOUR20</strong> (20% off) or try <strong>BUBUDUDU10</strong> /{" "}
-        <strong>COUPLE15</strong>!
+        <span className="announce-heart" aria-hidden="true">♥</span>
+        {t("announce", { amount: formatPrice(5000) })}
+        <span className="announce-heart" aria-hidden="true">♥</span>
       </div>
       <header className="navbar">
         <div className="navbar-inner">
           <a href="#top" className="brand">
-            <img
-              src={activeTheme.image}
-              alt="Bubu and Dudu mascot"
-              className="brand-avatar"
-            />
+            <span className="brand-avatar-wrap">
+              <img src={activeTheme.image} alt="Bubu and Dudu mascot" className="brand-avatar" />
+            </span>
             <div>
-              <div className="brand-title font-display">Bubu &amp; Dudu Land</div>
-              <div className="brand-sub">5-Land Souvenir Village</div>
+              <div className="brand-title font-display">
+                Bubu <span className="brand-amp">&amp;</span> Dudu Land
+              </div>
+              <div className="brand-sub">{t("brand.sub")}</div>
             </div>
           </a>
 
           <nav className="nav-links" aria-label="Main navigation">
-            <a href="#catalog" className="nav-link">Souvenirs</a>
-            <a href="#bundle" className="nav-link">Couple&apos;s Gift Trunk</a>
-            <a href="#story" className="nav-link">Our Story</a>
+            <a href="#catalog" className="nav-link">{t("nav.souvenirs")}</a>
+            <a href="#bundle" className="nav-link">{t("nav.bundle")}</a>
+            <a href="#story" className="nav-link">{t("nav.story")}</a>
           </nav>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div className="nav-actions">
             <div className="theme-pills" role="group" aria-label="Bubu and Dudu Park Theme">
               {PARK_ZONES.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
-                  title={`Theme: ${opt.themeLabel} (${opt.land})`}
-                  aria-label={`Switch theme to ${opt.themeLabel}`}
+                  title={`${opt.themeLabel} (${t(`land.${opt.land}`)})`}
+                  aria-label={t("nav.themeSwitch", { name: opt.themeLabel })}
                   aria-pressed={theme === opt.id}
                   className={`theme-dot-btn ${theme === opt.id ? "active" : ""}`}
                   onClick={() => onChangeTheme(opt.id)}
                 >
-                  <img src={opt.image} alt={opt.themeLabel} />
+                  <img src={opt.image} alt="" />
                 </button>
               ))}
             </div>
+
+            <LocaleSwitcher />
 
             <button
               type="button"
               className={`saved-nav-btn ${savedOnly ? "active" : ""}`}
               onClick={handleSavedClick}
               aria-pressed={savedOnly}
-              aria-label={`Saved keepsakes (${savedIds.length})`}
-              title="Filter to saved keepsakes"
+              aria-label={t("nav.saved", { count: savedIds.length })}
+              title={t("nav.saved", { count: savedIds.length })}
             >
               <Heart size={16} fill={savedOnly || savedIds.length > 0 ? "currentColor" : "none"} />
               <span className="saved-count">{savedIds.length}</span>
@@ -71,18 +76,20 @@ export default function Navbar({ theme, onChangeTheme, savedOnly, onToggleSavedO
               type="button"
               className="cart-btn"
               onClick={() => setIsOpen(true)}
-              aria-label="Open shopping bag"
+              aria-label={t("nav.openBag")}
             >
               <ShoppingBag size={18} />
-              <span>Bag</span>
-              <span className="cart-badge">{totals.itemCount}</span>
+              <span className="cart-btn-label">{t("nav.bag")}</span>
+              <span className={`cart-badge ${totals.itemCount > 0 ? "has-items" : ""}`}>
+                {totals.itemCount}
+              </span>
             </button>
           </div>
         </div>
 
         {/* Mobile quick theme switcher */}
         <div className="mobile-theme-strip" role="group" aria-label="Mobile Park Theme Switcher">
-          {PARK_ZONES.map((opt) => (
+          {PARK_ZONES.map((opt, idx) => (
             <button
               key={opt.id}
               type="button"
@@ -90,7 +97,7 @@ export default function Navbar({ theme, onChangeTheme, savedOnly, onToggleSavedO
               onClick={() => onChangeTheme(opt.id)}
             >
               <img src={opt.image} alt="" />
-              <span>{opt.shortLabel}</span>
+              <span>{idx + 1}. {t(`zone.${opt.id}.short`)}</span>
             </button>
           ))}
         </div>

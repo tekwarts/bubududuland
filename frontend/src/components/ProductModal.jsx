@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Check, Heart, Image as ImageIcon, MapPin, Minus, Package, Plus, Star, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
-import { formatUsd } from "../utils/format";
-import ProductMockup from "./ProductMockup";
+import { useLocale } from "../context/LocaleContext";
+import ProductVisual from "./ProductVisual";
 
 export default function ProductModal({ product, initialVariant, onClose, onSelectLand }) {
   const { addItem, setIsOpen, savedIds, toggleSaved } = useCart();
+  const { t, formatPrice, localize, landName, moodName, categoryName } = useLocale();
   const [selectedVariant, setSelectedVariant] = useState(
     initialVariant || product?.variants?.[0]
   );
@@ -32,6 +33,9 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
   if (!product) return null;
 
   const isSaved = savedIds.includes(product.id);
+  const copy = localize(product);
+  const isPhoto = product.mockup_type === "photo";
+  const inStock = selectedVariant?.in_stock !== false;
 
   const handleAdd = () => {
     addItem(product, selectedVariant, quantity);
@@ -40,12 +44,12 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
   };
 
   return (
-    <div className="backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label={product.name}>
+    <div className="backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label={copy.name}>
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close product details"
+          aria-label={t("modal.close")}
           className="modal-close-btn"
         >
           <X size={18} />
@@ -54,12 +58,8 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
         <div className="modal-grid">
           <div>
             <div className="modal-media-stage">
-              {viewMode === "mockup" ? (
-                <ProductMockup
-                  type={product.mockup_type}
-                  colorHex={selectedVariant?.color_hex}
-                  size={220}
-                />
+              {viewMode === "mockup" || isPhoto ? (
+                <ProductVisual product={product} colorHex={selectedVariant?.color_hex} size={220} />
               ) : (
                 <img
                   src={product.image_url}
@@ -69,6 +69,7 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
               )}
             </div>
 
+            {!isPhoto && (
             <div className="modal-view-tabs" role="tablist" aria-label="Product preview mode">
               <button
                 type="button"
@@ -78,7 +79,7 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
                 onClick={() => setViewMode("mockup")}
               >
                 <Package size={14} />
-                <span>Souvenir Preview</span>
+                <span>{t("modal.preview")}</span>
               </button>
               <button
                 type="button"
@@ -88,18 +89,19 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
                 onClick={() => setViewMode("art")}
               >
                 <ImageIcon size={14} />
-                <span>Land Art Seal</span>
+                <span>{t("modal.artSeal")}</span>
               </button>
             </div>
+            )}
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
               <span className="pill-btn" style={{ padding: "4px 10px", fontSize: "0.75rem" }}>
-                {product.category}
+                {categoryName(product.category)}
               </span>
               <span className="pill-btn" style={{ padding: "4px 10px", fontSize: "0.75rem", background: "var(--bg-blush)" }}>
-                {product.mood} Mood
+                {t("hero.moodPill", { mood: moodName(product.mood) })}
               </span>
               <button
                 type="button"
@@ -109,20 +111,20 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
                   onSelectLand?.(product.land);
                   onClose();
                 }}
-                title={`Filter shop to ${product.land}`}
+                title={t("modal.filterLand", { land: landName(product.land) })}
               >
                 <MapPin size={12} />
-                <span>{product.land}</span>
+                <span>{landName(product.land)}</span>
               </button>
             </div>
 
-            <h2 style={{ fontSize: "1.65rem" }}>{product.name}</h2>
+            <h2 style={{ fontSize: "1.65rem" }}>{copy.name}</h2>
 
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.9rem", fontWeight: 700 }}>
                 <Star size={15} fill="#ffb703" color="#ffb703" />
                 <span>{product.rating.toFixed(1)}</span>
-                <span style={{ color: "var(--cocoa-light)" }}>({product.reviews_count} fan reviews)</span>
+                <span style={{ color: "var(--cocoa-light)" }}>{t("modal.reviews", { count: product.reviews_count })}</span>
               </div>
 
               <button
@@ -132,24 +134,24 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
                 aria-pressed={isSaved}
               >
                 <Heart size={14} fill={isSaved ? "currentColor" : "none"} />
-                <span>{isSaved ? "Saved" : "Save"}</span>
+                <span>{isSaved ? t("modal.saved") : t("modal.save")}</span>
               </button>
             </div>
 
             <div className="price-wrap">
-              <span className="price-now" style={{ fontSize: "1.45rem" }}>{formatUsd(product.price_cents)}</span>
-              {product.compare_at_cents && (
-                <span className="price-was">{formatUsd(product.compare_at_cents)}</span>
+              <span className="price-now" style={{ fontSize: "1.45rem" }}>{formatPrice(product.price_cents)}</span>
+              {product.compare_at_cents > product.price_cents && (
+                <span className="price-was">{formatPrice(product.compare_at_cents)}</span>
               )}
             </div>
 
             <p style={{ margin: 0, color: "var(--cocoa-light)", lineHeight: 1.55 }}>
-              {product.description}
+              {copy.description}
             </p>
 
             <div>
               <div style={{ fontSize: "0.84rem", fontWeight: 800, marginBottom: 8 }}>
-                Edition: {selectedVariant?.label}
+                {t("modal.edition", { label: selectedVariant?.label })}
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {product.variants.map((variant) => (
@@ -181,7 +183,7 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  aria-label="Decrease quantity"
+                  aria-label={t("cart.decrease")}
                 >
                   <Minus size={16} />
                 </button>
@@ -189,15 +191,19 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.min(20, q + 1))}
-                  aria-label="Increase quantity"
+                  aria-label={t("cart.increase")}
                 >
                   <Plus size={16} />
                 </button>
               </div>
 
-              <button type="button" className="btn-primary" style={{ flex: 1 }} onClick={handleAdd}>
+              <button type="button" className="btn-primary" style={{ flex: 1 }} onClick={handleAdd} disabled={!inStock}>
                 <Check size={18} />
-                <span>Add to Bag — {formatUsd(product.price_cents * quantity)}</span>
+                <span>
+                  {inStock
+                    ? t("modal.addToBag", { price: formatPrice(product.price_cents * quantity) })
+                    : t("card.soldOut")}
+                </span>
               </button>
             </div>
           </div>

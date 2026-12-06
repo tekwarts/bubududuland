@@ -2,6 +2,7 @@ import { Check, Sparkles, Stamp } from "lucide-react";
 import { useState } from "react";
 import { validatePromoCode } from "../api/client";
 import { useCart } from "../context/CartContext";
+import { useLocale } from "../context/LocaleContext";
 import { PARK_ZONES } from "../data/parkZones";
 
 export default function VisitorPassport({ onSelectLand, onSelectTheme }) {
@@ -14,6 +15,7 @@ export default function VisitorPassport({ onSelectLand, onSelectTheme }) {
     totals,
     showToast,
   } = useCart();
+  const { t, landName } = useLocale();
   const [applying, setApplying] = useState(false);
 
   const count = distinctLands.size;
@@ -28,7 +30,7 @@ export default function VisitorPassport({ onSelectLand, onSelectTheme }) {
       const res = await validatePromoCode("GRANDTOUR20", totals.subtotalCents, count);
       setPromoCode(res.code);
       setPromoDiscountPct(res.percent_off);
-      showToast("GRANDTOUR20 applied — 20% off your Grand Tour!");
+      showToast(t("passport.toastApplied"));
     } catch (err) {
       showToast(err.message || "Could not apply Passport reward");
     } finally {
@@ -45,12 +47,12 @@ export default function VisitorPassport({ onSelectLand, onSelectTheme }) {
           </div>
           <div>
             <div style={{ fontWeight: 800, fontSize: "0.98rem" }}>
-              Visitor Souvenir Passport ({count}/{totalLands} Lands Stamped)
+              {t("passport.title", { count, total: totalLands })}
             </div>
             <div style={{ fontSize: "0.82rem", color: "var(--cocoa-light)" }}>
               {passportComplete
-                ? "Grand Tour Complete! You unlocked 20% off with code GRANDTOUR20."
-                : `Collect 1 souvenir from ${missing.map((m) => m.shortLabel.split(". ")[1]).join(", ")} to unlock 20% off!`}
+                ? t("passport.done")
+                : t("passport.collect", { lands: missing.map((m) => t(`zone.${m.id}.short`)).join(", ") })}
             </div>
           </div>
         </div>
@@ -66,10 +68,10 @@ export default function VisitorPassport({ onSelectLand, onSelectTheme }) {
               <Sparkles size={15} />
               <span>
                 {rewardApplied
-                  ? "GRANDTOUR20 Applied (20% Off)"
+                  ? t("passport.applied")
                   : applying
-                  ? "Applying..."
-                  : "Apply 20% Passport Reward"}
+                  ? t("passport.applying")
+                  : t("passport.apply")}
               </span>
             </button>
           )}
@@ -95,10 +97,10 @@ export default function VisitorPassport({ onSelectLand, onSelectTheme }) {
                 onSelectLand(zone.land);
               }}
               className={`passport-stamp-btn ${stamped ? "stamped" : ""}`}
-              title={`Filter catalog to ${zone.land}`}
+              title={t("passport.filter", { land: landName(zone.land) })}
             >
-              <img src={zone.image} alt={zone.land} />
-              <span>{zone.land}</span>
+              <img src={zone.image} alt="" />
+              <span>{landName(zone.land)}</span>
               {stamped && <Check size={14} />}
             </button>
           );

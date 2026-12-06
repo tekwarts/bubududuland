@@ -56,3 +56,52 @@ export function createCheckoutSession(payload) {
 export function fetchCheckoutSession(sessionId) {
   return request(`/checkout/session/${encodeURIComponent(sessionId)}`);
 }
+
+export function fetchLocale() {
+  return request("/locale");
+}
+
+// ---------- Admin ----------
+async function adminRequest(path, token, options = {}) {
+  const isForm = options.body instanceof FormData;
+  const res = await fetch(`${API_BASE}/admin${path}`, {
+    ...options,
+    headers: {
+      ...(isForm ? {} : { "Content-Type": "application/json" }),
+      Authorization: `Bearer ${token}`,
+      ...(options.headers || {}),
+    },
+  });
+  if (res.status === 204) return null;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const detail = Array.isArray(data.detail)
+      ? data.detail.map((d) => `${d.loc?.slice(1).join(".")}: ${d.msg}`).join("; ")
+      : data.detail;
+    const err = new Error(detail || `Request failed (${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+export function adminLogin(password) {
+  return request("/admin/login", { method: "POST", body: JSON.stringify({ password }) });
+}
+
+export const adminApi = {
+  me: (token) => adminRequest("/me", token),
+  listProducts: (token) => adminRequest("/products", token),
+  listOrders: (token) => adminRequest("/orders?limit=200", token),
+  createProduct: (token, payload) =>
+    adminRequest("/products", token, { method: "POST", body: JSON.stringify(payload) }),
+  updateProduct: (token, id, payload) =>
+    adminRequest(`/products/${encodeURIComponent(id)}`, token, { method: "PUT", body: JSON.stringify(payload) }),
+  deleteProduct: (token, id) =>
+    adminRequest(`/products/${encodeURIComponent(id)}`, token, { method: "DELETE" }),
+  uploadImage: (token, file) => {
+    const form = new FormData();
+    form.append("file", file);
+    return adminRequest("/upload", token, { method: "POST", body: form });
+  },
+};

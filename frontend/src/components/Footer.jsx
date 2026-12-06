@@ -1,25 +1,29 @@
 import { Heart, ShieldCheck } from "lucide-react";
+import { useLocale } from "../context/LocaleContext";
 
 export default function Footer() {
+  const { t } = useLocale();
   return (
     <footer id="story" className="footer">
+      <div className="footer-scallop" aria-hidden="true" />
       <div className="container footer-inner">
         <div>
-          <div className="font-display" style={{ fontSize: "1.3rem", marginBottom: 6 }}>
+          <div className="font-display footer-brand">
+            <img src="/images/cuddle-pile.png" alt="" className="footer-mascot" />
             Bubu &amp; Dudu Land
           </div>
-          <p style={{ margin: 0, fontSize: "0.9rem", opacity: 0.85, maxWidth: 480 }}>
-            Five whimsical souvenir lands — Cuddle Meadow, Piggyback Plaza, Paper Plane Skyport,
-            Starlight Heart Pier &amp; Scooter Boardwalk — packed in recyclable keepsake tissue with a free postcard.
-          </p>
+          <p style={{ margin: 0, fontSize: "0.9rem", opacity: 0.85, maxWidth: 480 }}>{t("footer.desc")}</p>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: "0.86rem", opacity: 0.9 }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <ShieldCheck size={16} /> Powered by FastAPI &amp; Stripe Checkout
+            <ShieldCheck size={16} /> {t("footer.powered")}
           </span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <Heart size={16} /> Codes: BUBUDUDU10 (10%) • COUPLE15 (15%) • GRANDTOUR20 (20% with 5/5 Lands)
+            <Heart size={16} /> {t("footer.codes")}
+          </span>
+          <span className="footer-love">
+            {t("footer.love")} <Heart size={13} fill="currentColor" />
           </span>
         </div>
       </div>

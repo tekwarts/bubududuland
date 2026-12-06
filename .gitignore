@@ -39,3 +39,7 @@ pnpm-debug.log*
 # ---------- Logs ----------
 *.log
 logs/
+
+# ---------- Backend runtime data ----------
+backend/data/
+backend/uploads/

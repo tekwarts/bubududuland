@@ -1,6 +1,8 @@
 from app.schemas import Product, ProductVariant
 
-PRODUCTS: list[Product] = [
+# Seed catalog. On first start these are copied into the persistent product store
+# (data/products.json); after that the admin page is the source of truth.
+SEED_PRODUCTS: list[Product] = [
     # --- ZONE 1: CUDDLE MEADOW (5 items) ---
     Product(
         id="prod_cuddle_pillow",
@@ -593,9 +595,6 @@ ALL_LANDS: list[str] = [
     "Scooter Boardwalk",
 ]
 
-PRODUCT_BY_ID: dict[str, Product] = {p.id: p for p in PRODUCTS}
-PRODUCT_BY_SLUG: dict[str, Product] = {p.slug: p for p in PRODUCTS}
-
 PROMO_CODES: dict[str, int] = {
     "BUBUDUDU10": 10,
     "COUPLE15": 15,
@@ -607,16 +606,6 @@ TOTAL_PARK_LANDS = len(ALL_LANDS)
 
 FREE_SHIPPING_THRESHOLD_CENTS = 5000
 STANDARD_SHIPPING_CENTS = 499
-
-
-def get_product_and_variant(product_id: str, variant_id: str) -> tuple[Product, ProductVariant] | None:
-    product = PRODUCT_BY_ID.get(product_id)
-    if not product:
-        return None
-    for variant in product.variants:
-        if variant.id == variant_id:
-            return product, variant
-    return None
 
 
 def validate_promo_eligibility(promo_code: str, distinct_land_count: int) -> tuple[bool, str | None]:

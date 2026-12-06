@@ -10,12 +10,16 @@ import Navbar from "./components/Navbar";
 import ProductCard from "./components/ProductCard";
 import ProductModal from "./components/ProductModal";
 import VisitorPassport from "./components/VisitorPassport";
+import CuteDecor, { PawDivider } from "./components/CuteDecor";
 import { CartProvider, useCart } from "./context/CartContext";
+import { LocaleProvider, useLocale } from "./context/LocaleContext";
 
 function Storefront() {
-  const { toast, savedIds } = useCart();
+  const { toast, savedIds, syncWithCatalog } = useCart();
+  const { t } = useLocale();
   const [products, setProducts] = useState([]);
   const [giftBoxProduct, setGiftBoxProduct] = useState(null);
+  const [catalogSize, setCatalogSize] = useState(0);
   const [categories, setCategories] = useState([]);
   const [checkoutMode, setCheckoutMode] = useState("demo");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -40,11 +44,13 @@ function Storefront() {
       .catch(() => {});
     fetchProducts()
       .then((all) => {
+        syncWithCatalog(all);
+        setCatalogSize(all.length);
         const box = all.find((p) => p.slug === "couples-gift-box") || null;
         setGiftBoxProduct(box);
       })
       .catch(() => {});
-  }, []);
+  }, [syncWithCatalog]);
 
   useEffect(() => {
     let active = true;
@@ -90,6 +96,7 @@ function Storefront() {
 
   return (
     <>
+      <CuteDecor />
       <Navbar
         theme={theme}
         onChangeTheme={setTheme}
@@ -97,19 +104,22 @@ function Storefront() {
         onToggleSavedOnly={() => setSavedOnly((v) => !v)}
       />
       <CheckoutResult />
-      <Hero theme={theme} onChangeTheme={setTheme} onSelectLand={setSelectedLand} />
+      <Hero
+        theme={theme}
+        onChangeTheme={setTheme}
+        onSelectLand={setSelectedLand}
+        productCount={catalogSize}
+      />
 
       <main id="catalog" className="catalog-section">
         <div className="container">
           <div className="section-header">
             <div>
-              <h2 className="section-title">Park Souvenir Gift Shops</h2>
-              <p className="section-subtitle">
-                Browse keepsakes from all 5 lands of Bubu &amp; Dudu Land — every order ships in pastel gift wrapping.
-              </p>
+              <h2 className="section-title">{t("catalog.title")}</h2>
+              <p className="section-subtitle">{t("catalog.subtitle")}</p>
             </div>
-            <div style={{ fontSize: "0.88rem", fontWeight: 700, color: "var(--cocoa-light)" }}>
-              Showing {visibleProducts.length} souvenir{visibleProducts.length === 1 ? "" : "s"}
+            <div className="showing-count">
+              {t("catalog.showing", { count: visibleProducts.length })}
             </div>
           </div>
 
@@ -135,7 +145,7 @@ function Storefront() {
 
           {error && (
             <div style={{ padding: 20, background: "#fff5f5", borderRadius: 14, color: "#c92a2a", marginBottom: 20 }}>
-              {error} — make sure the FastAPI backend is running on port 8000.
+              {t("catalog.error", { error })}
             </div>
           )}
 
@@ -148,16 +158,14 @@ function Storefront() {
           ) : visibleProducts.length === 0 ? (
             <div style={{ textAlign: "center", padding: "48px 0", color: "var(--cocoa-light)" }}>
               <p style={{ fontWeight: 700, fontSize: "1.1rem", marginBottom: 14 }}>
-                {savedOnly
-                  ? "No saved keepsakes match your current filters."
-                  : "No souvenirs match that filter."}
+                {savedOnly ? t("catalog.noSaved") : t("catalog.noMatch")}
               </p>
               <button
                 type="button"
                 className="btn-secondary"
                 onClick={resetAllFilters}
               >
-                Reset Park Filters
+                {t("catalog.reset")}
               </button>
             </div>
           ) : (
@@ -174,6 +182,7 @@ function Storefront() {
         </div>
       </main>
 
+      <PawDivider />
       <BundleBanner giftBoxProduct={giftBoxProduct} />
       <Footer />
 
@@ -196,8 +205,10 @@ function Storefront() {
 
 export default function App() {
   return (
-    <CartProvider>
-      <Storefront />
-    </CartProvider>
+    <LocaleProvider>
+      <CartProvider>
+        <Storefront />
+      </CartProvider>
+    </LocaleProvider>
   );
 }

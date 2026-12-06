@@ -1,9 +1,11 @@
 import { Check, Compass, Gift, Heart, MapPin, ShieldCheck, Ticket, Truck } from "lucide-react";
 import { useCart } from "../context/CartContext";
+import { useLocale } from "../context/LocaleContext";
 import { PARK_ZONES, ZONE_BY_ID } from "../data/parkZones";
 
-export default function Hero({ theme, onChangeTheme, onSelectLand }) {
+export default function Hero({ theme, onChangeTheme, onSelectLand, productCount }) {
   const { distinctLands } = useCart();
+  const { t, formatPrice, landName, moodName } = useLocale();
   const current = ZONE_BY_ID[theme] || PARK_ZONES[0];
 
   const handleVisitZone = (zone) => {
@@ -18,48 +20,48 @@ export default function Hero({ theme, onChangeTheme, onSelectLand }) {
         <div>
           <div className="hero-pill">
             <Ticket size={15} />
-            <span>Welcome Visitor • 5-Land Grand Tour</span>
+            <span>{t("hero.pill")}</span>
           </div>
           <h1 className="hero-title">
-            Tour Bubu &amp; Dudu&apos;s <span>Souvenir Village</span>
+            {t("hero.title1")} <span>{t("hero.title2")}</span>
           </h1>
-          <p className="hero-desc">
-            Stroll through five whimsical lands — including the new{" "}
-            <strong>Scooter Boardwalk</strong> — stamp your visitor passport, and bring home
-            authentic keepsakes wrapped in pastel tissue.
-          </p>
+          <p className="hero-desc">{t("hero.desc")}</p>
 
           <div className="hero-actions">
             <a href="#catalog" className="btn-primary">
               <Compass size={18} />
-              <span>Explore 25 Park Souvenirs</span>
+              <span>{t("hero.explore", { count: productCount || 25 })}</span>
             </a>
             <a href="#bundle" className="btn-secondary">
               <Gift size={18} />
-              <span>Grand Tour Gift Trunk</span>
+              <span>{t("hero.giftTrunk")}</span>
             </a>
           </div>
 
           <div className="hero-trust">
             <span className="hero-trust-item">
-              <Truck size={16} /> Free Pastel Parcel $50+
+              <Truck size={16} /> {t("hero.trust.shipping", { amount: formatPrice(5000) })}
             </span>
             <span className="hero-trust-item">
-              <ShieldCheck size={16} /> Stripe Secure Checkout
+              <ShieldCheck size={16} /> {t("hero.trust.secure")}
             </span>
             <span className="hero-trust-item">
-              <Heart size={16} /> Stamp 5 Lands = 20% Off
+              <Heart size={16} /> {t("hero.trust.passport")}
             </span>
           </div>
         </div>
 
         <div className="showcase-card">
+          <div className="mascot-peek" aria-hidden="true">
+            <img src={current.image} alt="" />
+            <span className="speech-bubble">{t("hero.bubble")}</span>
+          </div>
           <div className="showcase-header">
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
               <MapPin size={14} />
-              INTERACTIVE VILLAGE TRAIL — PICK A LAND
+              {t("hero.trail")}
             </span>
-            <span className="showcase-mood-pill">{current.mood} Mood</span>
+            <span className="showcase-mood-pill">{t("hero.moodPill", { mood: moodName(current.mood) })}</span>
           </div>
 
           {/* Interactive 5-Land Village Map + Active Illustration */}
@@ -96,7 +98,7 @@ export default function Hero({ theme, onChangeTheme, onSelectLand }) {
                       top: `${(z.mapY / 150) * 100}%`,
                     }}
                     onClick={() => onChangeTheme(z.id)}
-                    title={`${z.land} (${z.mood} Mood)`}
+                    title={`${landName(z.land)} (${moodName(z.mood)})`}
                   >
                     <span className="map-pin-dot" style={{ borderColor: z.swatch }}>
                       <img src={z.image} alt="" />
@@ -106,7 +108,7 @@ export default function Hero({ theme, onChangeTheme, onSelectLand }) {
                         </span>
                       )}
                     </span>
-                    <span className="map-pin-label">{z.shortLabel}</span>
+                    <span className="map-pin-label">{t(`zone.${z.id}.short`)}</span>
                   </button>
                 );
               })}
@@ -114,13 +116,13 @@ export default function Hero({ theme, onChangeTheme, onSelectLand }) {
           </div>
 
           <div className="active-zone-bar">
-            <img src={current.image} alt={current.land} className="active-zone-thumb" />
+            <img src={current.image} alt={landName(current.land)} className="active-zone-thumb" />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontWeight: 800, fontSize: "0.95rem", color: "var(--cocoa)" }}>
-                {current.land}
+                {landName(current.land)}
               </div>
               <p style={{ margin: "2px 0 0", fontSize: "0.83rem", color: "var(--cocoa-light)", lineHeight: 1.38 }}>
-                {current.caption}
+                {t(`zone.${current.id}.caption`)}
               </p>
             </div>
             <button
@@ -129,7 +131,7 @@ export default function Hero({ theme, onChangeTheme, onSelectLand }) {
               style={{ whiteSpace: "nowrap" }}
               onClick={() => handleVisitZone(current)}
             >
-              Browse Shop
+              {t("hero.browseShop")}
             </button>
           </div>
 
@@ -141,8 +143,8 @@ export default function Hero({ theme, onChangeTheme, onSelectLand }) {
                 className={`showcase-thumb ${z.id === current.id ? "active" : ""}`}
                 onClick={() => onChangeTheme(z.id)}
               >
-                <img src={z.image} alt={z.land} />
-                <span>{z.shortLabel}</span>
+                <img src={z.image} alt={landName(z.land)} />
+                <span>{t(`zone.${z.id}.short`)}</span>
               </button>
             ))}
           </div>

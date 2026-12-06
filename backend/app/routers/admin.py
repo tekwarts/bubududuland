@@ -1,0 +1,180 @@
+"""Admin API: sign in, manage products, upload product images."""
+
+from __future__ import annotations
+
+import base64
+import os
+import hashlib
+import hmac
+import secrets
+import time
+import uuid
+from pathlib import Path
+
+import httpx
+
+from fastapi import APIRouter, Depends, File, Header, HTTPException, UploadFile
+from pydantic import BaseModel
+
+from app.config import Settings, get_settings
+from app.schemas import OrderSessionDetails, Product, ProductInput
+from app.store import get_store
+from app.stripe_service import list_orders
+
+router = APIRouter(prefix="/api/admin", tags=["admin"])
+
+ALLOWED_IMAGE_TYPES = {
+    "image/png": ".png",
+    "image/jpeg": ".jpg",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+}
+# Magic-byte prefixes so a renamed non-image can't be uploaded.
+IMAGE_SIGNATURES = {
+    ".png": [b"\x89PNG\r\n\x1a\n"],
+    ".jpg": [b"\xff\xd8\xff"],
+    ".gif": [b"GIF87a", b"GIF89a"],
+    ".webp": [b"RIFF"],
+}
+
+
+# ---------- token helpers ----------
+def _secret(settings: Settings) -> bytes:
+    raw = settings.admin_token_secret.strip() or f"bubududu::{settings.effective_admin_password}"
+    return hashlib.sha256(raw.encode()).digest()
+
+
+def issue_token(settings: Settings) -> tuple[str, int]:
+    expires_at = int(time.time()) + settings.admin_token_ttl_hours * 3600
+    body = f"admin.{expires_at}.{secrets.token_hex(8)}"
+    sig = hmac.new(_secret(settings), body.encode(), hashlib.sha256).hexdigest()
+    token = base64.urlsafe_b64encode(f"{body}.{sig}".encode()).decode()
+    return token, expires_at
+
+
+def verify_token(token: str, settings: Settings) -> bool:
+    try:
+        decoded = base64.urlsafe_b64decode(token.encode()).decode()
+        body, sig = decoded.rsplit(".", 1)
+        _, expires_at, _ = body.split(".")
+    except (ValueError, UnicodeDecodeError):
+        return False
+    expected = hmac.new(_secret(settings), body.encode(), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(sig, expected) and int(expires_at) > time.time()
+
+
+def require_admin(
+    authorization: str | None = Header(default=None),
+    settings: Settings = Depends(get_settings),
+) -> None:
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(status_code=401, detail="Admin sign-in required.")
+    if not verify_token(authorization[7:].strip(), settings):
+        raise HTTPException(status_code=401, detail="Admin session expired. Please sign in again.")
+
+
+# ---------- routes ----------
+class LoginRequest(BaseModel):
+    password: str
+
+
+@router.post("/login")
+def login(payload: LoginRequest, settings: Settings = Depends(get_settings)) -> dict:
+    if settings.admin_using_default_password and os.environ.get("VERCEL"):
+        raise HTTPException(
+            status_code=503,
+            detail="Set the ADMIN_PASSWORD environment variable in Vercel to enable the admin page.",
+        )
+    if not hmac.compare_digest(payload.password.encode(), settings.effective_admin_password.encode()):
+        raise HTTPException(status_code=401, detail="Wrong password.")
+    token, expires_at = issue_token(settings)
+    return {
+        "token": token,
+        "expires_at": expires_at,
+        "using_default_password": settings.admin_using_default_password,
+    }
+
+
+@router.get("/me", dependencies=[Depends(require_admin)])
+def me(settings: Settings = Depends(get_settings)) -> dict:
+    return {"ok": True, "using_default_password": settings.admin_using_default_password}
+
+
+@router.get("/orders", response_model=list[OrderSessionDetails], dependencies=[Depends(require_admin)])
+def admin_list_orders(limit: int = 100) -> list[OrderSessionDetails]:
+    return list_orders(min(max(limit, 1), 500))
+
+
+@router.get("/products", response_model=list[Product], dependencies=[Depends(require_admin)])
+def admin_list_products() -> list[Product]:
+    return get_store().all(include_inactive=True)
+
+
+@router.post("/products", response_model=Product, status_code=201, dependencies=[Depends(require_admin)])
+def admin_create_product(payload: ProductInput) -> Product:
+    return get_store().create(payload)
+
+
+@router.put("/products/{product_id}", response_model=Product, dependencies=[Depends(require_admin)])
+def admin_update_product(product_id: str, payload: ProductInput) -> Product:
+    product = get_store().update(product_id, payload)
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found.")
+    return product
+
+
+@router.delete("/products/{product_id}", status_code=204, dependencies=[Depends(require_admin)])
+def admin_delete_product(product_id: str) -> None:
+    if not get_store().delete(product_id):
+        raise HTTPException(status_code=404, detail="Product not found.")
+
+
+@router.post("/upload", dependencies=[Depends(require_admin)])
+async def admin_upload_image(
+    file: UploadFile = File(...),
+    settings: Settings = Depends(get_settings),
+) -> dict:
+    ext = ALLOWED_IMAGE_TYPES.get((file.content_type or "").lower())
+    if not ext:
+        raise HTTPException(status_code=415, detail="Please upload a PNG, JPG, WEBP or GIF image.")
+    max_bytes = settings.max_upload_mb * 1024 * 1024
+    data = await file.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise HTTPException(status_code=413, detail=f"Image must be under {settings.max_upload_mb} MB.")
+    if not any(data.startswith(sig) for sig in IMAGE_SIGNATURES[ext]):
+        raise HTTPException(status_code=415, detail="That file doesn't look like a valid image.")
+
+    filename = f"{uuid.uuid4().hex}{ext}"
+    blob_token = os.environ.get("BLOB_READ_WRITE_TOKEN", "").strip()
+    if blob_token:
+        return {"url": await _upload_to_vercel_blob(blob_token, f"products/{filename}", data, file.content_type)}
+    if os.environ.get("VERCEL"):
+        raise HTTPException(
+            status_code=503,
+            detail="Image storage isn't configured. Connect a Vercel Blob store to this project.",
+        )
+
+    upload_dir = Path(settings.upload_dir)
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    (upload_dir / filename).write_bytes(data)
+    return {"url": f"/uploads/{filename}"}
+
+
+async def _upload_to_vercel_blob(token: str, pathname: str, data: bytes, content_type: str) -> str:
+    """Upload a public file with the Vercel Blob REST API (same calls @vercel/blob makes)."""
+    api = os.environ.get("VERCEL_BLOB_API_URL", "https://blob.vercel-storage.com").rstrip("/")
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        res = await client.put(
+            f"{api}/{pathname}",
+            content=data,
+            headers={
+                "authorization": f"Bearer {token}",
+                "x-api-version": "7",
+                "x-content-type": content_type,
+                "x-vercel-blob-access": "public",
+                "x-cache-control-max-age": "31536000",
+            },
+        )
+    if res.status_code >= 300:
+        raise HTTPException(status_code=502, detail=f"Image upload failed ({res.status_code}).")
+    return res.json()["url"]

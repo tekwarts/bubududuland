@@ -1,0 +1,12 @@
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+backend/data
+backend/uploads
+backend/tests
+frontend/dist
+*.png
+!frontend/public/**/*.png
+.env
+.env.*

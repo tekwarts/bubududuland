@@ -1,27 +1,32 @@
 import { useState } from "react";
 import { Heart, Plus, Star } from "lucide-react";
 import { useCart } from "../context/CartContext";
-import { formatUsd } from "../utils/format";
-import ProductMockup from "./ProductMockup";
+import { useLocale } from "../context/LocaleContext";
+import ProductVisual from "./ProductVisual";
 
 export default function ProductCard({ product, onOpenModal }) {
   const { addItem, savedIds, toggleSaved } = useCart();
   const [selectedVariant, setSelectedVariant] = useState(product.variants[0]);
+  const { t, formatPrice, localize, landName, moodName, categoryName } = useLocale();
+  const copy = localize(product);
   const isSaved = savedIds.includes(product.id);
+  const inStock = selectedVariant.in_stock !== false;
 
   return (
     <article className="product-card">
+      <span className="card-ear left" aria-hidden="true" />
+      <span className="card-ear right" aria-hidden="true" />
       <div className="product-media">
         {product.badge && <span className="product-badge">{product.badge}</span>}
-        <span className="mood-tag">{product.land}</span>
+        <span className="mood-tag">{landName(product.land)}</span>
 
         <button
           type="button"
           className={`wishlist-btn ${isSaved ? "saved" : ""}`}
           onClick={() => toggleSaved(product)}
           aria-pressed={isSaved}
-          aria-label={isSaved ? `Remove ${product.name} from saved` : `Save ${product.name}`}
-          title={isSaved ? "Saved to keepsakes" : "Save keepsake"}
+          aria-label={isSaved ? t("card.saved") : t("card.save")}
+          title={isSaved ? t("card.saved") : t("card.save")}
         >
           <Heart size={15} fill={isSaved ? "currentColor" : "none"} />
         </button>
@@ -30,27 +35,25 @@ export default function ProductCard({ product, onOpenModal }) {
           type="button"
           className="product-media-trigger"
           onClick={() => onOpenModal(product, selectedVariant)}
-          aria-label={`View details for ${product.name}`}
+          aria-label={t("card.view", { name: copy.name })}
         >
-          <ProductMockup
-            type={product.mockup_type}
-            colorHex={selectedVariant.color_hex}
-            size={172}
-          />
+          <ProductVisual product={product} colorHex={selectedVariant.color_hex} size={172} />
         </button>
 
-        <img
-          src={product.image_url}
-          alt={`${product.land} illustration`}
-          className="land-emblem-seal"
-          title={`${product.land} Edition`}
-        />
+        {product.mockup_type !== "photo" && (
+          <img
+            src={product.image_url}
+            alt=""
+            className="land-emblem-seal"
+            title={landName(product.land)}
+          />
+        )}
       </div>
 
       <div className="product-body">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span className="product-cat">
-            {product.category} • {product.mood}
+            {categoryName(product.category)} • {moodName(product.mood)}
           </span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: "0.8rem", fontWeight: 700 }}>
             <Star size={13} fill="#ffb703" color="#ffb703" />
@@ -64,10 +67,10 @@ export default function ProductCard({ product, onOpenModal }) {
             className="product-title-btn"
             onClick={() => onOpenModal(product, selectedVariant)}
           >
-            {product.name}
+            {copy.name}
           </button>
         </h3>
-        <p className="product-sub" style={{ margin: 0 }}>{product.subtitle}</p>
+        <p className="product-sub" style={{ margin: 0 }}>{copy.subtitle}</p>
 
         <div className="swatch-row" aria-label="Variants">
           {product.variants.map((variant) => (
@@ -89,9 +92,9 @@ export default function ProductCard({ product, onOpenModal }) {
 
         <div className="product-footer">
           <div className="price-wrap">
-            <span className="price-now">{formatUsd(product.price_cents)}</span>
-            {product.compare_at_cents && (
-              <span className="price-was">{formatUsd(product.compare_at_cents)}</span>
+            <span className="price-now">{formatPrice(product.price_cents)}</span>
+            {product.compare_at_cents > product.price_cents && (
+              <span className="price-was">{formatPrice(product.compare_at_cents)}</span>
             )}
           </div>
 
@@ -99,9 +102,10 @@ export default function ProductCard({ product, onOpenModal }) {
             type="button"
             className="add-btn"
             onClick={() => addItem(product, selectedVariant, 1)}
+            disabled={!inStock}
           >
             <Plus size={15} />
-            <span>Add</span>
+            <span>{inStock ? t("card.add") : t("card.soldOut")}</span>
           </button>
         </div>
       </div>

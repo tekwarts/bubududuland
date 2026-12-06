@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, Info, X } from "lucide-react";
 import { fetchCheckoutSession } from "../api/client";
 import { useCart } from "../context/CartContext";
-import { formatUsd } from "../utils/format";
+import { useLocale } from "../context/LocaleContext";
 
 export default function CheckoutResult() {
   const { clearCart } = useCart();
+  const { t, formatUsd } = useLocale();
   const [status, setStatus] = useState(null); // "success" | "cancelled" | null
   const [order, setOrder] = useState(null);
   const [error, setError] = useState("");
@@ -63,7 +64,7 @@ export default function CheckoutResult() {
         >
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <Info size={18} color="#e03131" />
-            <span>Checkout was cancelled — your Bubu &amp; Dudu bag and gift note are still saved!</span>
+            <span>{t("checkout.cancelled")}</span>
           </div>
           <button type="button" onClick={dismiss} aria-label="Dismiss message" style={{ border: "none", background: "transparent" }}>
             <X size={18} />
@@ -87,19 +88,20 @@ export default function CheckoutResult() {
 
         <div style={{ textAlign: "center", marginBottom: 20 }}>
           <CheckCircle2 size={46} color="#2b9348" style={{ margin: "0 auto 10px" }} />
-          <h2 style={{ fontSize: "1.7rem" }}>Yay! Order Confirmed</h2>
-          <p style={{ color: "var(--cocoa-light)", margin: "6px 0 0" }}>
-            Bubu &amp; Dudu are packing your souvenirs with extra bear hugs.
-          </p>
+          <h2 style={{ fontSize: "1.7rem" }}>{t("checkout.yay")}</h2>
+          <p style={{ color: "var(--cocoa-light)", margin: "6px 0 0" }}>{t("checkout.packing")}</p>
         </div>
 
+        {order && order.status !== "paid" && (
+          <p className="admin-warning" style={{ justifyContent: "center" }}>{t("checkout.processing")}</p>
+        )}
         {error && <p style={{ color: "#d62828", textAlign: "center" }}>{error}</p>}
 
         {order && (
           <div style={{ background: "var(--bg-soft)", borderRadius: 16, padding: 18, border: "1px solid var(--border)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem", color: "var(--cocoa-light)", marginBottom: 12 }}>
-              <span>Session: <strong>{order.session_id}</strong></span>
-              <span>Mode: <strong>{order.mode.toUpperCase()}</strong></span>
+              <span>{t("checkout.session")}: <strong>{order.session_id}</strong></span>
+              <span>{t("checkout.mode")}: <strong>{order.mode.toUpperCase()}</strong></span>
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 12 }}>
@@ -117,7 +119,7 @@ export default function CheckoutResult() {
               <div className="postcard-preview" style={{ marginBottom: 12 }}>
                 <img src="/images/heart-stars.png" alt="" />
                 <div>
-                  <div className="postcard-label">Included Keepsake Postcard</div>
+                  <div className="postcard-label">{t("checkout.postcard")}</div>
                   <div className="postcard-text">&ldquo;{order.gift_note}&rdquo;</div>
                 </div>
               </div>
@@ -125,21 +127,21 @@ export default function CheckoutResult() {
 
             <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10, display: "flex", flexDirection: "column", gap: 4, fontSize: "0.88rem" }}>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span>Subtotal</span>
+                <span>{t("cart.subtotal")}</span>
                 <span>{formatUsd(order.subtotal_cents)}</span>
               </div>
               {order.discount_cents > 0 && (
                 <div style={{ display: "flex", justifyContent: "space-between", color: "#2b9348", fontWeight: 700 }}>
-                  <span>Promo Savings</span>
+                  <span>{t("checkout.savings")}</span>
                   <span>-{formatUsd(order.discount_cents)}</span>
                 </div>
               )}
               <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span>Shipping</span>
-                <span>{order.shipping_cents === 0 ? "FREE" : formatUsd(order.shipping_cents)}</span>
+                <span>{t("cart.shipping")}</span>
+                <span>{order.shipping_cents === 0 ? t("cart.free") : formatUsd(order.shipping_cents)}</span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800, fontSize: "1.08rem", marginTop: 4 }}>
-                <span>Total Paid</span>
+                <span>{t("checkout.totalPaid")}</span>
                 <span>{formatUsd(order.total_cents)}</span>
               </div>
             </div>
@@ -147,7 +149,7 @@ export default function CheckoutResult() {
         )}
 
         <button type="button" className="btn-primary" style={{ width: "100%", marginTop: 18 }} onClick={dismiss}>
-          Continue Exploring Bubu &amp; Dudu Land
+          {t("checkout.continue")}
         </button>
       </div>
     </div>
