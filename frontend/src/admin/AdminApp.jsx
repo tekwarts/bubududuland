@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
   Eye,
   EyeOff,
   ImagePlus,
@@ -17,11 +19,35 @@ import { adminApi, adminLogin } from "../api/client";
 import { PARK_ZONES } from "../data/parkZones";
 import { LANGUAGES } from "../i18n/translations";
 import ProductVisual from "../components/ProductVisual";
+import ProductCard from "../components/ProductCard";
+import { LocaleProvider } from "../context/LocaleContext";
+import { CartProvider } from "../context/CartContext";
+import { compressImage } from "./imageUpload";
 
 const TOKEN_KEY = "bubududuland_admin_token";
 const MOODS = ["Cozy", "Playful", "Adventure", "Sweet", "Breezy"];
 const LANDS = PARK_ZONES.map((z) => z.land);
 const EXTRA_LANGS = LANGUAGES.filter((l) => l.code !== "en");
+const MAX_IMAGES = 8;
+// Must match backend app/currencies.py
+const LOCAL_CURRENCIES = [
+  { code: "EUR", symbol: "€", zeroDecimal: false },
+  { code: "GBP", symbol: "£", zeroDecimal: false },
+  { code: "JPY", symbol: "¥", zeroDecimal: true },
+  { code: "CAD", symbol: "CA$", zeroDecimal: false },
+  { code: "AUD", symbol: "A$", zeroDecimal: false },
+];
+const CURRENCY_DIVISOR = Object.fromEntries(LOCAL_CURRENCIES.map((c) => [c.code, c.zeroDecimal ? 1 : 100]));
+
+function formatOrderAmount(amount, currency = "usd") {
+  const code = currency.toUpperCase();
+  const divisor = CURRENCY_DIVISOR[code] ?? 100;
+  try {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency: code }).format(amount / divisor);
+  } catch {
+    return `${code} ${(amount / divisor).toFixed(2)}`;
+  }
+}
 
 function readToken() {
   try {
@@ -59,17 +85,32 @@ function emptyForm() {
     price: "",
     compareAt: "",
     badge: "",
-    image_url: "",
+    images: [],
     mockup_type: "photo",
     rating: 5,
     reviews_count: 0,
     active: true,
-    variants: [{ id: null, label: "Standard", color_hex: "#FFE5EC", in_stock: true }],
+    version: null,
+    prices: Object.fromEntries(LOCAL_CURRENCIES.map((c) => [c.code, ""])),
+    details: { materials: "", dimensions: "", care: "" },
+    variants: [newVariant("Standard")],
     translations: Object.fromEntries(
       EXTRA_LANGS.map((l) => [l.code, { name: "", subtitle: "", description: "" }])
     ),
   };
 }
+
+function newVariant(label = "") {
+  return { id: null, label, color_hex: "#FFE5EC", in_stock: true, track: false, stock: "", stock_base: null };
+}
+
+const fromMinor = (amount, code) =>
+  amount == null ? "" : CURRENCY_DIVISOR[code] === 1 ? String(amount) : (amount / 100).toFixed(2);
+const toMinor = (value, code) => {
+  const n = Number.parseFloat(String(value).replace(",", "."));
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return Math.round(n * (CURRENCY_DIVISOR[code] ?? 100));
+};
 
 function formFromProduct(p) {
   const base = emptyForm();
@@ -86,12 +127,20 @@ function formFromProduct(p) {
     price: dollars(p.price_cents),
     compareAt: dollars(p.compare_at_cents),
     badge: p.badge || "",
-    image_url: p.image_url,
+    images: p.images?.length ? [...p.images] : [p.image_url],
     mockup_type: p.mockup_type,
     rating: p.rating,
     reviews_count: p.reviews_count,
     active: p.active !== false,
-    variants: p.variants.map((v) => ({ ...v })),
+    version: p.version ?? null,
+    prices: Object.fromEntries(LOCAL_CURRENCIES.map((c) => [c.code, fromMinor(p.prices?.[c.code], c.code)])),
+    details: { ...base.details, ...(p.details || {}) },
+    variants: p.variants.map((v) => ({
+      ...v,
+      track: v.stock != null,
+      stock: v.stock == null ? "" : String(v.stock),
+      stock_base: v.stock ?? null,
+    })),
     translations: Object.fromEntries(
       EXTRA_LANGS.map((l) => [l.code, { ...base.translations[l.code], ...(p.translations?.[l.code] || {}) }])
     ),
@@ -110,18 +159,51 @@ function payloadFromForm(f) {
     price_cents: toCents(f.price),
     compare_at_cents: f.compareAt === "" ? null : toCents(f.compareAt),
     badge: f.badge.trim() || null,
-    image_url: f.image_url,
+    images: f.images,
     mockup_type: f.mockup_type,
     rating: Number(f.rating) || 0,
     reviews_count: Number(f.reviews_count) || 0,
     active: f.active,
-    variants: f.variants.map((v) => ({
-      ...(v.id ? { id: v.id } : {}),
-      label: v.label.trim(),
-      color_hex: v.color_hex.toUpperCase(),
-      in_stock: v.in_stock,
-    })),
+    expected_version: f.version,
+    prices: Object.fromEntries(
+      LOCAL_CURRENCIES.map((c) => [c.code, toMinor(f.prices[c.code], c.code)]).filter(([, v]) => v != null)
+    ),
+    details: {
+      materials: f.details.materials.trim(),
+      dimensions: f.details.dimensions.trim(),
+      care: f.details.care.trim(),
+    },
+    variants: f.variants.map((v) => {
+      const stock = v.track ? Math.max(0, Number.parseInt(v.stock, 10) || 0) : null;
+      return {
+        ...(v.id ? { id: v.id } : {}),
+        label: v.label.trim(),
+        color_hex: v.color_hex.toUpperCase(),
+        in_stock: v.in_stock,
+        stock,
+        // Lets the server apply only this edit, keeping sales made meanwhile.
+        stock_base: v.track ? v.stock_base : null,
+      };
+    }),
     translations: f.translations,
+  };
+}
+
+/** Shape the in-progress form like an API product, for the live preview card. */
+function previewFromForm(f) {
+  const payload = payloadFromForm(f);
+  return {
+    ...payload,
+    id: f.id || "preview",
+    slug: payload.slug || "preview",
+    name: payload.name || "Your souvenir name",
+    category: payload.category || "Category",
+    price_cents: payload.price_cents ?? 0,
+    image_url: f.images[0] || "/images/cuddle-pile.png",
+    images: f.images.length ? f.images : ["/images/cuddle-pile.png"],
+    mockup_type: f.images.length ? f.mockup_type : "photo",
+    variants: payload.variants.map((v, i) => ({ id: v.id || `preview-${i}`, ...v })),
+    translations: {},
   };
 }
 
@@ -180,6 +262,7 @@ function ProductForm({ token, initial, categories, onCancel, onSaved, onAuthErro
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const [conflict, setConflict] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const fileRef = useRef(null);
 
@@ -195,13 +278,23 @@ function ProductForm({ token, initial, categories, onCancel, onSaved, onAuthErro
       translations: { ...f.translations, [lang]: { ...f.translations[lang], [key]: value } },
     }));
 
-  const handleFile = async (file) => {
-    if (!file) return;
+  const setDetail = (key, value) => setForm((f) => ({ ...f, details: { ...f.details, [key]: value } }));
+  const setLocalPrice = (code, value) => setForm((f) => ({ ...f, prices: { ...f.prices, [code]: value } }));
+
+  const handleFiles = async (fileList) => {
+    const files = Array.from(fileList || []).slice(0, MAX_IMAGES - form.images.length);
+    if (!files.length) {
+      if (fileList?.length) setError(`Up to ${MAX_IMAGES} photos per souvenir.`);
+      return;
+    }
     setUploading(true);
     setError("");
     try {
-      const { url } = await adminApi.uploadImage(token, file);
-      setForm((f) => ({ ...f, image_url: url, mockup_type: "photo" }));
+      for (const file of files) {
+        const ready = await compressImage(file);
+        const { url } = await adminApi.uploadImage(token, ready);
+        setForm((f) => ({ ...f, images: [...f.images, url].slice(0, MAX_IMAGES), mockup_type: "photo" }));
+      }
     } catch (err) {
       if (err.status === 401) onAuthError();
       setError(err.message);
@@ -210,11 +303,31 @@ function ProductForm({ token, initial, categories, onCancel, onSaved, onAuthErro
     }
   };
 
+  const moveImage = (idx, delta) =>
+    setForm((f) => {
+      const images = [...f.images];
+      const [img] = images.splice(idx, 1);
+      images.splice(idx + delta, 0, img);
+      return { ...f, images };
+    });
+  const removeImage = (idx) => setForm((f) => ({ ...f, images: f.images.filter((_, i) => i !== idx) }));
+
+  const reloadLatest = async () => {
+    try {
+      const latest = await adminApi.getProduct(token, form.id);
+      setForm(formFromProduct(latest));
+      setConflict(false);
+      setError("Loaded the latest version. Re-apply your changes and save again.");
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
   const submit = async (e) => {
     e.preventDefault();
     setError("");
     const payload = payloadFromForm(form);
-    if (!payload.image_url) return setError("Please upload a product photo.");
+    if (!payload.images.length) return setError("Please upload at least one product photo.");
     if (payload.price_cents == null || payload.price_cents < 50) return setError("Price must be at least $0.50.");
     if (payload.variants.some((v) => !v.label)) return setError("Every variant needs a label.");
     setSaving(true);
@@ -225,16 +338,13 @@ function ProductForm({ token, initial, categories, onCancel, onSaved, onAuthErro
       onSaved(saved, !form.id);
     } catch (err) {
       if (err.status === 401) onAuthError();
+      setConflict(err.status === 409);
       setError(err.message);
       setSaving(false);
     }
   };
 
-  const previewProduct = {
-    ...form,
-    mockup_type: form.mockup_type,
-    image_url: form.image_url,
-  };
+  const previewProduct = previewFromForm(form);
 
   return (
     <div className="backdrop" role="dialog" aria-modal="true" aria-label="Edit product">
@@ -257,14 +367,14 @@ function ProductForm({ token, initial, categories, onCancel, onSaved, onAuthErro
               onDrop={(e) => {
                 e.preventDefault();
                 setDragOver(false);
-                handleFile(e.dataTransfer.files?.[0]);
+                handleFiles(e.dataTransfer.files);
               }}
               onClick={() => fileRef.current?.click()}
               role="button"
               tabIndex={0}
               onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && fileRef.current?.click()}
             >
-              {form.image_url ? (
+              {form.images.length ? (
                 <ProductVisual
                   product={previewProduct}
                   colorHex={form.variants[0]?.color_hex}
@@ -273,8 +383,8 @@ function ProductForm({ token, initial, categories, onCancel, onSaved, onAuthErro
               ) : (
                 <div className="admin-dropzone-empty">
                   <ImagePlus size={34} />
-                  <strong>Drop a photo here</strong>
-                  <span>or click to choose · PNG, JPG, WEBP, GIF · max 4 MB</span>
+                  <strong>Drop photos here</strong>
+                  <span>or click to choose · up to {MAX_IMAGES} · big phone photos are resized for you</span>
                 </div>
               )}
               {uploading && <div className="admin-dropzone-busy">Uploading…</div>}
@@ -283,16 +393,48 @@ function ProductForm({ token, initial, categories, onCancel, onSaved, onAuthErro
               ref={fileRef}
               type="file"
               accept="image/png,image/jpeg,image/webp,image/gif"
+              multiple
               hidden
               onChange={(e) => {
-                handleFile(e.target.files?.[0]);
+                handleFiles(e.target.files);
                 e.target.value = "";
               }}
             />
-            {form.image_url && (
-              <button type="button" className="pill-btn admin-replace-btn" onClick={() => fileRef.current?.click()}>
-                <ImagePlus size={14} /> Replace photo
-              </button>
+            {form.images.length > 0 && (
+              <div className="admin-gallery" aria-label="Product photos">
+                {form.images.map((src, idx) => (
+                  <div key={src} className={`admin-gallery-item ${idx === 0 ? "cover" : ""}`}>
+                    <img src={src} alt={`Photo ${idx + 1}`} />
+                    {idx === 0 && <span className="admin-gallery-tag">Cover</span>}
+                    <div className="admin-gallery-actions">
+                      <button type="button" disabled={idx === 0} onClick={() => moveImage(idx, -1)} aria-label="Move left">
+                        <ChevronLeft size={14} />
+                      </button>
+                      <button type="button" onClick={() => removeImage(idx)} aria-label={`Remove photo ${idx + 1}`}>
+                        <Trash2 size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === form.images.length - 1}
+                        onClick={() => moveImage(idx, 1)}
+                        aria-label="Move right"
+                      >
+                        <ChevronRight size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                {form.images.length < MAX_IMAGES && (
+                  <button
+                    type="button"
+                    className="admin-gallery-add"
+                    onClick={() => fileRef.current?.click()}
+                    aria-label="Add photos"
+                  >
+                    <Plus size={20} />
+                  </button>
+                )}
+              </div>
             )}
             {form.mockup_type !== "photo" && (
               <p className="admin-hint">
@@ -304,6 +446,19 @@ function ProductForm({ token, initial, categories, onCancel, onSaved, onAuthErro
               <input type="checkbox" checked={form.active} onChange={(e) => set("active", e.target.checked)} />
               <span>Visible in shop &amp; purchasable</span>
             </label>
+
+            <div className="admin-preview" aria-hidden="true">
+              <div className="admin-preview-label">Live preview</div>
+              <LocaleProvider>
+                <CartProvider>
+                  <ProductCard
+                    key={JSON.stringify(previewProduct.variants)}
+                    product={previewProduct}
+                    onOpenModal={() => {}}
+                  />
+                </CartProvider>
+              </LocaleProvider>
+            </div>
           </div>
 
           {/* Fields column */}
@@ -343,12 +498,42 @@ function ProductForm({ token, initial, categories, onCancel, onSaved, onAuthErro
                   <input maxLength={200} value={form.subtitle} onChange={(e) => set("subtitle", e.target.value)} />
                 </label>
                 <label className="admin-field">
-                  <span>Description</span>
+                  <span>About this souvenir</span>
                   <textarea
-                    rows={3}
+                    rows={4}
                     maxLength={2000}
+                    placeholder="The story, what makes it special… Leave a blank line between paragraphs."
                     value={form.description}
                     onChange={(e) => set("description", e.target.value)}
+                  />
+                </label>
+                <div className="admin-row">
+                  <label className="admin-field">
+                    <span>Materials</span>
+                    <input
+                      maxLength={300}
+                      placeholder="e.g. Super-soft minky plush"
+                      value={form.details.materials}
+                      onChange={(e) => setDetail("materials", e.target.value)}
+                    />
+                  </label>
+                  <label className="admin-field">
+                    <span>Size</span>
+                    <input
+                      maxLength={200}
+                      placeholder="e.g. 20 × 15 cm"
+                      value={form.details.dimensions}
+                      onChange={(e) => setDetail("dimensions", e.target.value)}
+                    />
+                  </label>
+                </div>
+                <label className="admin-field">
+                  <span>Care</span>
+                  <input
+                    maxLength={300}
+                    placeholder="e.g. Hand wash cold, air dry"
+                    value={form.details.care}
+                    onChange={(e) => setDetail("care", e.target.value)}
                   />
                 </label>
               </>
@@ -410,8 +595,28 @@ function ProductForm({ token, initial, categories, onCancel, onSaved, onAuthErro
                 />
               </label>
             </div>
+            <div className="admin-field">
+              <span>Exact local prices (optional)</span>
+              <div className="admin-local-prices">
+                {LOCAL_CURRENCIES.map((c) => (
+                  <label key={c.code}>
+                    <small>
+                      {c.symbol} {c.code}
+                    </small>
+                    <input
+                      inputMode={c.zeroDecimal ? "numeric" : "decimal"}
+                      placeholder="auto"
+                      value={form.prices[c.code]}
+                      onChange={(e) => setLocalPrice(c.code, e.target.value)}
+                      aria-label={`${c.code} price`}
+                    />
+                  </label>
+                ))}
+              </div>
+            </div>
             <p className="admin-hint">
-              Prices are stored in USD; shoppers see them converted to their local currency.
+              Shoppers elsewhere see the USD price converted (marked “≈”). If you set a local price, shoppers
+              paying in that currency are charged exactly that amount, e.g. ¥2800 instead of ¥2743.
             </p>
 
             <div className="admin-row">
@@ -478,14 +683,34 @@ function ProductForm({ token, initial, categories, onCancel, onSaved, onAuthErro
                       onChange={(e) => setVariant(idx, "label", e.target.value)}
                       aria-label="Variant label"
                     />
-                    <label className="admin-mini-toggle" title="In stock">
+                    <label className="admin-mini-toggle" title="Available for sale">
                       <input
                         type="checkbox"
                         checked={v.in_stock}
                         onChange={(e) => setVariant(idx, "in_stock", e.target.checked)}
                       />
-                      <span>In stock</span>
+                      <span>On sale</span>
                     </label>
+                    <label className="admin-mini-toggle" title="Count stock; sells out automatically at 0">
+                      <input
+                        type="checkbox"
+                        checked={v.track}
+                        onChange={(e) => setVariant(idx, "track", e.target.checked)}
+                      />
+                      <span>Count</span>
+                    </label>
+                    {v.track && (
+                      <input
+                        className="admin-stock-input"
+                        type="number"
+                        min={0}
+                        max={1000000}
+                        value={v.stock}
+                        placeholder="Qty"
+                        onChange={(e) => setVariant(idx, "stock", e.target.value)}
+                        aria-label="Stock quantity"
+                      />
+                    )}
                     <button
                       type="button"
                       className="admin-icon-btn"
@@ -502,10 +727,7 @@ function ProductForm({ token, initial, categories, onCancel, onSaved, onAuthErro
                     type="button"
                     className="pill-btn"
                     onClick={() =>
-                      set("variants", [
-                        ...form.variants,
-                        { id: null, label: "", color_hex: "#FFE5EC", in_stock: true },
-                      ])
+                      set("variants", [...form.variants, newVariant()])
                     }
                   >
                     <Plus size={14} /> Add variant
@@ -516,7 +738,16 @@ function ProductForm({ token, initial, categories, onCancel, onSaved, onAuthErro
           </div>
         </div>
 
-        {error && <div className="admin-error">{error}</div>}
+        {error && (
+          <div className="admin-error">
+            {error}
+            {conflict && (
+              <button type="button" className="pill-btn" style={{ marginLeft: 10 }} onClick={reloadLatest}>
+                Load latest version
+              </button>
+            )}
+          </div>
+        )}
 
         <div className="admin-form-actions">
           <button type="button" className="btn-secondary" onClick={onCancel}>
@@ -553,7 +784,15 @@ function OrdersPanel({ token, onAuthError }) {
   if (!orders) return <p className="admin-hint">Loading orders…</p>;
 
   const paid = orders.filter((o) => o.status === "paid");
-  const revenue = paid.reduce((sum, o) => sum + o.total_cents, 0);
+  const revenueByCurrency = paid.reduce((acc, o) => {
+    const code = (o.currency || "usd").toUpperCase();
+    acc[code] = (acc[code] || 0) + o.total_cents;
+    return acc;
+  }, {});
+  const revenueText =
+    Object.entries(revenueByCurrency)
+      .map(([code, amount]) => formatOrderAmount(amount, code))
+      .join(" + ") || formatOrderAmount(0);
 
   return (
     <>
@@ -561,7 +800,7 @@ function OrdersPanel({ token, onAuthError }) {
         <div>
           <h2 className="section-title">Orders</h2>
           <p className="section-subtitle">
-            {paid.length} paid · ${(revenue / 100).toFixed(2)} revenue (latest {orders.length} checkouts)
+            {paid.length} paid · {revenueText} revenue (latest {orders.length} checkouts)
           </p>
         </div>
       </div>
@@ -579,7 +818,7 @@ function OrdersPanel({ token, onAuthError }) {
                     {o.items.reduce((n, i) => n + i.quantity, 0)} items · {o.mode === "demo" ? "Demo" : "Stripe"}
                   </span>
                 </div>
-                <div className="admin-item-price">${(o.total_cents / 100).toFixed(2)}</div>
+                <div className="admin-item-price">{formatOrderAmount(o.total_cents, o.currency)}</div>
                 <span className={`admin-status ${o.status === "paid" ? "on" : "off"}`}>
                   {STATUS_LABEL[o.status] || o.status}
                 </span>
@@ -587,11 +826,15 @@ function OrdersPanel({ token, onAuthError }) {
               <div className="admin-order-body">
                 {o.items.map((i, idx) => (
                   <div key={idx}>
-                    {i.quantity}× {i.name} ({i.variant_label}) — ${(i.line_total_cents / 100).toFixed(2)}
+                    {i.quantity}× {i.name} ({i.variant_label}) — {formatOrderAmount(i.line_total_cents, o.currency)}
                   </div>
                 ))}
-                {o.promo_code && <div>Promo: {o.promo_code} (−${(o.discount_cents / 100).toFixed(2)})</div>}
-                <div>Shipping: ${(o.shipping_cents / 100).toFixed(2)}</div>
+                {o.promo_code && (
+                  <div>
+                    Promo: {o.promo_code} (−{formatOrderAmount(o.discount_cents, o.currency)})
+                  </div>
+                )}
+                <div>Shipping: {formatOrderAmount(o.shipping_cents, o.currency)}</div>
                 {o.gift_note && <div>Postcard: “{o.gift_note}”</div>}
                 <div className="admin-hint">Session {o.session_id}</div>
               </div>
@@ -666,6 +909,16 @@ export default function AdminApp() {
     setProducts((prev) => (isNew ? [saved, ...prev] : prev.map((p) => (p.id === saved.id ? saved : p))));
     setEditing(null);
     setNotice(isNew ? `“${saved.name}” is now in the shop!` : `Saved “${saved.name}”.`);
+  };
+
+  // Open the editor on the freshest copy (live stock, latest version).
+  const openEditor = async (p) => {
+    try {
+      setEditing(formFromProduct(await adminApi.getProduct(token, p.id)));
+    } catch (err) {
+      if (err.status === 401) signOut();
+      else setError(err.message);
+    }
   };
 
   const toggleActive = async (p) => {
@@ -802,6 +1055,9 @@ export default function AdminApp() {
                   <strong>{p.name}</strong>
                   <span>
                     {p.category} · {p.land} · {p.variants.length} variant{p.variants.length === 1 ? "" : "s"}
+                    {p.variants.some((v) => v.stock != null) &&
+                      ` · ${p.variants.reduce((n, v) => n + (v.stock ?? 0), 0)} in stock`}
+                    {p.images?.length > 1 && ` · ${p.images.length} photos`}
                     {Object.keys(p.translations || {}).length > 0 &&
                       ` · ${Object.keys(p.translations).map((c) => c.toUpperCase()).join("/")}`}
                   </span>
@@ -821,7 +1077,7 @@ export default function AdminApp() {
                   <button
                     type="button"
                     className="admin-icon-btn"
-                    onClick={() => setEditing(formFromProduct(p))}
+                    onClick={() => openEditor(p)}
                     aria-label={`Edit ${p.name}`}
                     title="Edit"
                   >

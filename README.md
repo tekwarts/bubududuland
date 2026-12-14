@@ -29,10 +29,21 @@ Open http://localhost:5173 in your browser.
 Open http://localhost:5173/admin and sign in with `ADMIN_PASSWORD` from `backend/.env`
 (if unset, the dev password is `bubududu-admin` and the page shows a warning).
 
-- Upload a product photo (PNG/JPG/WEBP/GIF, ≤ 5 MB), set name, price (USD), category, land, mood, badge and variants.
+- Upload up to 8 photos per product (drag to add; reorder; the first is the cover). Large phone photos are
+  resized to ≤ 1600 px WebP in the browser before upload, so they fit Vercel's 4.5 MB request limit.
+- Set name, "about" text (blank line = new paragraph), materials / size / care, price (USD), optional exact
+  local prices (EUR, GBP, JPY, CAD, AUD), category, land, mood, badge and variants.
+- Per variant: "On sale" toggle and optional stock count. Counted stock drops automatically when an order is
+  paid (once per order) and the item shows "Only N left" / "Sold out".
+- A live preview card shows exactly how the item will look in the shop.
+- Two people editing the same product: the second save is rejected with "Load latest version" instead of
+  silently overwriting. Stock edits are applied as a change (+/−), so sales made while a form is open are kept.
+- Sign-in is limited to 10 failed attempts per IP per 15 minutes.
 - Optional German / French / Spanish name, subtitle and description per product (empty fields fall back to English).
 - Hide/show items, edit or delete them. Hidden items can't be bought.
-- Products and orders are stored in Upstash Redis when configured (always on Vercel), otherwise in `backend/data/` locally.
+- Products are stored one document per product (`product:<id>`) with stock in atomic counters, in Upstash Redis when
+  configured (always on Vercel), otherwise in `backend/data/` locally. An older single-key catalog is migrated
+  automatically on first start (the old `products` key is left in place as a backup).
   Images go to Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set, otherwise to `backend/uploads/`.
 - The **Orders** tab lists every checkout (paid / awaiting payment / expired) with items, promo and gift note.
 
@@ -42,7 +53,12 @@ Open http://localhost:5173/admin and sign in with `ADMIN_PASSWORD` from `backend
 - `GET /api/locale` detects the visitor's country from CDN geo headers (Cloudflare / Vercel), then a GeoIP lookup of their IP
   (ipapi.co), then `Accept-Language`, and returns the local currency plus live USD exchange rates (open.er-api.com, cached 6 h,
   with offline fallback rates).
-- Prices are stored and charged in **USD**; converted prices are display estimates and the bag shows the actual USD charge.
+- Every product has a **USD** base price. Converted prices are shown with "≈" as estimates.
+- If a product has an exact local price for the shopper's currency (EUR, GBP, JPY, CAD, AUD) and **every** item in
+  the bag has one, checkout charges exactly those amounts in that currency (shipping from `SHIPPING_FEES` in
+  `backend/app/pricing.py`). Otherwise checkout charges USD and Stripe Adaptive Pricing converts at payment.
+- Free shipping is decided on the USD value ($50+) so the threshold is the same everywhere.
+- Optional Stripe Tax: `STRIPE_AUTOMATIC_TAX=true`.
 - Disable the external lookups with `GEOIP_LOOKUP_ENABLED=false` / `EXCHANGE_RATES_LIVE=false`.
 
 ## Tests

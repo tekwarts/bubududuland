@@ -92,6 +92,7 @@ export function adminLogin(password) {
 export const adminApi = {
   me: (token) => adminRequest("/me", token),
   listProducts: (token) => adminRequest("/products", token),
+  getProduct: (token, id) => adminRequest(`/products/${encodeURIComponent(id)}`, token),
   listOrders: (token) => adminRequest("/orders?limit=200", token),
   createProduct: (token, payload) =>
     adminRequest("/products", token, { method: "POST", body: JSON.stringify(payload) }),

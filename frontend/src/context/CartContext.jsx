@@ -39,8 +39,13 @@ function loadSavedIds() {
   }
 }
 
+/** Most a shopper can put in the bag: 20, or fewer if stock is tracked. */
+export function maxQuantity(variant) {
+  return variant?.stock == null ? 20 : Math.max(0, Math.min(20, variant.stock));
+}
+
 export function CartProvider({ children }) {
-  const { t, localize } = useLocale();
+  const { t, localize, exactCurrency, pricing, formatAmount, formatPrice } = useLocale();
   const initial = useMemo(loadStoredCart, []);
   const [items, setItems] = useState(initial.items);
   const [isOpen, setIsOpen] = useState(false);
@@ -99,16 +104,17 @@ export function CartProvider({ children }) {
 
   const addItem = useCallback(
     (product, variant, quantity = 1) => {
+      const cap = maxQuantity(variant);
       setItems((prev) => {
         const idx = prev.findIndex(
           (entry) => entry.product.id === product.id && entry.variant.id === variant.id
         );
         if (idx >= 0) {
           const next = [...prev];
-          next[idx] = { ...next[idx], quantity: Math.min(20, next[idx].quantity + quantity) };
+          next[idx] = { ...next[idx], quantity: Math.min(cap, next[idx].quantity + quantity) };
           return next;
         }
-        return [...prev, { product, variant, quantity }];
+        return [...prev, { product, variant, quantity: Math.min(cap, quantity) }];
       });
       showToast(t("toast.added", { name: localize(product).name }));
     },
@@ -125,7 +131,7 @@ export function CartProvider({ children }) {
     setItems((prev) =>
       prev.map((entry) =>
         entry.product.id === productId && entry.variant.id === variantId
-          ? { ...entry, quantity: Math.min(20, quantity) }
+          ? { ...entry, quantity: Math.min(maxQuantity(entry.variant), quantity) }
           : entry
       )
     );
@@ -145,7 +151,9 @@ export function CartProvider({ children }) {
       prev.flatMap((entry) => {
         const product = byId.get(entry.product.id);
         const variant = product?.variants.find((v) => v.id === entry.variant.id);
-        return product && variant ? [{ ...entry, product, variant }] : [];
+        if (!product || !variant) return [];
+        const quantity = Math.min(entry.quantity, maxQuantity(variant));
+        return quantity > 0 ? [{ ...entry, product, variant, quantity }] : [];
       })
     );
   }, []);
@@ -174,33 +182,50 @@ export function CartProvider({ children }) {
     [savedIds, showToast, t, localize]
   );
 
+  // Mirrors backend app/pricing.py: charge in the visitor's currency only when
+  // every item has an exact local price for it, otherwise charge USD.
+  const chargeCurrency =
+    exactCurrency && items.length > 0 && items.every((e) => e.product.prices?.[exactCurrency] != null)
+      ? exactCurrency
+      : "USD";
+
+  const unitAmount = useCallback(
+    (product) => (chargeCurrency === "USD" ? product.price_cents : product.prices[chargeCurrency]),
+    [chargeCurrency]
+  );
+
+  /** Format an amount in the bag's charge currency (USD amounts show converted). */
+  const formatCharge = useCallback(
+    (amount) => (chargeCurrency === "USD" ? formatPrice(amount) : formatAmount(amount, chargeCurrency)),
+    [chargeCurrency, formatAmount, formatPrice]
+  );
+
   const totals = useMemo(() => {
     const itemCount = items.reduce((sum, entry) => sum + entry.quantity, 0);
-    const subtotalCents = items.reduce(
-      (sum, entry) => sum + entry.product.price_cents * entry.quantity,
-      0
-    );
+    const subtotalCents = items.reduce((sum, entry) => sum + unitAmount(entry.product) * entry.quantity, 0);
+    const subtotalUsdCents = items.reduce((sum, entry) => sum + entry.product.price_cents * entry.quantity, 0);
     const discountCents = Math.floor((subtotalCents * promoDiscountPct) / 100);
     const afterDiscount = Math.max(0, subtotalCents - discountCents);
-    const freeShippingThreshold = 5000;
-    const shippingCents = afterDiscount === 0 || afterDiscount >= freeShippingThreshold ? 0 : 499;
+    const afterDiscountUsd = Math.max(0, subtotalUsdCents - Math.floor((subtotalUsdCents * promoDiscountPct) / 100));
+    const freeShippingThreshold = pricing.freeShippingUsdCents;
+    const freeShipping = afterDiscountUsd === 0 || afterDiscountUsd >= freeShippingThreshold;
+    const shippingCents = freeShipping ? 0 : pricing.shippingFees[chargeCurrency] ?? 499;
     const totalCents = afterDiscount + shippingCents;
-    const freeShippingProgress = Math.min(
-      100,
-      Math.round((afterDiscount / freeShippingThreshold) * 100)
-    );
-    const remainingForFreeShipping = Math.max(0, freeShippingThreshold - afterDiscount);
+    const freeShippingProgress = Math.min(100, Math.round((afterDiscountUsd / freeShippingThreshold) * 100));
+    // Remaining is in USD cents; shown converted via formatPrice.
+    const remainingForFreeShipping = Math.max(0, freeShippingThreshold - afterDiscountUsd);
 
     return {
       itemCount,
       subtotalCents,
+      subtotalUsdCents,
       discountCents,
       shippingCents,
       totalCents,
       freeShippingProgress,
       remainingForFreeShipping,
     };
-  }, [items, promoDiscountPct]);
+  }, [items, promoDiscountPct, unitAmount, pricing, chargeCurrency]);
 
   return (
     <CartContext.Provider
@@ -227,6 +252,9 @@ export function CartProvider({ children }) {
         clearCart,
         syncWithCatalog,
         totals,
+        chargeCurrency,
+        unitAmount,
+        formatCharge,
       }}
     >
       {children}

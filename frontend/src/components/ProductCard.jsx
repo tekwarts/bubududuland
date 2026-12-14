@@ -7,10 +7,11 @@ import ProductVisual from "./ProductVisual";
 export default function ProductCard({ product, onOpenModal }) {
   const { addItem, savedIds, toggleSaved } = useCart();
   const [selectedVariant, setSelectedVariant] = useState(product.variants[0]);
-  const { t, formatPrice, localize, landName, moodName, categoryName } = useLocale();
+  const { t, priceLabel, localize, landName, moodName, categoryName } = useLocale();
   const copy = localize(product);
   const isSaved = savedIds.includes(product.id);
-  const inStock = selectedVariant.in_stock !== false;
+  const inStock = selectedVariant.in_stock !== false && selectedVariant.stock !== 0;
+  const lowStock = inStock && selectedVariant.stock != null && selectedVariant.stock <= 5;
 
   return (
     <article className="product-card">
@@ -92,10 +93,11 @@ export default function ProductCard({ product, onOpenModal }) {
 
         <div className="product-footer">
           <div className="price-wrap">
-            <span className="price-now">{formatPrice(product.price_cents)}</span>
+            <span className="price-now">{priceLabel(product)}</span>
             {product.compare_at_cents > product.price_cents && (
-              <span className="price-was">{formatPrice(product.compare_at_cents)}</span>
+              <span className="price-was">{priceLabel(product, 1, "compare")}</span>
             )}
+            {lowStock && <span className="low-stock">{t("card.onlyLeft", { count: selectedVariant.stock })}</span>}
           </div>
 
           <button

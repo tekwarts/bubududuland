@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Lock, Minus, Plus, ShoppingBag, Sparkles, Stamp, Tag, Trash2, X } from "lucide-react";
 import { createCheckoutSession, validatePromoCode } from "../api/client";
-import { useCart } from "../context/CartContext";
+import { maxQuantity, useCart } from "../context/CartContext";
 import { useLocale } from "../context/LocaleContext";
 import { PARK_ZONES } from "../data/parkZones";
 import ProductVisual from "./ProductVisual";
@@ -23,6 +23,9 @@ export default function CartDrawer({ checkoutMode }) {
     updateQuantity,
     removeItem,
     totals,
+    chargeCurrency,
+    unitAmount,
+    formatCharge,
   } = useCart();
   const { t, formatPrice, formatUsd, isUsd, currency, localize, landName } = useLocale();
 
@@ -59,7 +62,7 @@ export default function CartDrawer({ checkoutMode }) {
     setPromoStatus("");
     if (!trimmed) return;
     try {
-      const res = await validatePromoCode(trimmed, totals.subtotalCents, distinctLands.size);
+      const res = await validatePromoCode(trimmed, totals.subtotalUsdCents, distinctLands.size);
       setPromoCode(res.code);
       setPromoDiscountPct(res.percent_off);
       setPromoInput(res.code);
@@ -88,6 +91,7 @@ export default function CartDrawer({ checkoutMode }) {
         })),
         gift_note: giftNote.trim(),
         promo_code: promoCode,
+        currency: chargeCurrency,
       };
       const session = await createCheckoutSession(payload);
       window.location.href = session.checkout_url;
@@ -204,13 +208,15 @@ export default function CartDrawer({ checkoutMode }) {
                         <button
                           type="button"
                           onClick={() => updateQuantity(entry.product.id, entry.variant.id, entry.quantity + 1)}
+                          disabled={entry.quantity >= maxQuantity(entry.variant)}
+                          title={entry.quantity >= maxQuantity(entry.variant) ? t("cart.maxReached") : undefined}
                           aria-label={t("cart.increase")}
                         >
                           <Plus size={13} />
                         </button>
                       </div>
                       <strong style={{ fontSize: "0.95rem" }}>
-                        {formatPrice(entry.product.price_cents * entry.quantity)}
+                        {formatCharge(unitAmount(entry.product) * entry.quantity)}
                       </strong>
                     </div>
                   </div>
@@ -316,17 +322,17 @@ export default function CartDrawer({ checkoutMode }) {
             <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: "0.9rem", marginBottom: 14 }}>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span>{t("cart.subtotal")}</span>
-                <span>{formatPrice(totals.subtotalCents)}</span>
+                <span>{formatCharge(totals.subtotalCents)}</span>
               </div>
               {totals.discountCents > 0 && (
                 <div style={{ display: "flex", justifyContent: "space-between", color: "#2b9348", fontWeight: 700 }}>
                   <span>{t("cart.discount", { code: promoCode, pct: promoDiscountPct })}</span>
-                  <span>-{formatPrice(totals.discountCents)}</span>
+                  <span>-{formatCharge(totals.discountCents)}</span>
                 </div>
               )}
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span>{t("cart.shipping")}</span>
-                <span>{totals.shippingCents === 0 ? t("cart.free") : formatPrice(totals.shippingCents)}</span>
+                <span>{totals.shippingCents === 0 ? t("cart.free") : formatCharge(totals.shippingCents)}</span>
               </div>
               <div
                 style={{
@@ -340,9 +346,12 @@ export default function CartDrawer({ checkoutMode }) {
                 }}
               >
                 <span>{t("cart.total")}</span>
-                <span>{formatPrice(totals.totalCents)}</span>
+                <span>{formatCharge(totals.totalCents)}</span>
               </div>
-              {!isUsd && (
+              {chargeCurrency !== "USD" && (
+                <div className="usd-note">{t("cart.chargedLocal", { currency: chargeCurrency })}</div>
+              )}
+              {!isUsd && chargeCurrency === "USD" && (
                 <div className="usd-note">
                   {t("cart.chargedUsd", { usd: formatUsd(totals.totalCents), currency })}
                 </div>

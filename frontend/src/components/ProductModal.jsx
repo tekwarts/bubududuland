@@ -1,23 +1,25 @@
 import { useEffect, useState } from "react";
 import { Check, Heart, Image as ImageIcon, MapPin, Minus, Package, Plus, Star, X } from "lucide-react";
-import { useCart } from "../context/CartContext";
+import { maxQuantity, useCart } from "../context/CartContext";
 import { useLocale } from "../context/LocaleContext";
 import ProductVisual from "./ProductVisual";
 
 export default function ProductModal({ product, initialVariant, onClose, onSelectLand }) {
   const { addItem, setIsOpen, savedIds, toggleSaved } = useCart();
-  const { t, formatPrice, localize, landName, moodName, categoryName } = useLocale();
+  const { t, priceLabel, localize, landName, moodName, categoryName } = useLocale();
   const [selectedVariant, setSelectedVariant] = useState(
     initialVariant || product?.variants?.[0]
   );
   const [quantity, setQuantity] = useState(1);
   const [viewMode, setViewMode] = useState("mockup"); // "mockup" | "art"
+  const [imageIdx, setImageIdx] = useState(0);
 
   useEffect(() => {
     if (product) {
       setSelectedVariant(initialVariant || product.variants[0]);
       setQuantity(1);
       setViewMode("mockup");
+      setImageIdx(0);
     }
   }, [product, initialVariant]);
 
@@ -35,7 +37,14 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
   const isSaved = savedIds.includes(product.id);
   const copy = localize(product);
   const isPhoto = product.mockup_type === "photo";
-  const inStock = selectedVariant?.in_stock !== false;
+  const inStock = selectedVariant?.in_stock !== false && selectedVariant?.stock !== 0;
+  const maxQty = Math.max(1, maxQuantity(selectedVariant));
+  const gallery = isPhoto ? product.images?.length ? product.images : [product.image_url] : [];
+  const details = [
+    ["modal.materials", copy.details.materials],
+    ["modal.dimensions", copy.details.dimensions],
+    ["modal.care", copy.details.care],
+  ].filter(([, value]) => value);
 
   const handleAdd = () => {
     addItem(product, selectedVariant, quantity);
@@ -59,7 +68,12 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
           <div>
             <div className="modal-media-stage">
               {viewMode === "mockup" || isPhoto ? (
-                <ProductVisual product={product} colorHex={selectedVariant?.color_hex} size={220} />
+                <ProductVisual
+                  product={product}
+                  colorHex={selectedVariant?.color_hex}
+                  size={260}
+                  src={gallery[imageIdx]}
+                />
               ) : (
                 <img
                   src={product.image_url}
@@ -68,6 +82,24 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
                 />
               )}
             </div>
+
+            {gallery.length > 1 && (
+              <div className="modal-thumbs" role="tablist" aria-label={copy.name}>
+                {gallery.map((src, i) => (
+                  <button
+                    key={src}
+                    type="button"
+                    role="tab"
+                    aria-selected={i === imageIdx}
+                    aria-label={t("modal.photo", { n: i + 1 })}
+                    className={`modal-thumb ${i === imageIdx ? "active" : ""}`}
+                    onClick={() => setImageIdx(i)}
+                  >
+                    <img src={src} alt="" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            )}
 
             {!isPhoto && (
             <div className="modal-view-tabs" role="tablist" aria-label="Product preview mode">
@@ -139,15 +171,34 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
             </div>
 
             <div className="price-wrap">
-              <span className="price-now" style={{ fontSize: "1.45rem" }}>{formatPrice(product.price_cents)}</span>
+              <span className="price-now" style={{ fontSize: "1.45rem" }}>{priceLabel(product)}</span>
               {product.compare_at_cents > product.price_cents && (
-                <span className="price-was">{formatPrice(product.compare_at_cents)}</span>
+                <span className="price-was">{priceLabel(product, 1, "compare")}</span>
+              )}
+              {inStock && selectedVariant?.stock != null && selectedVariant.stock <= 5 && (
+                <span className="low-stock">{t("card.onlyLeft", { count: selectedVariant.stock })}</span>
               )}
             </div>
 
-            <p style={{ margin: 0, color: "var(--cocoa-light)", lineHeight: 1.55 }}>
-              {copy.description}
-            </p>
+            <div className="modal-description">
+              {copy.description
+                .split(/\n{2,}/)
+                .filter(Boolean)
+                .map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
+            </div>
+
+            {details.length > 0 && (
+              <dl className="modal-details" aria-label={t("modal.about")}>
+                {details.map(([key, value]) => (
+                  <div key={key}>
+                    <dt>{t(key)}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
 
             <div>
               <div style={{ fontSize: "0.84rem", fontWeight: 800, marginBottom: 8 }}>
@@ -160,7 +211,10 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
                     type="button"
                     aria-pressed={selectedVariant?.id === variant.id}
                     className={`pill-btn ${selectedVariant?.id === variant.id ? "active" : ""}`}
-                    onClick={() => setSelectedVariant(variant)}
+                    onClick={() => {
+                      setSelectedVariant(variant);
+                      setQuantity((q) => Math.min(q, Math.max(1, maxQuantity(variant))));
+                    }}
                     style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
                   >
                     <span
@@ -190,7 +244,8 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
                 <span style={{ fontWeight: 800, minWidth: 18, textAlign: "center" }}>{quantity}</span>
                 <button
                   type="button"
-                  onClick={() => setQuantity((q) => Math.min(20, q + 1))}
+                  onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
+                  disabled={quantity >= maxQty}
                   aria-label={t("cart.increase")}
                 >
                   <Plus size={16} />
@@ -201,7 +256,7 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
                 <Check size={18} />
                 <span>
                   {inStock
-                    ? t("modal.addToBag", { price: formatPrice(product.price_cents * quantity) })
+                    ? t("modal.addToBag", { price: priceLabel(product, quantity) })
                     : t("card.soldOut")}
                 </span>
               </button>

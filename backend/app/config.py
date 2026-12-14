@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     # deployment's own host (so preview deployments redirect back to themselves).
     frontend_url: str = ""
     stripe_adaptive_pricing: bool = True
+    # Stripe Tax (VAT/GST/sales tax). Turn on after enabling Stripe Tax in the dashboard.
+    stripe_automatic_tax: bool = False
     # Fake "paid" checkouts when Stripe isn't configured. Always off in Vercel production.
     allow_demo_checkout: bool = True
 
@@ -23,6 +25,8 @@ class Settings(BaseSettings):
     admin_password: str = ""
     admin_token_secret: str = ""
     admin_token_ttl_hours: int = 12
+    # Failed sign-ins allowed per IP per 15 minutes.
+    admin_login_max_failures: int = 10
 
     # Where admin-managed products and uploaded images are stored.
     data_dir: str = "data"

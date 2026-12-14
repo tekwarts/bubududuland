@@ -13,6 +13,7 @@ import os
 import re
 import tempfile
 import threading
+import time
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -69,6 +70,48 @@ class FileKV:
     def range(self, key: str, count: int) -> list[str]:
         return (self.get(key) or [])[:count]
 
+    def mget(self, keys: list[str]) -> list[Any | None]:
+        with self._lock:
+            return [self.get(k) for k in keys]
+
+    def delete(self, key: str) -> None:
+        with self._lock:
+            self._path(key).unlink(missing_ok=True)
+
+    def list_remove(self, key: str, value: str) -> None:
+        with self._lock:
+            items = self.get(key) or []
+            self.set(key, [i for i in items if i != value])
+
+    # Counters are stored as {"n": int, "exp": epoch|None} so TTLs work locally too.
+    def _counter(self, key: str) -> int | None:
+        raw = self.get(key)
+        if raw is None:
+            return None
+        if isinstance(raw, dict):
+            if raw.get("exp") and raw["exp"] < time.time():
+                return None
+            return int(raw.get("n", 0))
+        return int(raw)
+
+    def counters(self, keys: list[str]) -> list[int | None]:
+        with self._lock:
+            return [self._counter(k) for k in keys]
+
+    def set_counter(self, key: str, value: int) -> None:
+        self.set(key, {"n": int(value), "exp": None})
+
+    def incr(self, key: str, delta: int = 1, ttl_seconds: int | None = None) -> int:
+        with self._lock:
+            current = self._counter(key)
+            raw = self.get(key)
+            exp = raw.get("exp") if isinstance(raw, dict) and current is not None else None
+            if current is None and ttl_seconds:
+                exp = time.time() + ttl_seconds
+            value = (current or 0) + delta
+            self.set(key, {"n": value, "exp": exp})
+            return value
+
 
 class RedisKV:
     """Minimal Upstash REST client (https://upstash.com/docs/redis/features/restapi)."""
@@ -103,6 +146,35 @@ class RedisKV:
 
     def range(self, key: str, count: int) -> list[str]:
         return self._cmd("LRANGE", KEY_PREFIX + key, 0, count - 1) or []
+
+    def mget(self, keys: list[str]) -> list[Any | None]:
+        if not keys:
+            return []
+        raw = self._cmd("MGET", *[KEY_PREFIX + k for k in keys]) or []
+        return [None if r is None else json.loads(r) for r in raw]
+
+    def delete(self, key: str) -> None:
+        self._cmd("DEL", KEY_PREFIX + key)
+
+    def list_remove(self, key: str, value: str) -> None:
+        self._cmd("LREM", KEY_PREFIX + key, 0, value)
+
+    def counters(self, keys: list[str]) -> list[int | None]:
+        if not keys:
+            return []
+        raw = self._cmd("MGET", *[KEY_PREFIX + k for k in keys]) or []
+        return [None if r is None else int(r) for r in raw]
+
+    def set_counter(self, key: str, value: int) -> None:
+        self._cmd("SET", KEY_PREFIX + key, int(value))
+
+    def incr(self, key: str, delta: int = 1, ttl_seconds: int | None = None) -> int:
+        """Atomic INCRBY; the TTL is set only when the counter is created."""
+        full = KEY_PREFIX + key
+        value = int(self._cmd("INCRBY", full, delta))
+        if ttl_seconds and value == delta:
+            self._cmd("EXPIRE", full, ttl_seconds)
+        return value
 
 
 def _redis_credentials() -> tuple[str, str] | None:

@@ -15,11 +15,7 @@ import uuid
 import stripe
 from fastapi import HTTPException, Request
 
-from app.catalog import (
-    compute_discount_cents,
-    compute_shipping_cents,
-    validate_promo_eligibility,
-)
+from app.catalog import validate_promo_eligibility
 from app.config import Settings
 from app.kv import get_kv
 from app.schemas import (
@@ -28,6 +24,7 @@ from app.schemas import (
     CheckoutSessionResponse,
     OrderSessionDetails,
 )
+from app.pricing import BASE_CURRENCY, charge_currency, compute_totals
 from app.store import get_store
 
 ORDERS_INDEX = "orders"
@@ -73,6 +70,8 @@ def mark_order_from_stripe_session(session, payment_status: str | None = None) -
         order.status = "expired"
     order.customer_email = details.get("email") or order.customer_email
     save_order(order)
+    if order.status == "paid":
+        get_store().apply_sale(order.session_id, order.items)
     return order
 
 
@@ -87,10 +86,21 @@ def public_base_url(request: Request, settings: Settings) -> str:
     return "http://localhost:5173"
 
 
-def _build_line_summaries(payload: CheckoutSessionRequest) -> tuple[list[CheckoutLineSummary], int, int]:
-    lines: list[CheckoutLineSummary] = []
-    subtotal_cents = 0
+class _Priced:
+    """Cart lines priced in the charge currency, plus the USD subtotal."""
+
+    def __init__(self, lines, subtotal, subtotal_usd, currency, land_count):
+        self.lines = lines
+        self.subtotal = subtotal
+        self.subtotal_usd = subtotal_usd
+        self.currency = currency
+        self.land_count = land_count
+
+
+def _price_cart(payload: CheckoutSessionRequest) -> _Priced:
+    resolved_items = []
     lands_in_cart: set[str] = set()
+    wanted: dict[tuple[str, str], int] = {}
     store = get_store()
 
     for item in payload.items:
@@ -101,34 +111,49 @@ def _build_line_summaries(payload: CheckoutSessionRequest) -> tuple[list[Checkou
                 detail=f"Invalid product or variant: {item.product_id} / {item.variant_id}",
             )
         product, variant = resolved
-        if not variant.in_stock:
+        if not variant.in_stock or variant.stock == 0:
             raise HTTPException(
                 status_code=400,
                 detail=f"{product.name} ({variant.label}) is currently out of stock.",
             )
+        key = (product.id, variant.id)
+        wanted[key] = wanted.get(key, 0) + item.quantity
+        if variant.stock is not None and wanted[key] > variant.stock:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Only {variant.stock} left of {product.name} ({variant.label}).",
+            )
         lands_in_cart.add(product.land)
-        line_total = product.price_cents * item.quantity
-        subtotal_cents += line_total
+        resolved_items.append((product, variant, item.quantity))
+
+    currency = charge_currency(payload.currency, [p.prices for p, _, _ in resolved_items])
+    lines: list[CheckoutLineSummary] = []
+    subtotal = subtotal_usd = 0
+    for product, variant, quantity in resolved_items:
+        unit = product.price_cents if currency == BASE_CURRENCY else product.prices[currency]
+        subtotal += unit * quantity
+        subtotal_usd += product.price_cents * quantity
         lines.append(
             CheckoutLineSummary(
                 product_id=product.id,
+                variant_id=variant.id,
                 name=product.name,
                 variant_label=variant.label,
-                quantity=item.quantity,
-                unit_price_cents=product.price_cents,
-                line_total_cents=line_total,
+                quantity=quantity,
+                unit_price_cents=unit,
+                line_total_cents=unit * quantity,
                 image_url=product.image_url,
             )
         )
-    return lines, subtotal_cents, len(lands_in_cart)
+    return _Priced(lines, subtotal, subtotal_usd, currency, len(lands_in_cart))
 
 
 def _absolute(url: str, base: str) -> str:
     return url if url.startswith("http") else f"{base}{url}"
 
 
-def _create_stripe_session(session_kwargs: dict, settings: Settings):
-    if settings.stripe_adaptive_pricing:
+def _create_stripe_session(session_kwargs: dict, settings: Settings, adaptive: bool):
+    if adaptive and settings.stripe_adaptive_pricing:
         try:
             # Adaptive Pricing lets shoppers pay in their local currency.
             return stripe.checkout.Session.create(**session_kwargs, adaptive_pricing={"enabled": True})
@@ -144,31 +169,33 @@ def create_checkout_session(
     settings: Settings,
     request: Request,
 ) -> CheckoutSessionResponse:
-    lines, subtotal_cents, distinct_land_count = _build_line_summaries(payload)
+    priced = _price_cart(payload)
+    lines = priced.lines
     promo = payload.promo_code.strip().upper()
     if promo:
-        ok, error_msg = validate_promo_eligibility(promo, distinct_land_count)
+        ok, error_msg = validate_promo_eligibility(promo, priced.land_count)
         if not ok:
             raise HTTPException(status_code=400, detail=error_msg)
-    discount_cents = compute_discount_cents(subtotal_cents, promo, distinct_land_count)
-    discounted_subtotal = max(0, subtotal_cents - discount_cents)
-    shipping_cents = compute_shipping_cents(discounted_subtotal)
-    total_cents = discounted_subtotal + shipping_cents
+    amounts = compute_totals(
+        subtotal=priced.subtotal,
+        subtotal_usd_cents=priced.subtotal_usd,
+        currency=priced.currency,
+        promo_code=promo,
+        distinct_land_count=priced.land_count,
+    )
+    discount_cents = amounts["discount_cents"]
+    shipping_cents = amounts["shipping_cents"]
+    currency = priced.currency.lower()
 
     base = public_base_url(request, settings)
-    totals = dict(
-        subtotal_cents=subtotal_cents,
-        discount_cents=discount_cents,
-        shipping_cents=shipping_cents,
-        total_cents=total_cents,
-    )
+    totals = dict(**amounts, currency=currency)
 
     if settings.stripe_enabled:
         stripe.api_key = settings.stripe_secret_key.strip()
         stripe_line_items = [
             {
                 "price_data": {
-                    "currency": "usd",
+                    "currency": currency,
                     "product_data": {
                         "name": f"{line.name} — {line.variant_label}",
                         "images": [_absolute(line.image_url, base)],
@@ -195,7 +222,7 @@ def create_checkout_session(
                 {
                     "shipping_rate_data": {
                         "type": "fixed_amount",
-                        "fixed_amount": {"amount": shipping_cents, "currency": "usd"},
+                        "fixed_amount": {"amount": shipping_cents, "currency": currency},
                         "display_name": "Free Bubu & Dudu Express"
                         if shipping_cents == 0
                         else "Standard Pastel Parcel",
@@ -213,7 +240,7 @@ def create_checkout_session(
         if discount_cents > 0:
             coupon = stripe.Coupon.create(
                 amount_off=discount_cents,
-                currency="usd",
+                currency=currency,
                 duration="once",
                 max_redemptions=1,
                 name=f"Promo {promo}",
@@ -221,9 +248,14 @@ def create_checkout_session(
             session_kwargs["discounts"] = [{"coupon": coupon.id}]
         if payload.customer_email:
             session_kwargs["customer_email"] = payload.customer_email
+        if settings.stripe_automatic_tax:
+            session_kwargs["automatic_tax"] = {"enabled": True}
 
         try:
-            session = _create_stripe_session(session_kwargs, settings)
+            # Exact local prices are charged as-is; USD carts let Stripe convert.
+            session = _create_stripe_session(
+                session_kwargs, settings, adaptive=currency == BASE_CURRENCY.lower()
+            )
         except stripe.error.StripeError as exc:
             raise HTTPException(
                 status_code=502,
@@ -253,19 +285,19 @@ def create_checkout_session(
         )
 
     session_id = f"demo_cs_{uuid.uuid4().hex[:16]}"
-    save_order(
-        OrderSessionDetails(
-            session_id=session_id,
-            status="paid",
-            mode="demo",
-            created_at=int(time.time()),
-            promo_code=promo,
-            customer_email=payload.customer_email or "bubu.fan@example.com",
-            gift_note=payload.gift_note,
-            items=lines,
-            **totals,
-        )
+    order = OrderSessionDetails(
+        session_id=session_id,
+        status="paid",
+        mode="demo",
+        created_at=int(time.time()),
+        promo_code=promo,
+        customer_email=payload.customer_email or "bubu.fan@example.com",
+        gift_note=payload.gift_note,
+        items=lines,
+        **totals,
     )
+    save_order(order)
+    get_store().apply_sale(session_id, lines)
     return CheckoutSessionResponse(
         session_id=session_id,
         checkout_url=f"{base}/?checkout=success&session_id={session_id}&mode=demo",

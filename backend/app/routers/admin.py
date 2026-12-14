@@ -13,15 +13,19 @@ from pathlib import Path
 
 import httpx
 
-from fastapi import APIRouter, Depends, File, Header, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Header, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 
 from app.config import Settings, get_settings
+from app.kv import get_kv
+from app.routers.locale import _client_ip
 from app.schemas import OrderSessionDetails, Product, ProductInput
-from app.store import get_store
+from app.store import VersionConflict, get_store
 from app.stripe_service import list_orders
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
+
+LOGIN_WINDOW_SECONDS = 15 * 60
 
 ALLOWED_IMAGE_TYPES = {
     "image/png": ".png",
@@ -79,13 +83,18 @@ class LoginRequest(BaseModel):
 
 
 @router.post("/login")
-def login(payload: LoginRequest, settings: Settings = Depends(get_settings)) -> dict:
+def login(payload: LoginRequest, request: Request, settings: Settings = Depends(get_settings)) -> dict:
     if settings.admin_using_default_password and os.environ.get("VERCEL"):
         raise HTTPException(
             status_code=503,
             detail="Set the ADMIN_PASSWORD environment variable in Vercel to enable the admin page.",
         )
+    kv = get_kv()
+    limit_key = f"login_fail:{_client_ip(request) or 'unknown'}"
+    if (kv.counters([limit_key])[0] or 0) >= settings.admin_login_max_failures:
+        raise HTTPException(status_code=429, detail="Too many attempts. Try again in 15 minutes.")
     if not hmac.compare_digest(payload.password.encode(), settings.effective_admin_password.encode()):
+        kv.incr(limit_key, 1, ttl_seconds=LOGIN_WINDOW_SECONDS)
         raise HTTPException(status_code=401, detail="Wrong password.")
     token, expires_at = issue_token(settings)
     return {
@@ -115,9 +124,23 @@ def admin_create_product(payload: ProductInput) -> Product:
     return get_store().create(payload)
 
 
+@router.get("/products/{product_id}", response_model=Product, dependencies=[Depends(require_admin)])
+def admin_get_product(product_id: str) -> Product:
+    product = get_store().get(product_id)
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found.")
+    return product
+
+
 @router.put("/products/{product_id}", response_model=Product, dependencies=[Depends(require_admin)])
 def admin_update_product(product_id: str, payload: ProductInput) -> Product:
-    product = get_store().update(product_id, payload)
+    try:
+        product = get_store().update(product_id, payload)
+    except VersionConflict:
+        raise HTTPException(
+            status_code=409,
+            detail="Someone else saved this souvenir while you were editing. Reload it and try again.",
+        )
     if not product:
         raise HTTPException(status_code=404, detail="Product not found.")
     return product

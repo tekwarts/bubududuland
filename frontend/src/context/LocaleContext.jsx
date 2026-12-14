@@ -11,6 +11,13 @@ const SUPPORTED_LANGS = LANGUAGES.map((l) => l.code);
 const INTL_LOCALE = { en: "en-US", de: "de-DE", fr: "fr-FR", es: "es-ES" };
 // Currencies conventionally shown without minor units.
 const ZERO_DECIMAL = new Set(["JPY", "KRW", "TWD"]);
+// Stripe amounts for these are whole units (¥2800 = 2800), not cents.
+const DEFAULT_PRICING = {
+  localCurrencies: [],
+  zeroDecimal: ["JPY", "KRW"],
+  shippingFees: { USD: 499 },
+  freeShippingUsdCents: 5000,
+};
 
 function readPrefs() {
   try {
@@ -47,6 +54,7 @@ export function LocaleProvider({ children }) {
   const [currency, setCurrencyState] = useState(prefs.currency || "USD");
   const [rates, setRates] = useState(DEFAULT_RATES);
   const [detected, setDetected] = useState(null);
+  const [pricing, setPricing] = useState(DEFAULT_PRICING);
 
   useEffect(() => {
     let active = true;
@@ -55,6 +63,12 @@ export function LocaleProvider({ children }) {
         if (!active) return;
         setRates(info.rates || DEFAULT_RATES);
         setDetected(info);
+        setPricing({
+          localCurrencies: info.local_price_currencies || [],
+          zeroDecimal: info.zero_decimal_currencies || DEFAULT_PRICING.zeroDecimal,
+          shippingFees: info.shipping_fees || DEFAULT_PRICING.shippingFees,
+          freeShippingUsdCents: info.free_shipping_threshold_usd_cents ?? 5000,
+        });
         // Only auto-apply detection when the visitor hasn't chosen manually.
         const stored = readPrefs();
         if (!stored.currency && info.rates?.[info.currency]) setCurrencyState(info.currency);
@@ -120,6 +134,42 @@ export function LocaleProvider({ children }) {
     [formatMoney]
   );
 
+  /** Format a Stripe-style amount (cents, or whole units for zero-decimal currencies). */
+  const formatAmount = useCallback(
+    (amount, code) => {
+      const upper = (code || "USD").toUpperCase();
+      const divisor = pricing.zeroDecimal.includes(upper) ? 1 : 100;
+      return formatMoney(Number(amount || 0) / divisor, upper);
+    },
+    [formatMoney, pricing.zeroDecimal]
+  );
+
+  /** Can this currency be charged exactly (admin-set local prices)? */
+  const exactCurrency = pricing.localCurrencies.includes(activeCurrency) ? activeCurrency : null;
+
+  /**
+   * A product's price for the visitor: the admin's exact local price when one
+   * exists for their currency, otherwise a converted estimate.
+   */
+  const priceLabel = useCallback(
+    (product, quantity = 1, field = "price") => {
+      if (!product) return "";
+      const usd = field === "compare" ? product.compare_at_cents : product.price_cents;
+      if (field === "price" && exactCurrency && product.prices?.[exactCurrency] != null) {
+        return formatAmount(product.prices[exactCurrency] * quantity, exactCurrency);
+      }
+      if (field === "compare" && exactCurrency && product.prices?.[exactCurrency] != null) {
+        // Scale compare-at by the same ratio as the local price so the "was" price stays consistent.
+        const ratio = product.prices[exactCurrency] / product.price_cents;
+        return formatAmount(Math.round(usd * ratio) * quantity, exactCurrency);
+      }
+      const label = formatPrice(usd * quantity);
+      // Converted prices are estimates: say so.
+      return field === "price" && activeCurrency !== "USD" ? `≈ ${label}` : label;
+    },
+    [exactCurrency, formatAmount, formatPrice, activeCurrency]
+  );
+
   /** Product copy in the current language, falling back to the default text. */
   const localize = useCallback(
     (product) => {
@@ -129,6 +179,7 @@ export function LocaleProvider({ children }) {
         name: tr.name || product.name,
         subtitle: tr.subtitle || product.subtitle,
         description: tr.description || product.description,
+        details: product.details || {},
       };
     },
     [language]
@@ -158,6 +209,10 @@ export function LocaleProvider({ children }) {
       t,
       formatPrice,
       formatUsd: formatUsdLocal,
+      formatAmount,
+      priceLabel,
+      pricing,
+      exactCurrency,
       localize,
       landName,
       moodName,
@@ -165,7 +220,8 @@ export function LocaleProvider({ children }) {
     }),
     [
       language, setLanguage, activeCurrency, setCurrency, rates, detected, t,
-      formatPrice, formatUsdLocal, localize, landName, moodName, categoryName,
+      formatPrice, formatUsdLocal, formatAmount, priceLabel, pricing, exactCurrency,
+      localize, landName, moodName, categoryName,
     ]
   );
 

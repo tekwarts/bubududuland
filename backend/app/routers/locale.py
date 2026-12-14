@@ -18,6 +18,8 @@ import httpx
 from fastapi import APIRouter, Depends, Request
 
 from app.config import Settings, get_settings
+from app.pricing import LOCAL_PRICE_CURRENCIES, SHIPPING_FEES, ZERO_DECIMAL_CURRENCIES
+from app.catalog import FREE_SHIPPING_THRESHOLD_CENTS
 
 router = APIRouter(prefix="/api", tags=["locale"])
 
@@ -181,4 +183,9 @@ def detect_locale(request: Request, settings: Settings = Depends(get_settings)) 
         "rates_updated_at": rates_updated,
         "supported_currencies": SUPPORTED_CURRENCIES,
         "supported_languages": SUPPORTED_LANGUAGES,
+        # Exact-price checkout: see app/pricing.py
+        "local_price_currencies": list(LOCAL_PRICE_CURRENCIES),
+        "zero_decimal_currencies": sorted(ZERO_DECIMAL_CURRENCIES),
+        "shipping_fees": SHIPPING_FEES,
+        "free_shipping_threshold_usd_cents": FREE_SHIPPING_THRESHOLD_CENTS,
     }
