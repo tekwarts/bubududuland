@@ -232,7 +232,7 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
               </div>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 8 }}>
+            <div className="modal-buy-bar">
               <div className="qty-stepper">
                 <button
                   type="button"

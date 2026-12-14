@@ -11,10 +11,14 @@ import ProductCard from "./components/ProductCard";
 import ProductModal from "./components/ProductModal";
 import VisitorPassport from "./components/VisitorPassport";
 import CuteDecor, { PawDivider } from "./components/CuteDecor";
+import AccountPage from "./components/AccountPage";
+import LegalPage from "./components/LegalPage";
+import MobileTabBar from "./components/MobileTabBar";
+import { AuthProvider } from "./context/AuthContext";
 import { CartProvider, useCart } from "./context/CartContext";
 import { LocaleProvider, useLocale } from "./context/LocaleContext";
 
-function Storefront() {
+function Storefront({ page }) {
   const { toast, savedIds, syncWithCatalog } = useCart();
   const { t } = useLocale();
   const [products, setProducts] = useState([]);
@@ -103,6 +107,12 @@ function Storefront() {
         savedOnly={savedOnly}
         onToggleSavedOnly={() => setSavedOnly((v) => !v)}
       />
+      {page === "account" ? (
+        <AccountPage onOpenModal={(p, v) => setModalState({ product: p, variant: v })} />
+      ) : page === "privacy" || page === "terms" ? (
+        <LegalPage kind={page} />
+      ) : (
+      <>
       <CheckoutResult />
       <Hero
         theme={theme}
@@ -184,6 +194,8 @@ function Storefront() {
 
       <PawDivider />
       <BundleBanner giftBoxProduct={giftBoxProduct} />
+      </>
+      )}
       <Footer />
 
       <ProductModal
@@ -193,6 +205,7 @@ function Storefront() {
         onSelectLand={setSelectedLand}
       />
       <CartDrawer checkoutMode={checkoutMode} />
+      <MobileTabBar page={page} savedOnly={savedOnly} onToggleSavedOnly={() => setSavedOnly((v) => !v)} />
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">
@@ -203,12 +216,14 @@ function Storefront() {
   );
 }
 
-export default function App() {
+export default function App({ page = "shop" }) {
   return (
     <LocaleProvider>
-      <CartProvider>
-        <Storefront />
-      </CartProvider>
+      <AuthProvider>
+        <CartProvider>
+          <Storefront page={page} />
+        </CartProvider>
+      </AuthProvider>
     </LocaleProvider>
   );
 }

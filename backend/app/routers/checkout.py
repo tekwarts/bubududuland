@@ -9,6 +9,7 @@ from app.catalog import (
     validate_promo_eligibility,
 )
 from app.config import Settings, get_settings
+from app.routers.account import optional_user
 from app.schemas import CheckoutSessionRequest, CheckoutSessionResponse, OrderSessionDetails
 from app.stripe_service import (
     create_checkout_session,
@@ -57,11 +58,16 @@ def start_checkout(
     payload: CheckoutSessionRequest,
     request: Request,
     settings: Settings = Depends(get_settings),
+    user=Depends(optional_user),
 ) -> CheckoutSessionResponse:
-    return create_checkout_session(payload, settings, request)
+    return create_checkout_session(payload, settings, request, user)
 
 
-@router.get("/session/{session_id}", response_model=OrderSessionDetails)
+@router.get(
+    "/session/{session_id}",
+    response_model=OrderSessionDetails,
+    response_model_exclude={"user_id"},
+)
 def read_checkout_session(
     session_id: str,
     settings: Settings = Depends(get_settings),

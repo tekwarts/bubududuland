@@ -47,11 +47,57 @@ Open http://localhost:5173/admin and sign in with `ADMIN_PASSWORD` from `backend
   Images go to Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set, otherwise to `backend/uploads/`.
 - The **Orders** tab lists every checkout (paid / awaiting payment / expired) with items, promo and gift note.
 
+## Shopper Accounts & User Center (`/account`)
+
+Shoppers sign in with **Google** (Google Identity Services popup → the API verifies the ID token's signature,
+audience and issuer → an HttpOnly, SameSite=Lax session cookie, 30 days). The **My Passport** page shows:
+
+- **Purchase history** — every order with status, items, totals and gift note. Orders placed while signed in are
+  linked to the account; guest orders paid via Stripe with the same verified Google email appear automatically.
+  Expired / abandoned checkouts are hidden.
+- **Buy again** — re-adds a whole order (or a single line) to the bag, skipping items that are sold out or gone.
+- **Loyalty tier** — Visitor → Explorer (1 paid order) → Sweetheart (3) → Grand Tourer (6), with progress to the next.
+- **Lifetime Land Passport** — a stamp for every Land the shopper has bought from (the bag's per-order passport, made permanent).
+- **Picked for you** — products that stamp a missing Land first, then items from categories they already buy.
+- **Saved keepsakes** — hearts sync to the account (merged with the device's hearts on first sign-in).
+- After checkout, guests are offered "Keep this order in your Passport": signing in there claims the order (within 24 h).
+
+Setup: create an OAuth client ID (type *Web application*) in Google Cloud Console, add your site and
+`http://localhost:5173` as **Authorized JavaScript origins**, then set `GOOGLE_CLIENT_ID` and `USER_SESSION_SECRET`
+(`vercel env add GOOGLE_CLIENT_ID production` etc.). Without a client ID, local dev can use `AUTH_DEV_LOGIN=true`.
+
+**Admins with Google:** list admin emails in `ADMIN_EMAILS` (comma-separated). When one of those Google accounts
+(verified email) signs in, it is taken to `/admin` and gets an "Admin" link in the navbar; the admin page also offers
+"Sign in with Google (admin accounts)". The password login still works. Signing out of the admin page signs out of Google too.
+
+Storage keys: `user:<uid>`, `user_orders:<uid>`, `email_orders:<email>`, `user_saved:<uid>`; orders carry `user_id`.
+
+## Emails (Resend)
+
+Sent from `bubududuland@bubududuland.com` through [Resend](https://resend.com) (free plan: 100/day, 3,000/month):
+
+- **Welcome** — the first time someone signs in with Google (Bubu & Dudu GIFs in `frontend/public/images/email/`).
+- **Order confirmation** — to the customer when an order is paid (items, totals, gift note, shipping address).
+- **New-order alert** — to `ORDER_NOTIFY_EMAILS` (falls back to `ADMIN_EMAILS`).
+
+Each email is sent once per order/user (a KV marker), retried on the next webhook if Resend fails, and never blocks
+checkout or sign-in. Templates live in `backend/app/notifications.py`. Settings: `RESEND_API_KEY` (Secret Manager
+`resend-api-key` on Cloud Run), `EMAIL_FROM`, `EMAIL_REPLY_TO`, `EMAIL_SITE_URL`, `ORDER_NOTIFY_EMAILS`.
+DNS (Namecheap): `resend._domainkey` TXT, `send` / `rsend` CNAMEs, `_dmarc` TXT. Without a key, nothing is sent.
+
+## Mobile & sharing
+
+- Phones (≤ 640px) get an app-like layout: bottom tab bar (Shop · Saved · My Passport · Bag), 2-column product
+  grid, swipeable filter chips, product details as a bottom sheet with a sticky "Add to Bag" bar, and 16px form
+  fields (no iOS zoom). All phone styles are in the "PHONES" block at the end of `frontend/src/index.css`.
+- Site icons (`favicon.ico`, PNG sizes, `apple-touch-icon.png`, `site.webmanifest`) and the link-preview card
+  `og-image.jpg` (1200×630) live in `frontend/public/`; Open Graph / Twitter tags are in `frontend/index.html`.
+
 ## Languages & Currency
 
 - UI languages: English, Deutsch, Français, Español — auto-picked from the visitor's country/browser, switchable from the globe button.
 - `GET /api/locale` detects the visitor's country from CDN geo headers (Cloudflare / Vercel), then a GeoIP lookup of their IP
-  (ipapi.co), then `Accept-Language`, and returns the local currency plus live USD exchange rates (open.er-api.com, cached 6 h,
+  (geojs.io, falling back to ipwho.is), then `Accept-Language`, and returns the local currency plus live USD exchange rates (open.er-api.com, cached 6 h,
   with offline fallback rates).
 - Every product has a **USD** base price. Converted prices are shown with "≈" as estimates.
 - If a product has an exact local price for the shopper's currency (EUR, GBP, JPY, CAD, AUD) and **every** item in

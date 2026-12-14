@@ -1,4 +1,5 @@
-import { Heart, ShoppingBag } from "lucide-react";
+import { Heart, ShieldCheck, ShoppingBag, UserRound } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { useLocale } from "../context/LocaleContext";
 import { PARK_ZONES, ZONE_BY_ID } from "../data/parkZones";
@@ -7,9 +8,18 @@ import LocaleSwitcher from "./LocaleSwitcher";
 export default function Navbar({ theme, onChangeTheme, savedOnly, onToggleSavedOnly }) {
   const { setIsOpen, totals, savedIds } = useCart();
   const { t, formatPrice } = useLocale();
+  const { user } = useAuth();
   const activeTheme = ZONE_BY_ID[theme] || PARK_ZONES[0];
+  const path = window.location.pathname.replace(/\/+$/, "");
+  const onAccountPage = path === "/account";
+  // Section links jump back to the shop when used from another page.
+  const home = path && path !== "/" ? "/" : "";
 
   const handleSavedClick = () => {
+    if (onAccountPage) {
+      document.getElementById("saved")?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
     onToggleSavedOnly();
     document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -18,12 +28,12 @@ export default function Navbar({ theme, onChangeTheme, savedOnly, onToggleSavedO
     <>
       <div className="announcement-bar">
         <span className="announce-heart" aria-hidden="true">♥</span>
-        {t("announce", { amount: formatPrice(5000) })}
+        <span className="announce-text">{t("announce", { amount: formatPrice(5000) })}</span>
         <span className="announce-heart" aria-hidden="true">♥</span>
       </div>
       <header className="navbar">
         <div className="navbar-inner">
-          <a href="#top" className="brand">
+          <a href={home ? "/" : "#top"} className="brand">
             <span className="brand-avatar-wrap">
               <img src={activeTheme.image} alt="Bubu and Dudu mascot" className="brand-avatar" />
             </span>
@@ -36,8 +46,8 @@ export default function Navbar({ theme, onChangeTheme, savedOnly, onToggleSavedO
           </a>
 
           <nav className="nav-links" aria-label="Main navigation">
-            <a href="#catalog" className="nav-link">{t("nav.souvenirs")}</a>
-            <a href="#bundle" className="nav-link">{t("nav.bundle")}</a>
+            <a href={`${home}#catalog`} className="nav-link">{t("nav.souvenirs")}</a>
+            <a href={`${home}#bundle`} className="nav-link">{t("nav.bundle")}</a>
             <a href="#story" className="nav-link">{t("nav.story")}</a>
           </nav>
 
@@ -71,6 +81,29 @@ export default function Navbar({ theme, onChangeTheme, savedOnly, onToggleSavedO
               <Heart size={16} fill={savedOnly || savedIds.length > 0 ? "currentColor" : "none"} />
               <span className="saved-count">{savedIds.length}</span>
             </button>
+
+            {user?.is_admin && (
+              <a href="/admin" className="account-nav-btn" title={t("nav.admin")}>
+                <ShieldCheck size={16} />
+                <span className="account-nav-label">{t("nav.admin")}</span>
+              </a>
+            )}
+
+            <a
+              href="/account"
+              className={`account-nav-btn ${onAccountPage ? "active" : ""}`}
+              aria-label={user ? t("nav.account") : t("nav.signIn")}
+              title={user ? t("nav.account") : t("nav.signIn")}
+            >
+              {user?.picture ? (
+                <img src={user.picture} alt="" className="account-nav-avatar" referrerPolicy="no-referrer" />
+              ) : (
+                <UserRound size={17} />
+              )}
+              <span className="account-nav-label">
+                {user ? (user.name || user.email).split(" ")[0] : t("nav.signIn")}
+              </span>
+            </a>
 
             <button
               type="button"

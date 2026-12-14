@@ -15,7 +15,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { adminApi, adminLogin } from "../api/client";
+import { accountApi, adminApi, adminGoogleSession, adminLogin } from "../api/client";
 import { PARK_ZONES } from "../data/parkZones";
 import { LANGUAGES } from "../i18n/translations";
 import ProductVisual from "../components/ProductVisual";
@@ -248,6 +248,10 @@ function LoginScreen({ onLogin }) {
         <button type="submit" className="btn-primary" disabled={busy || !password}>
           {busy ? "Signing in…" : "Sign in"}
         </button>
+        <div className="admin-login-or"><span>or</span></div>
+        <a href="/account?next=admin" className="btn-secondary admin-google-link">
+          Sign in with Google (admin accounts)
+        </a>
         <a href="/" className="admin-back-link">← Back to the shop</a>
       </form>
     </div>
@@ -858,16 +862,37 @@ export default function AdminApp() {
   const [editing, setEditing] = useState(null);
   const [view, setView] = useState("products");
   const [notice, setNotice] = useState("");
+  // Without a token, first check for a Google sign-in on an admin email.
+  const [checkingGoogle, setCheckingGoogle] = useState(() => !readToken());
 
   useEffect(() => {
     document.title = "Admin — Bubu & Dudu Land";
   }, []);
 
+  useEffect(() => {
+    if (token || !checkingGoogle) return;
+    adminGoogleSession()
+      .then((res) => {
+        storeToken(res.token);
+        setDefaultPw(false);
+        setToken(res.token);
+      })
+      .catch(() => {})
+      .finally(() => setCheckingGoogle(false));
+  }, [token, checkingGoogle]);
+
+  // Session expired: drop the token (a Google admin is let back in on the next visit).
   const signOut = useCallback(() => {
     storeToken("");
     setToken("");
     setProducts([]);
   }, []);
+
+  // The Sign out button also ends the Google session, so the admin really is signed out.
+  const signOutEverywhere = useCallback(() => {
+    accountApi.logout().catch(() => {});
+    signOut();
+  }, [signOut]);
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -943,6 +968,10 @@ export default function AdminApp() {
     }
   };
 
+  if (!token && checkingGoogle) {
+    return <div className="admin-login-wrap" aria-busy="true" />;
+  }
+
   if (!token) {
     return (
       <LoginScreen
@@ -971,7 +1000,7 @@ export default function AdminApp() {
           <a href="/" className="btn-secondary admin-small-btn">
             <Store size={16} /> View shop
           </a>
-          <button type="button" className="btn-secondary admin-small-btn" onClick={signOut}>
+          <button type="button" className="btn-secondary admin-small-btn" onClick={signOutEverywhere}>
             <LogOut size={16} /> Sign out
           </button>
         </div>

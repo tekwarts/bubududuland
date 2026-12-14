@@ -4,7 +4,8 @@ import App from "./App";
 import "./index.css";
 
 const AdminApp = lazy(() => import("./admin/AdminApp"));
-const isAdmin = window.location.pathname.replace(/\/+$/, "") === "/admin";
+const path = window.location.pathname.replace(/\/+$/, "");
+const isAdmin = path === "/admin";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -13,7 +14,7 @@ createRoot(document.getElementById("root")).render(
         <AdminApp />
       </Suspense>
     ) : (
-      <App />
+      <App page={{ "/account": "account", "/privacy": "privacy", "/terms": "terms" }[path] || "shop"} />
     )}
   </StrictMode>
 );

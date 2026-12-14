@@ -222,6 +222,10 @@ class OrderSessionDetails(BaseModel):
     promo_code: str = ""
     mode: Literal["stripe", "demo"]
     customer_email: str | None = None
+    # Signed-in shopper who placed the order (None for guest checkouts).
+    user_id: str | None = None
+    # From Stripe Checkout: {"name": ..., "address": {line1, line2, city, state, postal_code, country}}
+    shipping: dict | None = None
     gift_note: str = ""
     subtotal_cents: int
     discount_cents: int

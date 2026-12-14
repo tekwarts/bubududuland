@@ -43,3 +43,5 @@ logs/
 # ---------- Backend runtime data ----------
 backend/data/
 backend/uploads/
+.vercel
+.env*

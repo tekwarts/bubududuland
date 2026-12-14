@@ -20,7 +20,7 @@ from typing import Any
 
 import httpx
 
-from app.config import get_settings
+from app.config import get_settings, is_hosted
 
 KEY_PREFIX = "bubududu:"
 
@@ -184,11 +184,16 @@ def _redis_credentials() -> tuple[str, str] | None:
 
 
 @lru_cache
-def get_kv() -> FileKV | RedisKV:
+def get_kv():
+    settings = get_settings()
+    if settings.kv_backend == "firestore":
+        from app.firestore_kv import FirestoreKV
+
+        return FirestoreKV(database=settings.firestore_database)
     creds = _redis_credentials()
     if creds:
         return RedisKV(*creds)
-    if os.environ.get("VERCEL"):
+    if is_hosted():
         raise StorageNotConfigured(
             "No database configured. Connect Upstash Redis to this Vercel project "
             "(vercel install upstash) so products and orders can be saved."

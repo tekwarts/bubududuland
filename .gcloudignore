@@ -1,0 +1,16 @@
+#!include:.dockerignore
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.env
+**/.env.*
+.git
+.vercel
+.playwright-mcp
+backend/data
+backend/uploads
+backend/tests
+frontend/dist
+*.png
+!frontend/public/**/*.png

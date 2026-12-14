@@ -12,15 +12,17 @@ import uuid
 from pathlib import Path
 
 import httpx
+from starlette.concurrency import run_in_threadpool
 
-from fastapi import APIRouter, Depends, File, Header, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Cookie, Depends, File, Header, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 
-from app.config import Settings, get_settings
+from app.config import Settings, get_settings, is_hosted
 from app.kv import get_kv
 from app.routers.locale import _client_ip
 from app.schemas import OrderSessionDetails, Product, ProductInput
 from app.store import VersionConflict, get_store
+from app.users import SESSION_COOKIE, get_user, read_session
 from app.stripe_service import list_orders
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
@@ -84,7 +86,7 @@ class LoginRequest(BaseModel):
 
 @router.post("/login")
 def login(payload: LoginRequest, request: Request, settings: Settings = Depends(get_settings)) -> dict:
-    if settings.admin_using_default_password and os.environ.get("VERCEL"):
+    if settings.admin_using_default_password and is_hosted():
         raise HTTPException(
             status_code=503,
             detail="Set the ADMIN_PASSWORD environment variable in Vercel to enable the admin page.",
@@ -102,6 +104,24 @@ def login(payload: LoginRequest, request: Request, settings: Settings = Depends(
         "expires_at": expires_at,
         "using_default_password": settings.admin_using_default_password,
     }
+
+
+@router.post("/google-session")
+def google_admin_session(
+    session: str | None = Cookie(default=None, alias=SESSION_COOKIE),
+    settings: Settings = Depends(get_settings),
+) -> dict:
+    """Swap a shopper session (Google sign-in) for an admin token if the email is in ADMIN_EMAILS."""
+    from app.routers.account import is_admin_user
+
+    uid = read_session(session, settings)
+    user = get_user(uid) if uid else None
+    if not user:
+        raise HTTPException(status_code=401, detail="Sign in with Google first.")
+    if not is_admin_user(user, settings):
+        raise HTTPException(status_code=403, detail="This Google account is not an admin.")
+    token, expires_at = issue_token(settings)
+    return {"token": token, "expires_at": expires_at, "using_default_password": False, "email": user.email}
 
 
 @router.get("/me", dependencies=[Depends(require_admin)])
@@ -168,19 +188,34 @@ async def admin_upload_image(
         raise HTTPException(status_code=415, detail="That file doesn't look like a valid image.")
 
     filename = f"{uuid.uuid4().hex}{ext}"
+    if settings.gcs_bucket.strip():
+        url = await run_in_threadpool(
+            _upload_to_gcs, settings.gcs_bucket.strip(), f"products/{filename}", data, file.content_type
+        )
+        return {"url": url}
     blob_token = os.environ.get("BLOB_READ_WRITE_TOKEN", "").strip()
     if blob_token:
         return {"url": await _upload_to_vercel_blob(blob_token, f"products/{filename}", data, file.content_type)}
-    if os.environ.get("VERCEL"):
+    if is_hosted():
         raise HTTPException(
             status_code=503,
-            detail="Image storage isn't configured. Connect a Vercel Blob store to this project.",
+            detail="Image storage isn't configured. Set GCS_BUCKET (Cloud Run) or connect Vercel Blob.",
         )
 
     upload_dir = Path(settings.upload_dir)
     upload_dir.mkdir(parents=True, exist_ok=True)
     (upload_dir / filename).write_bytes(data)
     return {"url": f"/uploads/{filename}"}
+
+
+def _upload_to_gcs(bucket_name: str, pathname: str, data: bytes, content_type: str) -> str:
+    """Upload to a public-read Cloud Storage bucket using the service account's credentials."""
+    from google.cloud import storage
+
+    blob = storage.Client().bucket(bucket_name).blob(pathname)
+    blob.cache_control = "public, max-age=31536000, immutable"
+    blob.upload_from_string(data, content_type=content_type)
+    return f"https://storage.googleapis.com/{bucket_name}/{pathname}"
 
 
 async def _upload_to_vercel_blob(token: str, pathname: str, data: bytes, content_type: str) -> str:

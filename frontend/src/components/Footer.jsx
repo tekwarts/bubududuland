@@ -22,6 +22,10 @@ export default function Footer() {
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             <Heart size={16} /> {t("footer.codes")}
           </span>
+          <span style={{ display: "inline-flex", gap: 14 }}>
+            <a href="/privacy" className="footer-link">Privacy</a>
+            <a href="/terms" className="footer-link">Terms</a>
+          </span>
           <span className="footer-love">
             {t("footer.love")} <Heart size={13} fill="currentColor" />
           </span>

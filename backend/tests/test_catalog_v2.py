@@ -151,6 +151,9 @@ def test_login_is_rate_limited_per_ip():
     for _ in range(10):
         assert client.post("/api/admin/login", json={"password": "nope"}, headers=ip).status_code == 401
     assert client.post("/api/admin/login", json={"password": "test-pass"}, headers=ip).status_code == 429
+    # A spoofed left-most X-Forwarded-For entry doesn't reset the counter.
+    spoofed = {"X-Forwarded-For": "10.9.9.9, 203.0.113.77"}
+    assert client.post("/api/admin/login", json={"password": "test-pass"}, headers=spoofed).status_code == 429
     # Other IPs are unaffected.
     other = {"X-Forwarded-For": "203.0.113.78"}
     assert client.post("/api/admin/login", json={"password": "test-pass"}, headers=other).status_code == 200

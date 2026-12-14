@@ -1,15 +1,54 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Info, X } from "lucide-react";
-import { fetchCheckoutSession } from "../api/client";
+import { accountApi, fetchCheckoutSession } from "../api/client";
+import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { useLocale } from "../context/LocaleContext";
+import GoogleSignInButton from "./GoogleSignInButton";
+
+/** After checkout: guests can sign in to keep this order; members get a link to their history. */
+function SaveOrderPrompt({ sessionId }) {
+  const { user } = useAuth();
+  const { t } = useLocale();
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+  const [wasGuest] = useState(() => !user);
+
+  useEffect(() => {
+    if (!user || !wasGuest || saved) return;
+    accountApi
+      .claimOrder(sessionId)
+      .then(() => setSaved(true))
+      .catch((err) => setError(err.message));
+  }, [user, wasGuest, saved, sessionId]);
+
+  if (user) {
+    return (
+      <div className="save-order-prompt">
+        {saved && <p className="save-order-ok">{t("checkout.orderSaved")}</p>}
+        {error && <p className="google-signin-error">{error}</p>}
+        <a href="/account" className="save-order-link">{t("checkout.viewHistory")}</a>
+      </div>
+    );
+  }
+  return (
+    <div className="save-order-prompt">
+      <strong>{t("checkout.saveOrderTitle")}</strong>
+      <p className="account-muted">{t("checkout.saveOrderDesc")}</p>
+      <GoogleSignInButton />
+    </div>
+  );
+}
 
 export default function CheckoutResult() {
   const { clearCart } = useCart();
-  const { t, formatUsd } = useLocale();
+  const { t, formatAmount } = useLocale();
   const [status, setStatus] = useState(null); // "success" | "cancelled" | null
   const [order, setOrder] = useState(null);
   const [error, setError] = useState("");
+  const [sessionId, setSessionId] = useState(null);
+  // Orders are charged in USD or in an exact local currency (EUR, JPY, …).
+  const money = (amount) => formatAmount(amount, order?.currency || "usd");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -23,6 +62,7 @@ export default function CheckoutResult() {
 
     if (checkout === "success" && sessionId) {
       setStatus("success");
+      setSessionId(sessionId);
       clearCart();
       fetchCheckoutSession(sessionId)
         .then((data) => setOrder(data))
@@ -110,7 +150,7 @@ export default function CheckoutResult() {
                   <span>
                     {item.quantity}× {item.name} ({item.variant_label})
                   </span>
-                  <strong>{formatUsd(item.line_total_cents)}</strong>
+                  <strong>{money(item.line_total_cents)}</strong>
                 </div>
               ))}
             </div>
@@ -128,25 +168,27 @@ export default function CheckoutResult() {
             <div style={{ borderTop: "1px solid var(--border)", paddingTop: 10, display: "flex", flexDirection: "column", gap: 4, fontSize: "0.88rem" }}>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span>{t("cart.subtotal")}</span>
-                <span>{formatUsd(order.subtotal_cents)}</span>
+                <span>{money(order.subtotal_cents)}</span>
               </div>
               {order.discount_cents > 0 && (
                 <div style={{ display: "flex", justifyContent: "space-between", color: "#2b9348", fontWeight: 700 }}>
                   <span>{t("checkout.savings")}</span>
-                  <span>-{formatUsd(order.discount_cents)}</span>
+                  <span>-{money(order.discount_cents)}</span>
                 </div>
               )}
               <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span>{t("cart.shipping")}</span>
-                <span>{order.shipping_cents === 0 ? t("cart.free") : formatUsd(order.shipping_cents)}</span>
+                <span>{order.shipping_cents === 0 ? t("cart.free") : money(order.shipping_cents)}</span>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800, fontSize: "1.08rem", marginTop: 4 }}>
                 <span>{t("checkout.totalPaid")}</span>
-                <span>{formatUsd(order.total_cents)}</span>
+                <span>{money(order.total_cents)}</span>
               </div>
             </div>
           </div>
         )}
+
+        {order && sessionId && <SaveOrderPrompt sessionId={sessionId} />}
 
         <button type="button" className="btn-primary" style={{ width: "100%", marginTop: 18 }} onClick={dismiss}>
           {t("checkout.continue")}

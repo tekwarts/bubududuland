@@ -68,9 +68,21 @@ _geo_cache: dict[str, tuple[str | None, float]] = {}
 
 
 def _client_ip(request: Request) -> str | None:
+    """The visitor's IP as seen by our own proxy.
+
+    Clients can send any X-Forwarded-For they like; each trusted proxy in front
+    of us *appends* the address it saw. So we count ``TRUSTED_PROXY_HOPS``
+    entries from the right. 1 fits Cloud Run (verified: a spoofed request arrives
+    as "spoofed, real-client"), Vercel and the Vite dev proxy; raise it only if
+    you add another proxy such as a load balancer in front. The leftmost
+    entries are attacker-controlled and must never key rate limits.
+    """
     forwarded = request.headers.get("x-forwarded-for")
     if forwarded:
-        return forwarded.split(",")[0].strip()
+        hops = max(1, get_settings().trusted_proxy_hops)
+        entries = [e.strip() for e in forwarded.split(",") if e.strip()]
+        if entries:
+            return entries[-hops] if len(entries) >= hops else entries[0]
     real = request.headers.get("x-real-ip")
     if real:
         return real.strip()
@@ -89,21 +101,35 @@ def _valid_country(code: str | None) -> str | None:
     return code if len(code) == 2 and code.isalpha() and code not in {"XX", "T1"} else None
 
 
+# Fallback when the primary lookup fails (rate limit, outage). Returns JSON.
+GEOIP_FALLBACK_URL = "https://ipwho.is/{ip}?fields=country_code"
+_GEO_FAIL_TTL = 10 * 60  # retry failed lookups soon instead of pinning "unknown" for a day
+
+
+def _lookup_country(ip: str, settings: Settings) -> str | None:
+    headers = {"User-Agent": "bubududuland-shop/1.0"}
+    try:
+        res = httpx.get(settings.geoip_url_template.format(ip=ip), timeout=2.5, headers=headers)
+        if res.status_code == 200 and (country := _valid_country(res.text)):
+            return country
+    except httpx.HTTPError:
+        pass
+    try:
+        res = httpx.get(GEOIP_FALLBACK_URL.format(ip=ip), timeout=2.5, headers=headers)
+        if res.status_code == 200:
+            return _valid_country(res.json().get("country_code"))
+    except (httpx.HTTPError, ValueError, AttributeError):
+        pass
+    return None
+
+
 def _geoip_country(ip: str, settings: Settings) -> str | None:
     cached = _geo_cache.get(ip)
-    if cached and time.time() - cached[1] < _GEO_TTL:
-        return cached[0]
-    country = None
-    try:
-        res = httpx.get(
-            settings.geoip_url_template.format(ip=ip),
-            timeout=2.5,
-            headers={"User-Agent": "bubududuland-shop/1.0"},
-        )
-        if res.status_code == 200:
-            country = _valid_country(res.text)
-    except httpx.HTTPError:
-        country = None
+    if cached:
+        ttl = _GEO_TTL if cached[0] else _GEO_FAIL_TTL
+        if time.time() - cached[1] < ttl:
+            return cached[0]
+    country = _lookup_country(ip, settings)
     _geo_cache[ip] = (country, time.time())
     return country
 

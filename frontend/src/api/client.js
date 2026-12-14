@@ -61,6 +61,22 @@ export function fetchLocale() {
   return request("/locale");
 }
 
+// ---------- Shopper accounts (session is an HttpOnly cookie) ----------
+export const accountApi = {
+  config: () => request("/auth/config"),
+  session: () => request("/auth/session"),
+  googleLogin: (credential) =>
+    request("/auth/google", { method: "POST", body: JSON.stringify({ credential }) }),
+  devLogin: (email, name) =>
+    request("/auth/dev-login", { method: "POST", body: JSON.stringify({ email, name }) }),
+  logout: () => request("/auth/logout", { method: "POST" }),
+  summary: () => request("/account/summary"),
+  saveSaved: (productIds, mode = "replace") =>
+    request("/account/saved", { method: "PUT", body: JSON.stringify({ product_ids: productIds, mode }) }),
+  claimOrder: (sessionId) =>
+    request("/account/claim-order", { method: "POST", body: JSON.stringify({ session_id: sessionId }) }),
+};
+
 // ---------- Admin ----------
 async function adminRequest(path, token, options = {}) {
   const isForm = options.body instanceof FormData;
@@ -83,6 +99,11 @@ async function adminRequest(path, token, options = {}) {
     throw err;
   }
   return data;
+}
+
+/** Signed in with Google as an admin (ADMIN_EMAILS)? Swap the shopper session for an admin token. */
+export function adminGoogleSession() {
+  return request("/admin/google-session", { method: "POST" });
 }
 
 export function adminLogin(password) {

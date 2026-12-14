@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { accountApi } from "../api/client";
 import { PARK_ZONES } from "../data/parkZones";
+import { useOptionalAuth } from "./AuthContext";
 import { useLocale } from "./LocaleContext";
 
 const CartContext = createContext(null);
@@ -55,6 +57,40 @@ export function CartProvider({ children }) {
   const [savedIds, setSavedIds] = useState(loadSavedIds);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
+  const { user } = useOptionalAuth();
+  // Which signed-in user the saved list has been merged with (null = not yet).
+  const [savedSyncedFor, setSavedSyncedFor] = useState(null);
+  const savedIdsRef = useRef(savedIds);
+  savedIdsRef.current = savedIds;
+
+  // On sign-in: merge this device's saved keepsakes into the account, then adopt the union.
+  useEffect(() => {
+    if (!user) {
+      setSavedSyncedFor(null);
+      return undefined;
+    }
+    let active = true;
+    accountApi
+      .saveSaved(savedIdsRef.current, "merge")
+      .then((res) => {
+        if (!active) return;
+        setSavedIds(res.product_ids);
+        setSavedSyncedFor(user.id);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  // After that, every heart/unheart is pushed to the account (debounced).
+  useEffect(() => {
+    if (!user || savedSyncedFor !== user.id) return undefined;
+    const timer = setTimeout(() => {
+      accountApi.saveSaved(savedIds, "replace").catch(() => {});
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [savedIds, user, savedSyncedFor]);
 
   useEffect(() => {
     try {

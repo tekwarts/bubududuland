@@ -25,7 +25,9 @@ from app.schemas import (
     OrderSessionDetails,
 )
 from app.pricing import BASE_CURRENCY, charge_currency, compute_totals
+from app.notifications import send_order_emails
 from app.store import get_store
+from app.users import User, index_order
 
 ORDERS_INDEX = "orders"
 MAX_ORDERS_INDEXED = 1000
@@ -36,6 +38,7 @@ def save_order(order: OrderSessionDetails) -> None:
     kv = get_kv()
     kv.set(f"order:{order.session_id}", order.model_dump(mode="json"))
     kv.push_front(ORDERS_INDEX, order.session_id, MAX_ORDERS_INDEXED)
+    index_order(order)
 
 
 def load_order(session_id: str) -> OrderSessionDetails | None:
@@ -69,9 +72,15 @@ def mark_order_from_stripe_session(session, payment_status: str | None = None) -
     if session.get("status") == "expired":
         order.status = "expired"
     order.customer_email = details.get("email") or order.customer_email
+    shipping = (session.get("collected_information") or {}).get("shipping_details") or session.get(
+        "shipping_details"
+    )
+    if shipping:
+        order.shipping = {"name": shipping.get("name"), "address": dict(shipping.get("address") or {})}
     save_order(order)
     if order.status == "paid":
         get_store().apply_sale(order.session_id, order.items)
+        send_order_emails(order)
     return order
 
 
@@ -79,7 +88,7 @@ def mark_order_from_stripe_session(session, payment_status: str | None = None) -
 def public_base_url(request: Request, settings: Settings) -> str:
     if settings.frontend_url.strip():
         return settings.frontend_url.strip().rstrip("/")
-    if os.environ.get("VERCEL"):
+    if os.environ.get("VERCEL") or os.environ.get("K_SERVICE"):
         host = request.headers.get("x-forwarded-host") or request.headers.get("host")
         if host:
             return f"https://{host}"
@@ -168,8 +177,12 @@ def create_checkout_session(
     payload: CheckoutSessionRequest,
     settings: Settings,
     request: Request,
+    user: User | None = None,
 ) -> CheckoutSessionResponse:
     priced = _price_cart(payload)
+    # Signed-in shoppers: link the order to their account and prefill their email.
+    user_id = user.id if user else None
+    customer_email = payload.customer_email or (user.email if user else None)
     lines = priced.lines
     promo = payload.promo_code.strip().upper()
     if promo:
@@ -246,8 +259,10 @@ def create_checkout_session(
                 name=f"Promo {promo}",
             )
             session_kwargs["discounts"] = [{"coupon": coupon.id}]
-        if payload.customer_email:
-            session_kwargs["customer_email"] = payload.customer_email
+        if customer_email:
+            session_kwargs["customer_email"] = customer_email
+        if user_id:
+            session_kwargs["client_reference_id"] = user_id
         if settings.stripe_automatic_tax:
             session_kwargs["automatic_tax"] = {"enabled": True}
 
@@ -268,7 +283,8 @@ def create_checkout_session(
                 mode="stripe",
                 created_at=int(time.time()),
                 promo_code=promo,
-                customer_email=payload.customer_email,
+                customer_email=customer_email,
+                user_id=user_id,
                 gift_note=payload.gift_note,
                 items=lines,
                 **totals,
@@ -291,13 +307,15 @@ def create_checkout_session(
         mode="demo",
         created_at=int(time.time()),
         promo_code=promo,
-        customer_email=payload.customer_email or "bubu.fan@example.com",
+        customer_email=customer_email or "bubu.fan@example.com",
+        user_id=user_id,
         gift_note=payload.gift_note,
         items=lines,
         **totals,
     )
     save_order(order)
     get_store().apply_sale(session_id, lines)
+    send_order_emails(order)
     return CheckoutSessionResponse(
         session_id=session_id,
         checkout_url=f"{base}/?checkout=success&session_id={session_id}&mode=demo",
