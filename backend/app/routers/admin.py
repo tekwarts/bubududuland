@@ -18,6 +18,7 @@ from fastapi import APIRouter, Cookie, Depends, File, Header, HTTPException, Req
 from pydantic import BaseModel
 
 from app.config import Settings, get_settings, is_hosted
+from app.images import build_and_upload
 from app.kv import get_kv
 from app.routers.locale import _client_ip
 from app.schemas import OrderSessionDetails, Product, ProductInput
@@ -232,11 +233,18 @@ async def admin_upload_image(
     if not any(data.startswith(sig) for sig in IMAGE_SIGNATURES[ext]):
         raise HTTPException(status_code=415, detail="That file doesn't look like a valid image.")
 
-    filename = f"{uuid.uuid4().hex}{ext}"
+    stem = uuid.uuid4().hex
+    filename = f"{stem}{ext}"
     if settings.gcs_bucket.strip():
-        url = await run_in_threadpool(
-            _upload_to_gcs, settings.gcs_bucket.strip(), f"products/{filename}", data, file.content_type
-        )
+        bucket = settings.gcs_bucket.strip()
+        url = await run_in_threadpool(_upload_to_gcs, bucket, f"products/{filename}", data, file.content_type)
+        if ext != ".gif":
+            await run_in_threadpool(
+                build_and_upload,
+                url,
+                data,
+                lambda suffix, blob: _upload_to_gcs(bucket, f"products/{stem}{suffix}", blob, "image/webp"),
+            )
         return {"url": url}
     blob_token = os.environ.get("BLOB_READ_WRITE_TOKEN", "").strip()
     if blob_token:
@@ -250,7 +258,15 @@ async def admin_upload_image(
     upload_dir = Path(settings.upload_dir)
     upload_dir.mkdir(parents=True, exist_ok=True)
     (upload_dir / filename).write_bytes(data)
-    return {"url": f"/uploads/{filename}"}
+    url = f"/uploads/{filename}"
+    if ext != ".gif":
+
+        def _local(suffix: str, blob: bytes) -> str:
+            (upload_dir / f"{stem}{suffix}").write_bytes(blob)
+            return f"/uploads/{stem}{suffix}"
+
+        build_and_upload(url, data, _local)
+    return {"url": url}
 
 
 def _upload_to_gcs(bucket_name: str, pathname: str, data: bytes, content_type: str) -> str:

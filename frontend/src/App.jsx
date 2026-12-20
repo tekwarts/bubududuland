@@ -1,257 +1,112 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { fetchCategories, fetchCheckoutConfig, fetchProducts } from "./api/client";
+import { useCallback, useEffect, useState } from "react";
+import { Outlet, ScrollRestoration, useLocation, useNavigate, useOutletContext } from "react-router";
 import CartDrawer from "./components/CartDrawer";
-import CheckoutResult from "./components/CheckoutResult";
 import Footer from "./components/Footer";
-import Hero from "./components/Hero";
-import { FavoritesSlider, TabbedProducts, TrustColumns } from "./components/ShopSections";
-import MoodFilterBar from "./components/MoodFilterBar";
 import Navbar from "./components/Navbar";
-import ProductCard from "./components/ProductCard";
-import ProductModal from "./components/ProductModal";
-import MeetCharacters from "./components/MeetCharacters";
-import StoryChapters from "./components/StoryChapters";
-import CharacterQuiz from "./components/CharacterQuiz";
-import DropAlerts from "./components/DropAlerts";
-import { hasPair, variantFor } from "./utils/characters";
-import { withVariant } from "./utils/variantPricing";
+import MobileTabBar from "./components/MobileTabBar";
 import AccountPage from "./components/AccountPage";
 import LegalPage from "./components/LegalPage";
-import MobileTabBar from "./components/MobileTabBar";
+import HomePage from "./pages/HomePage";
+import ProductPage from "./pages/ProductPage";
+import CollectionPage from "./pages/CollectionPage";
+import NotFoundPage from "./pages/NotFoundPage";
 import { AuthProvider } from "./context/AuthContext";
 import { CartProvider, useCart } from "./context/CartContext";
-import { LocaleProvider, useLocale } from "./context/LocaleContext";
+import { CatalogProvider, useCatalog } from "./context/CatalogContext";
+import { LocaleProvider } from "./context/LocaleContext";
 
-function Storefront({ page }) {
-  const { toast, savedIds, syncWithCatalog } = useCart();
-  const { t } = useLocale();
-  const [products, setProducts] = useState([]);
-  const [allProducts, setAllProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [checkoutMode, setCheckoutMode] = useState("demo");
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [selectedCharacter, setSelectedCharacter] = useState("All");
-  const [priceMax, setPriceMax] = useState(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState("featured");
-  const [savedOnly, setSavedOnly] = useState(false);
-  const [theme, setTheme] = useState("cuddle");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [modalState, setModalState] = useState({ product: null, variant: null });
-
+/**
+ * Send same-site <a href> clicks through the router (no full page reload), so
+ * plain links stay crawlable and still feel instant. /admin, downloads, new tabs,
+ * modified clicks and in-page #hash links are left to the browser.
+ */
+function useRouterLinks() {
+  const navigate = useNavigate();
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-  }, [theme]);
-
-  useEffect(() => {
-    fetchCategories().then(setCategories).catch(() => {});
-    fetchCheckoutConfig()
-      .then((cfg) => setCheckoutMode(cfg.mode))
-      .catch(() => {});
-    fetchProducts()
-      .then((all) => {
-        syncWithCatalog(all);
-        setAllProducts(all);
-      })
-      .catch(() => {});
-  }, [syncWithCatalog]);
-
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    fetchProducts({
-      category: selectedCategory,
-      q: searchQuery,
-      sort: sortBy,
-    })
-      .then((data) => {
-        if (active) {
-          setProducts(data);
-          setError("");
-        }
-      })
-      .catch((err) => {
-        if (active) setError(err.message || "Failed to load souvenirs");
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
+    const onClick = (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target.closest?.("a[href]");
+      if (!a || a.target || a.hasAttribute("download")) return;
+      const url = new URL(a.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname.startsWith("/admin") || url.pathname.startsWith("/api")) return;
+      if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) return;
+      e.preventDefault();
+      navigate(url.pathname + url.search + url.hash);
     };
-  }, [selectedCategory, searchQuery, sortBy]);
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [navigate]);
+}
 
-  // Character and price filters run in the browser: each card then shows the
-  // matching variant (e.g. the Pair) with its own price and photo.
-  const visibleProducts = useMemo(() => {
-    const savedSet = new Set(savedIds);
-    return products
-      .filter((p) => !savedOnly || savedSet.has(p.id))
-      .map((p) => ({ product: p, variant: variantFor(p, selectedCharacter) }))
-      .filter(({ variant }) => selectedCharacter === "All" || variant)
-      .filter(({ product, variant }) => priceMax == null || withVariant(product, variant).price_cents <= priceMax);
-  }, [products, savedOnly, savedIds, selectedCharacter, priceMax]);
+function Layout() {
+  const { toast } = useCart();
+  const { checkoutMode } = useCatalog();
+  const location = useLocation();
+  const [savedOnly, setSavedOnly] = useState(false);
+  const toggleSaved = useCallback(() => setSavedOnly((v) => !v), []);
+  useRouterLinks();
 
-  /** Apply a ready-made filter (gift guides, hero buttons) and jump to the shop. */
-  const shopWith = useCallback(({ category = "All", character = "All", priceMax: max = null } = {}) => {
-    setSelectedCategory(category);
-    setSelectedCharacter(character);
-    setPriceMax(max);
-    setSearchQuery("");
-    setSavedOnly(false);
-    document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", "cuddle");
   }, []);
 
-  const openModal = useCallback((p, v) => setModalState({ product: p, variant: v || null }), []);
-  const newArrivals = useMemo(() => {
-    const rank = (p) => (p.badge === "New" ? 0 : p.badge === "Limited" ? 1 : 2);
-    return [...allProducts].sort((a, b) => rank(a) - rank(b)).slice(0, 10);
-  }, [allProducts]);
-  // No sales-based ranking yet, so the second tab shows matching pairs instead of "most loved".
-  const pairProducts = useMemo(() => allProducts.filter(hasPair).slice(0, 10), [allProducts]);
-
-  const resetAllFilters = useCallback(() => {
-    setSelectedCategory("All");
-    setSelectedCharacter("All");
-    setPriceMax(null);
-    setSearchQuery("");
-    setSortBy("featured");
-    setSavedOnly(false);
-  }, []);
+  const page = location.pathname === "/" ? "shop" : location.pathname.replace(/^\//, "").split("/")[0];
 
   return (
     <>
-      <Navbar
-        theme={theme}
-        onChangeTheme={setTheme}
-        savedOnly={savedOnly}
-        onToggleSavedOnly={() => setSavedOnly((v) => !v)}
-      />
-      {page === "account" ? (
-        <AccountPage onOpenModal={(p, v) => setModalState({ product: p, variant: v })} />
-      ) : page === "privacy" || page === "terms" ? (
-        <LegalPage kind={page} />
-      ) : (
-      <>
-      <CheckoutResult />
-      <Hero onShop={shopWith} />
-      <FavoritesSlider products={allProducts} onShop={shopWith} />
-      <TabbedProducts
-        id="new"
-        tabs={[
-          { key: "new", title: t("section.new"), products: newArrivals },
-          { key: "pairs", title: t("gifts.pairs.title"), products: pairProducts, filters: { character: "Pair" } },
-          { key: "boxes", title: t("cat.Blind Boxes"), products: allProducts.filter((p) => p.category === "Blind Boxes"), filters: { category: "Blind Boxes" } },
-        ]}
-        onViewAll={shopWith}
-        onOpenModal={openModal}
-      />
-      <StoryChapters products={allProducts} onShop={shopWith} onOpenProduct={(p) => openModal(p, null)} />
-      <MeetCharacters products={allProducts} onShop={shopWith} />
-      <CharacterQuiz products={allProducts} onShop={shopWith} onOpenProduct={(p) => openModal(p, null)} />
-
-      <main id="catalog" className="catalog-section">
-        <div className="container">
-          <div className="section-header">
-            <div>
-              <h2 className="section-title">{t("catalog.title")}</h2>
-              <p className="section-subtitle">{t("catalog.subtitle")}</p>
-            </div>
-            <div className="showing-count">
-              {t("catalog.showing", { count: visibleProducts.length })}
-            </div>
-          </div>
-
-          <MoodFilterBar
-            categories={categories}
-            selectedCategory={selectedCategory}
-            onSelectCategory={setSelectedCategory}
-            selectedCharacter={selectedCharacter}
-            onSelectCharacter={setSelectedCharacter}
-            priceMax={priceMax}
-            onTogglePriceMax={() => setPriceMax((v) => (v == null ? 3000 : null))}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            sortBy={sortBy}
-            onSortChange={setSortBy}
-            savedOnly={savedOnly}
-            onToggleSavedOnly={() => setSavedOnly((v) => !v)}
-            savedCount={savedIds.length}
-            onResetAll={resetAllFilters}
-          />
-
-          {error && (
-            <div style={{ padding: 20, background: "#fff5f5", borderRadius: 14, color: "#c92a2a", marginBottom: 20 }}>
-              {t("catalog.error", { error })}
-            </div>
-          )}
-
-          {loading ? (
-            <div className="product-grid" aria-busy="true" aria-label="Loading souvenirs">
-              {Array.from({ length: 8 }).map((_, idx) => (
-                <div key={idx} className="skeleton-card" />
-              ))}
-            </div>
-          ) : visibleProducts.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "48px 0", color: "var(--cocoa-light)" }}>
-              <p style={{ fontWeight: 700, fontSize: "1.1rem", marginBottom: 14 }}>
-                {savedOnly ? t("catalog.noSaved") : t("catalog.noMatch")}
-              </p>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={resetAllFilters}
-              >
-                {t("catalog.reset")}
-              </button>
-            </div>
-          ) : (
-            <div className="product-grid">
-              {visibleProducts.map(({ product, variant }) => (
-                <ProductCard
-                  key={`${product.id}-${variant?.id || "all"}`}
-                  product={product}
-                  preferredVariant={variant}
-                  onOpenModal={(p, v) => setModalState({ product: p, variant: v })}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      </main>
-
-      <TrustColumns />
-      <DropAlerts />
-      </>
-      )}
+      <Navbar savedOnly={savedOnly} onToggleSavedOnly={toggleSaved} />
+      <Outlet context={{ savedOnly, onToggleSavedOnly: toggleSaved }} />
       <Footer />
-
-      <ProductModal
-        product={modalState.product}
-        initialVariant={modalState.variant}
-        onClose={() => setModalState({ product: null, variant: null })}
-      />
       <CartDrawer checkoutMode={checkoutMode} />
-      <MobileTabBar page={page} savedOnly={savedOnly} onToggleSavedOnly={() => setSavedOnly((v) => !v)} />
-
+      <MobileTabBar page={page} savedOnly={savedOnly} onToggleSavedOnly={toggleSaved} />
       {toast && (
         <div className="toast" role="status" aria-live="polite">
           {toast}
         </div>
       )}
+      <ScrollRestoration />
     </>
   );
 }
 
-export default function App({ page = "shop" }) {
+function Root() {
   return (
     <LocaleProvider>
       <AuthProvider>
         <CartProvider>
-          <Storefront page={page} />
+          <CatalogProvider>
+            <Layout />
+          </CatalogProvider>
         </CartProvider>
       </AuthProvider>
     </LocaleProvider>
   );
 }
+
+function withSaved(Component) {
+  return function Wrapped() {
+    const ctx = useOutletContextSafe();
+    return <Component {...ctx} />;
+  };
+}
+
+// Small indirection so pages receive savedOnly / onToggleSavedOnly as props.
+function useOutletContextSafe() {
+  return useOutletContext() || {};
+}
+
+export const routes = [
+  {
+    path: "/",
+    element: <Root />,
+    children: [
+      { index: true, Component: withSaved(HomePage) },
+      { path: "products/:slug", Component: ProductPage },
+      { path: "collections/:slug", Component: withSaved(CollectionPage) },
+      { path: "account", Component: AccountPage },
+      { path: "privacy", element: <LegalPage kind="privacy" /> },
+      { path: "terms", element: <LegalPage kind="terms" /> },
+      { path: "*", Component: NotFoundPage },
+    ],
+  },
+];

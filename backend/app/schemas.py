@@ -23,6 +23,7 @@ class ProductVariant(BaseModel):
     # (sum of singles × 0.8) unless ``price_override`` is set.
     pair_of: list[str] = Field(default_factory=list)
     price_override: bool = False
+    sku: str | None = None
 
 
 class ProductDetails(BaseModel):
@@ -114,6 +115,13 @@ class Product(BaseModel):
     details: ProductDetails = Field(default_factory=ProductDetails)
     active: bool = True
     version: int = 1
+    # Per-photo alt text by language: {image_url: {"en": "...", "de": "..."}}.
+    image_alts: dict[str, dict[str, str]] = Field(default_factory=dict)
+    # Server-made renditions: {image_url: {"webp": url, "webp_600": url, "w": 1200, "h": 1200}}.
+    image_meta: dict[str, dict] = Field(default_factory=dict)
+    seo_title: str = ""
+    seo_description: str = ""
+    updated_at: int | None = None
 
     @model_validator(mode="after")
     def _sync_cover(self):
@@ -137,6 +145,7 @@ class ProductVariantInput(BaseModel):
     image_url: str | None = Field(default=None, max_length=500)
     pair_of: list[str] = Field(default_factory=list, max_length=4)
     price_override: bool = False
+    sku: str | None = Field(default=None, max_length=64)
 
 
 class ProductInput(BaseModel):
@@ -162,6 +171,9 @@ class ProductInput(BaseModel):
     translations: dict[str, ProductTranslation] = Field(default_factory=dict)
     details: ProductDetails = Field(default_factory=ProductDetails)
     active: bool = True
+    image_alts: dict[str, dict[str, str]] = Field(default_factory=dict)
+    seo_title: str = Field(default="", max_length=70)
+    seo_description: str = Field(default="", max_length=170)
     # Optimistic concurrency: the version the admin started editing. A mismatch
     # means someone else saved in the meantime and the update is rejected (409).
     expected_version: int | None = None

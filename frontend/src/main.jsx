@@ -1,12 +1,14 @@
 import { StrictMode, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import App from "./App";
+import { createBrowserRouter, RouterProvider } from "react-router";
+import { routes } from "./App";
 import "./index.css";
 
 const AdminApp = lazy(() => import("./admin/AdminApp"));
-const path = window.location.pathname.replace(/\/+$/, "");
-const isAdmin = path === "/admin";
+const isAdmin = window.location.pathname.replace(/\/+$/, "") === "/admin";
 
+// The server sends readable HTML inside #root for crawlers and first paint
+// (backend app/seo.py); React replaces it here.
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     {isAdmin ? (
@@ -14,7 +16,7 @@ createRoot(document.getElementById("root")).render(
         <AdminApp />
       </Suspense>
     ) : (
-      <App page={{ "/account": "account", "/privacy": "privacy", "/terms": "terms" }[path] || "shop"} />
+      <RouterProvider router={createBrowserRouter(routes)} />
     )}
   </StrictMode>
 );

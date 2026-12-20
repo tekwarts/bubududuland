@@ -10,7 +10,7 @@ export default function Footer() {
       <div className="container footer-inner">
         <div>
           <div className="font-display footer-brand">
-            <img src="/images/cuddle-pile.png" alt="" className="footer-mascot" />
+            <img src="/images/cuddle-pile.png" alt="Bubu and Dudu cuddling" className="footer-mascot" />
             {BRAND_NAME}
           </div>
           <p style={{ margin: 0, fontSize: "0.9rem", opacity: 0.85, maxWidth: 480 }}>{t("footer.desc")}</p>

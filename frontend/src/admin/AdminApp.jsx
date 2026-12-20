@@ -18,6 +18,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { MemoryRouter } from "react-router";
 import { accountApi, adminApi, adminConfig, adminGoogleSession, adminLogin } from "../api/client";
 import { PARK_ZONES } from "../data/parkZones";
 import { LANGUAGES } from "../i18n/translations";
@@ -962,11 +963,9 @@ function ProductForm({ token, initial, categories, onCancel, onSaved, onAuthErro
               <div className="admin-preview" aria-hidden="true">
                 <LocaleProvider>
                   <CartProvider>
-                    <ProductCard
-                      key={JSON.stringify(previewProduct.variants)}
-                      product={previewProduct}
-                      onOpenModal={() => {}}
-                    />
+                    <MemoryRouter>
+                      <ProductCard key={JSON.stringify(previewProduct.variants)} product={previewProduct} />
+                    </MemoryRouter>
                   </CartProvider>
                 </LocaleProvider>
               </div>

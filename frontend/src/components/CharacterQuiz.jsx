@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router";
 import { useMemo, useState } from "react";
 import { RotateCcw, Share2, Sparkles } from "lucide-react";
 import { useLocale } from "../context/LocaleContext";
@@ -6,7 +7,8 @@ import { hasPair } from "../utils/characters";
 // Each answer leans Dudu (dramatic, playful, clingy) or Bubu (calm, steady, caring).
 const QUESTIONS = [1, 2, 3, 4, 5];
 
-export default function CharacterQuiz({ products, onShop, onOpenProduct }) {
+export default function CharacterQuiz({ products, onShop }) {
+  const navigate = useNavigate();
   const { t, localize, priceLabel } = useLocale();
   const [step, setStep] = useState(0); // 0 = intro, 1..5 = questions, 6 = result
   const [dudu, setDudu] = useState(0);
@@ -88,8 +90,8 @@ export default function CharacterQuiz({ products, onShop, onOpenProduct }) {
               <p className="quiz-desc">{t(`quiz.result.${result}`)}</p>
               <p className="quiz-partner">{t("quiz.partner", { you: partner })}</p>
               {pick && (
-                <button type="button" className="quiz-pick" onClick={() => onOpenProduct(pick)}>
-                  <img src={pick.image_url} alt="" />
+                <button type="button" className="quiz-pick" onClick={() => navigate(`/products/${pick.slug}`)}>
+                  <img src={pick.image_url} alt={pick.name} />
                   <span>
                     <small>{t("quiz.pickLabel")}</small>
                     <strong>{localize(pick).name}</strong>

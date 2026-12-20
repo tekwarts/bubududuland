@@ -43,7 +43,7 @@ export default function StoryChapters({ products, onShop }) {
             >
               <span className="pb-tape" aria-hidden="true" />
               <span className="pb-polaroid-img">
-                <img src={c.cover.images?.[1] || c.cover.image_url} alt="" loading="lazy" />
+                <img src={c.cover.images?.[1] || c.cover.image_url} alt={c.cover.name} loading="lazy" />
               </span>
               <span className="pb-polaroid-caption">
                 <span className="pb-hand pb-polaroid-title">

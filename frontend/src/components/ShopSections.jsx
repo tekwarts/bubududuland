@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Gift, Lock, RotateCcw, Truck } from "lucide-react";
+import { Link } from "react-router";
 import { useLocale } from "../context/LocaleContext";
+import { collectionForCategory } from "../config/collections";
 import { deliveryDays, useSiteSettings } from "../context/useSiteSettings";
 import { hasPair, variantFor } from "../utils/characters";
 import ProductCard from "./ProductCard";
@@ -21,18 +23,18 @@ export function FavoritesSlider({ products, onShop }) {
   const tiles = [
     { key: "bubu", label: "Bubu", img: photoForCharacter(products, "Bubu"), filters: { character: "Bubu" } },
     { key: "dudu", label: "Dudu", img: photoForCharacter(products, "Dudu"), filters: { character: "Dudu" } },
-    { key: "pair", label: t("character.Pair"), img: products.find(hasPair)?.image_url, filters: { character: "Pair" } },
+    { key: "pair", label: t("character.Pair"), img: products.find(hasPair)?.image_url, href: "/collections/pairs" },
     ...["Blind Boxes", "Plush Charms", "Plushies", "Bags & Apparel", "Home & Desk", "Pins & Keychains"].map((c) => ({
       key: c,
       label: categoryName(c),
       img: byCat(c)?.image_url,
-      filters: { category: c },
+      href: `/collections/${collectionForCategory(c)?.slug}`,
     })),
     {
       key: "under",
       label: t("filter.under", { amount: formatPrice(3000) }),
       img: products.find((p) => p.price_cents <= 3000)?.image_url,
-      filters: { priceMax: 3000 },
+      href: "/collections/under-30",
     },
   ].filter((tile) => tile.img);
 
@@ -41,16 +43,27 @@ export function FavoritesSlider({ products, onShop }) {
       <div className="pb-page">
         <h2 className="pb-title pb-title-center">{t("fav.title")} ♡</h2>
         <Slider label={t("fav.title")} className="pb-fav-slider pb-round">
-          {tiles.map((tile) => (
-            <button key={tile.key} type="button" role="listitem" className="pb-fav" onClick={() => onShop(tile.filters)}>
-              <span className="pb-fav-img">
-                <img src={tile.img} alt="" loading="lazy" />
-              </span>
-              <span className="pb-fav-label">
-                {tile.label} <span aria-hidden="true">→</span>
-              </span>
-            </button>
-          ))}
+          {tiles.map((tile) => {
+            const inner = (
+              <>
+                <span className="pb-fav-img">
+                  <img src={tile.img} alt={tile.label} loading="lazy" />
+                </span>
+                <span className="pb-fav-label">
+                  {tile.label} <span aria-hidden="true">→</span>
+                </span>
+              </>
+            );
+            return tile.href ? (
+              <Link key={tile.key} to={tile.href} role="listitem" className="pb-fav">
+                {inner}
+              </Link>
+            ) : (
+              <button key={tile.key} type="button" role="listitem" className="pb-fav" onClick={() => onShop(tile.filters)}>
+                {inner}
+              </button>
+            );
+          })}
         </Slider>
       </div>
     </section>
@@ -58,7 +71,7 @@ export function FavoritesSlider({ products, onShop }) {
 }
 
 /** A titled product carousel with "View all". */
-export function ProductCarousel({ id, title, products, onViewAll, onOpenModal }) {
+export function ProductCarousel({ id, title, products, onViewAll }) {
   const { t } = useLocale();
   if (!products.length) return null;
   return (
@@ -73,7 +86,7 @@ export function ProductCarousel({ id, title, products, onViewAll, onOpenModal })
         <Slider label={title} className="pb-product-slider">
           {products.map((p) => (
             <div key={p.id} role="listitem" className="pb-product-slide">
-              <ProductCard product={p} onOpenModal={onOpenModal} />
+              <ProductCard product={p} />
             </div>
           ))}
         </Slider>
@@ -108,7 +121,7 @@ export function TrustColumns() {
 }
 
 /** One product slider with tabs ("New arrivals" / "Most loved" / ...). */
-export function TabbedProducts({ id, tabs, onViewAll, onOpenModal }) {
+export function TabbedProducts({ id, tabs, onViewAll }) {
   const { t } = useLocale();
   const ready = tabs.filter((tab) => tab.products.length);
   const [active, setActive] = useState(0);
@@ -139,7 +152,7 @@ export function TabbedProducts({ id, tabs, onViewAll, onOpenModal }) {
         <Slider key={current.key} label={current.title} className="pb-product-slider">
           {current.products.map((p) => (
             <div key={p.id} role="listitem" className="pb-product-slide">
-              <ProductCard product={p} onOpenModal={onOpenModal} />
+              <ProductCard product={p} />
             </div>
           ))}
         </Slider>

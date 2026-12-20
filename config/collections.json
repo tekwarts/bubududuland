@@ -1,0 +1,18 @@
+[
+  {"slug": "blind-boxes", "title": "Blind Boxes", "category": "Blind Boxes",
+   "description": "Bubu & Dudu blind boxes: mini figures, plush and magnets with hidden designs. Open one together or collect the set."},
+  {"slug": "plush-charms", "title": "Plush Charms", "category": "Plush Charms",
+   "description": "Soft Bubu & Dudu plush charms for bags, keys and phones, sold single or as a matching pair."},
+  {"slug": "plushies", "title": "Plushies", "category": "Plushies",
+   "description": "Huggable Bubu & Dudu plush dolls, sold single or as a matching pair."},
+  {"slug": "bags-apparel", "title": "Bags & Apparel", "category": "Bags & Apparel",
+   "description": "Bubu & Dudu crossbody bags, handbags, totes, passport and card holders."},
+  {"slug": "home-desk", "title": "Home & Desk", "category": "Home & Desk",
+   "description": "Bubu & Dudu desk buddies, storage and display stands for your blind box figures."},
+  {"slug": "pins-keychains", "title": "Pins & Keychains", "category": "Pins & Keychains",
+   "description": "Bubu & Dudu keychains, phone straps and small charms. Little gifts to carry everywhere."},
+  {"slug": "pairs", "title": "Matching Pairs", "pairs": true,
+   "description": "One Bubu, one Dudu: matching pairs for you and your person, 20% less than buying the two separately."},
+  {"slug": "under-30", "title": "Gifts Under $30", "max_price_cents": 3000,
+   "description": "Bubu & Dudu gifts under $30: charms, keychains, blind boxes and small surprises."}
+]

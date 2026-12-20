@@ -10,6 +10,17 @@ const CLIPS = [
 
 const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+// Phones and data-saver users get the poster only, plus a play button (no autoplay).
+const lightMode = () =>
+  typeof window !== "undefined" &&
+  (window.matchMedia?.("(max-width: 640px)").matches || navigator.connection?.saveData === true);
+
+/** Resolve once the page has loaded and the browser is idle, so the video never competes with LCP. */
+function afterLoad(cb) {
+  const idle = () => (window.requestIdleCallback ? window.requestIdleCallback(cb, { timeout: 3000 }) : setTimeout(cb, 1500));
+  if (document.readyState === "complete") idle();
+  else window.addEventListener("load", idle, { once: true });
+}
 
 /**
  * Full-screen video banner: Bubu & Dudu films play muted in the background
@@ -19,11 +30,18 @@ const reducedMotion = () =>
 export default function Hero({ onShop }) {
   const { t, formatPrice } = useLocale();
   const [active, setActive] = useState(0);
-  const [playing, setPlaying] = useState(() => !reducedMotion());
+  const [playing, setPlaying] = useState(() => !reducedMotion() && !lightMode());
+  // Video files are attached only after page load (desktop) or on the first tap (phones).
+  const [loadVideo, setLoadVideo] = useState(false);
   const videos = useRef([]);
+
+  useEffect(() => {
+    if (playing) afterLoad(() => setLoadVideo(true));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Play the active clip from the start; pause the others.
   useEffect(() => {
+    if (!loadVideo) return;
     videos.current.forEach((v, i) => {
       if (!v) return;
       if (i === active && playing) {
@@ -33,9 +51,14 @@ export default function Hero({ onShop }) {
         v.pause();
       }
     });
-  }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [active, loadVideo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggle = () => {
+    if (!loadVideo) {
+      setLoadVideo(true);
+      setPlaying(true);
+      return; // the effect above starts playback once the source is attached
+    }
     const v = videos.current[active];
     if (!v) return;
     if (playing) {
@@ -57,12 +80,11 @@ export default function Hero({ onShop }) {
             key={c.key}
             ref={(el) => (videos.current[i] = el)}
             className={i === active ? "active" : ""}
-            src={c.src}
+            src={loadVideo ? c.src : undefined}
             poster={c.poster}
             muted
             playsInline
-            preload={i === 0 ? "auto" : "metadata"}
-            autoPlay={i === 0 && playing}
+            preload="none"
             onEnded={next}
           />
         ))}

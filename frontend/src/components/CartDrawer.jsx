@@ -244,7 +244,7 @@ export default function CartDrawer({ checkoutMode }) {
                 />
                 {giftNote.trim() && (
                   <div className="postcard-preview">
-                    <img src="/images/heart-stars.png" alt="" />
+                    <img src="/images/heart-stars.png" alt="Bubu and Dudu with hearts and stars" />
                     <div>
                       <div className="postcard-label">{t("cart.notePreview")}</div>
                       <div className="postcard-text">&ldquo;{giftNote.trim()}&rdquo;</div>

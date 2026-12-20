@@ -51,7 +51,7 @@ export default function MobileTabBar({ page, savedOnly, onToggleSavedOnly }) {
       </a>
       <a href="/account" className={`tab ${page === "account" ? "active" : ""}`}>
         {user?.picture ? (
-          <img src={user.picture} alt="" className="tab-avatar" referrerPolicy="no-referrer" />
+          <img src={user.picture} alt={user.name || user.email} className="tab-avatar" referrerPolicy="no-referrer" />
         ) : (
           <UserRound size={21} aria-hidden="true" />
         )}

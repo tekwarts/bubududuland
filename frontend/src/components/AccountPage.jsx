@@ -65,7 +65,7 @@ function SignedOut() {
   const perks = ["account.perk.history", "account.perk.reorder", "account.perk.saved", "account.perk.passport"];
   return (
     <section className="account-card account-welcome">
-      <img src="/images/heart-stars.png" alt="" className="account-welcome-art" />
+      <img src="/images/heart-stars.png" alt="Bubu and Dudu with hearts and stars" className="account-welcome-art" />
       <h1 className="account-title">{t("account.welcomeTitle")}</h1>
       <p className="account-muted">{t("account.welcomeDesc")}</p>
       <ul className="account-perks">
@@ -96,7 +96,7 @@ function TierCard({ summary, onSignOut }) {
     <section className="account-card account-profile">
       <div className="account-profile-head">
         {user.picture ? (
-          <img src={user.picture} alt="" className="account-avatar" referrerPolicy="no-referrer" />
+          <img src={user.picture} alt={user.name || user.email} className="account-avatar" referrerPolicy="no-referrer" />
         ) : (
           <span className="account-avatar account-avatar-fallback">{firstName.slice(0, 1).toUpperCase()}</span>
         )}
@@ -179,7 +179,7 @@ function PassportStamps({ collected }) {
           const on = have.has(zone.land);
           return (
             <li key={zone.id} className={`life-stamp ${on ? "on" : ""}`}>
-              <img src={zone.image} alt="" />
+              <img src={zone.image} alt={zone.land} />
               <span>{landName(zone.land)}</span>
               <small>{on ? t("account.stamped") : t("account.notYet")}</small>
             </li>
@@ -209,7 +209,7 @@ function OrderCard({ order, catalogById, onBuyAgain }) {
       <div className="order-head">
         <div className="order-thumbs" aria-hidden="true">
           {order.items.slice(0, 3).map((line, idx) => (
-            <img key={idx} src={line.image_url} alt="" />
+            <img key={idx} src={line.image_url} alt={`${line.name} – ${line.variant_label}`} />
           ))}
         </div>
         <div className="order-meta">
@@ -289,7 +289,7 @@ function OrderCard({ order, catalogById, onBuyAgain }) {
   );
 }
 
-export default function AccountPage({ onOpenModal }) {
+export default function AccountPage() {
   const { user, ready, signOut } = useAuth();
   const { addItem, setIsOpen, savedIds, showToast } = useCart();
   const { t, landName } = useLocale();
@@ -392,7 +392,7 @@ export default function AccountPage({ onOpenModal }) {
                         {t(reason.key, { land: reason.land ? landName(reason.land) : "" })}
                       </span>
                     )}
-                    <ProductCard product={product} onOpenModal={onOpenModal} />
+                    <ProductCard product={product} />
                   </div>
                 ))}
               </div>
@@ -431,7 +431,7 @@ export default function AccountPage({ onOpenModal }) {
             ) : (
               <div className="product-grid account-grid">
                 {savedProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} onOpenModal={onOpenModal} />
+                  <ProductCard key={product.id} product={product} />
                 ))}
               </div>
             )}

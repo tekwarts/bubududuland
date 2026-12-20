@@ -16,8 +16,10 @@ purchases decrement atomically instead of read-modify-writing a product document
 
 from __future__ import annotations
 
+import hashlib
 import re
 import threading
+import time
 import uuid
 from functools import lru_cache
 
@@ -52,6 +54,21 @@ class VersionConflict(Exception):
 def slugify(value: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
     return slug[:80] or f"item-{uuid.uuid4().hex[:6]}"
+
+
+def image_meta_key(url: str) -> str:
+    return "imgmeta:" + hashlib.sha1(url.encode()).hexdigest()
+
+
+def resolve_slug_redirect(kv, slug: str) -> str | None:
+    """Follow renamed-slug redirects (at most a few hops)."""
+    target = None
+    for _ in range(5):
+        nxt = kv.get(f"slug_redirect:{slug}")
+        if not nxt or nxt == slug:
+            break
+        target = slug = nxt
+    return target
 
 
 def _doc_key(product_id: str) -> str:
@@ -167,6 +184,7 @@ class ProductStore:
                 image_url=(v.image_url or "").strip() or None,
                 pair_of=[x for x in v.pair_of if x],
                 price_override=v.price_override,
+                sku=(v.sku or "").strip() or None,
             )
             for v in data.variants
         ]
@@ -177,6 +195,7 @@ class ProductStore:
         translations = {
             lang: t for lang, t in data.translations.items() if t.name or t.subtitle or t.description
         }
+        metas = self.kv.mget([image_meta_key(u) for u in data.images])
         return Product(
             id=product_id,
             slug=slug,
@@ -185,7 +204,10 @@ class ProductStore:
             images=data.images,
             image_url=data.images[0],
             version=version,
-            **fields,
+            image_meta={u: m for u, m in zip(data.images, metas) if m},
+            image_alts={u: a for u, a in data.image_alts.items() if u in data.images},
+            updated_at=int(time.time()),
+            **{k: v for k, v in fields.items() if k != "image_alts"},
         )
 
     def create(self, data: ProductInput) -> Product:
@@ -207,6 +229,9 @@ class ProductStore:
                 raise VersionConflict(current.version)
             product = self._build(products, data, product_id, version=current.version + 1)
             self._write_doc(product)
+            if product.slug != current.slug:
+                # Old links keep working: /products/<old> 301s to the new slug.
+                self.kv.set(f"slug_redirect:{current.slug}", product.slug)
             before = {v.id: v.stock for v in current.variants}
             for v, submitted in zip(product.variants, data.variants):
                 key = _stock_key(product.id, v.id)

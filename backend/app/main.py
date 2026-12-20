@@ -4,9 +4,10 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from app import pages, seo
 from app.config import get_settings, is_hosted
 from app.kv import StorageNotConfigured
 from app.routers import account, admin, checkout, locale, products, site_info
@@ -74,23 +75,26 @@ def create_app() -> FastAPI:
     return app
 
 
-ROBOTS_META = '<meta name="robots" content="noindex, nofollow" />'
-
-
 def _mount_frontend(app: FastAPI, root: Path, staging: bool = False) -> None:
-    """Serve the built React app (Cloud Run: one container for site + API)."""
+    """Serve the built React app with server-rendered SEO content (Cloud Run: one container)."""
     index_html = (root / "index.html").read_text(encoding="utf-8")
-    if staging:
-        index_html = index_html.replace("<head>", f"<head>\n    {ROBOTS_META}", 1)
     app.mount("/assets", StaticFiles(directory=root / "assets"), name="assets")
 
-    if staging:
-
-        @app.get("/robots.txt", include_in_schema=False)
-        def staging_robots():
+    @app.api_route("/robots.txt", methods=["GET", "HEAD"], include_in_schema=False)
+    def robots():
+        if staging:
             return PlainTextResponse("User-agent: *\nDisallow: /\n")
+        return PlainTextResponse(seo.robots_txt(), headers={"Cache-Control": "public, max-age=3600"})
 
-    @app.get("/{path:path}", include_in_schema=False)
+    @app.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
+    def sitemap():
+        return Response(
+            seo.sitemap_xml(pages.sitemap_entries() if hasattr(pages, "sitemap_entries") else None),
+            media_type="application/xml",
+            headers={"Cache-Control": "public, max-age=600"},
+        )
+
+    @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     def spa(path: str):
         if path.startswith("api/"):
             return JSONResponse(status_code=404, content={"detail": "Not Found"})
@@ -98,8 +102,15 @@ def _mount_frontend(app: FastAPI, root: Path, staging: bool = False) -> None:
         # Real files in dist/ (images, favicon) — but never escape the dist folder.
         if path and candidate.is_file() and candidate.is_relative_to(root):
             return FileResponse(candidate, headers={"Cache-Control": "public, max-age=3600"})
-        # Client-side routes (/, /admin, ...) get index.html, never cached so deploys show up.
-        return HTMLResponse(index_html, headers={"Cache-Control": "no-cache"})
+        page = seo.render(path)
+        if page.redirect:
+            return RedirectResponse(page.redirect, status_code=page.status)
+        # Never cached by browsers/CDNs so deploys and catalog edits show up at once.
+        return HTMLResponse(
+            seo.assemble(index_html, page, staging),
+            status_code=page.status,
+            headers={"Cache-Control": "no-cache"},
+        )
 
 
 app = create_app()

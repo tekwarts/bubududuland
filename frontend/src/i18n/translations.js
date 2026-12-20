@@ -10,6 +10,12 @@ export const LANGUAGES = [
 ];
 
 const en = {
+  "pp.delivery": "Ships from Toronto · delivered in {days} days",
+  "pp.related": "You may also like",
+  "notfound.title": "Page not found",
+  "notfound.desc": "Sorry, we couldn't find that page. Here are a few favourites instead.",
+  "notfound.home": "Back to the shop",
+  "notfound.picks": "Popular picks",
   "footer.contact": "Contact",
   "footer.operator": "{brand} is operated by {legal}, {address}.",
   "trust.ships.intl": "Ships internationally",
@@ -413,6 +419,12 @@ const en = {
 };
 
 const de = {
+  "pp.delivery": "Versand aus Toronto · Lieferung in {days} Tagen",
+  "pp.related": "Das könnte dir auch gefallen",
+  "notfound.title": "Seite nicht gefunden",
+  "notfound.desc": "Diese Seite gibt es leider nicht. Hier ein paar Lieblinge stattdessen.",
+  "notfound.home": "Zurück zum Shop",
+  "notfound.picks": "Beliebte Artikel",
   "footer.contact": "Kontakt",
   "footer.operator": "{brand} wird betrieben von {legal}, {address}.",
   "trust.ships.intl": "Internationaler Versand",
@@ -814,6 +826,12 @@ const de = {
 };
 
 const fr = {
+  "pp.delivery": "Expédié de Toronto · livré en {days} jours",
+  "pp.related": "Vous aimerez aussi",
+  "notfound.title": "Page introuvable",
+  "notfound.desc": "Désolé, cette page n'existe pas. Voici quelques favoris à la place.",
+  "notfound.home": "Retour à la boutique",
+  "notfound.picks": "Articles populaires",
   "footer.contact": "Contact",
   "footer.operator": "{brand} est exploité par {legal}, {address}.",
   "trust.ships.intl": "Expédition internationale",
@@ -1215,6 +1233,12 @@ const fr = {
 };
 
 const es = {
+  "pp.delivery": "Enviado desde Toronto · entrega en {days} días",
+  "pp.related": "También te puede gustar",
+  "notfound.title": "Página no encontrada",
+  "notfound.desc": "Lo sentimos, no encontramos esa página. Aquí tienes algunos favoritos.",
+  "notfound.home": "Volver a la tienda",
+  "notfound.picks": "Artículos populares",
   "footer.contact": "Contacto",
   "footer.operator": "{brand} es operado por {legal}, {address}.",
   "trust.ships.intl": "Envío internacional",

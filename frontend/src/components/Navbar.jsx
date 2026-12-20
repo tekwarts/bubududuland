@@ -88,7 +88,7 @@ export default function Navbar({ savedOnly, onToggleSavedOnly }) {
               title={user ? t("nav.account") : t("nav.signIn")}
             >
               {user?.picture ? (
-                <img src={user.picture} alt="" className="account-nav-avatar" referrerPolicy="no-referrer" />
+                <img src={user.picture} alt={user.name || user.email} className="account-nav-avatar" referrerPolicy="no-referrer" />
               ) : (
                 <UserRound size={17} />
               )}
