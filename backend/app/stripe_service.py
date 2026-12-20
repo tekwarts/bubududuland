@@ -24,7 +24,7 @@ from app.schemas import (
     CheckoutSessionResponse,
     OrderSessionDetails,
 )
-from app.pricing import BASE_CURRENCY, charge_currency, compute_totals
+from app.pricing import BASE_CURRENCY, charge_currency, compute_totals, variant_prices
 from app.notifications import send_order_emails
 from app.store import get_store
 from app.users import User, index_order
@@ -139,9 +139,10 @@ def _price_cart(payload: CheckoutSessionRequest) -> _Priced:
     lines: list[CheckoutLineSummary] = []
     subtotal = subtotal_usd = 0
     for product, variant, quantity in resolved_items:
-        unit = product.price_cents if currency == BASE_CURRENCY else product.prices[currency]
+        usd, local = variant_prices(product, variant)
+        unit = usd if currency == BASE_CURRENCY else local[currency]
         subtotal += unit * quantity
-        subtotal_usd += product.price_cents * quantity
+        subtotal_usd += usd * quantity
         lines.append(
             CheckoutLineSummary(
                 product_id=product.id,
@@ -151,7 +152,7 @@ def _price_cart(payload: CheckoutSessionRequest) -> _Priced:
                 quantity=quantity,
                 unit_price_cents=unit,
                 line_total_cents=unit * quantity,
-                image_url=product.image_url,
+                image_url=variant.image_url or product.image_url,
             )
         )
     return _Priced(lines, subtotal, subtotal_usd, currency, len(lands_in_cart))

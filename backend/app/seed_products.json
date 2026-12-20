@@ -1,0 +1,2109 @@
+[
+ {
+  "id": "prod_17ada402a93b",
+  "slug": "bubu-dudu-big-head-plush-crossbody-bag",
+  "name": "Bubu & Dudu Big Head Plush Crossbody Bag",
+  "subtitle": "Soft big-head shoulder bag for school and days out",
+  "description": "An oversized fluffy Bubu or Dudu head you can wear as a crossbody bag. Soft, roomy, and impossible not to smile at.",
+  "category": "Bags & Apparel",
+  "mood": "Cozy",
+  "land": "Scooter Boardwalk",
+  "price_cents": 13900,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/8e6c46303e934bd9b38d5d1b0a8fb5ef.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/8e6c46303e934bd9b38d5d1b0a8fb5ef.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/b12efcbc4d3d4450a7727a729554eda7.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/356c05a254da4180b41c0571492a5ffd.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/b059a6ac3211492cb667622c0c578ec3.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/276e3ebf128a4891be9ca3af40bfb710.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/c1cd7a37d4dd4d58a6456b0f80dce8c7.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": "Limited",
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_0a3535411c",
+    "label": "Dudu (white)",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 3,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/b059a6ac3211492cb667622c0c578ec3.jpg"
+   },
+   {
+    "id": "var_625562be21",
+    "label": "Bubu (khaki)",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 3,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/276e3ebf128a4891be9ca3af40bfb710.jpg"
+   },
+   {
+    "id": "var_1614ae5a6f",
+    "label": "Pair: Dudu + Bubu",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 4,
+    "price_cents": 27800,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/c1cd7a37d4dd4d58a6456b0f80dce8c7.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Plush",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_7f8801006142",
+  "slug": "bubu-dudu-bear-fridge-magnet-blind-box",
+  "name": "Bubu & Dudu Bear Fridge Magnet Blind Box",
+  "subtitle": "Mini scene magnets • 8 designs",
+  "description": "Tiny Bubu & Dudu scenes, from bus stops to umbrella days, as collectible fridge magnets. Each box holds one random magnet; a full case of 8 collects them all.",
+  "category": "Blind Boxes",
+  "mood": "Sweet",
+  "land": "Piggyback Plaza",
+  "price_cents": 2990,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/4acc1076bb004e6da4b454fa62416d76.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/4acc1076bb004e6da4b454fa62416d76.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/562f377bfc164d73925b4128b3961921.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_eb078b02f1",
+    "label": "Random single box",
+    "color_hex": "#F7D1CD",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": null,
+    "image_url": null
+   },
+   {
+    "id": "var_b116bf18aa",
+    "label": "Full case: 8 boxes",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": 23920,
+    "image_url": null
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "PVC, magnet",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_2874fdd1a256",
+  "slug": "bubu-dudu-welcome-backpack-plush-charm",
+  "name": "Bubu & Dudu Welcome & Backpack Plush Charm",
+  "subtitle": "Welcome sash or tiny backpack • bag charm",
+  "description": "Bubu & Dudu ready to greet you in welcome sashes, or off on an adventure with tiny backpacks. Soft plush charms on a ball chain.",
+  "category": "Plush Charms",
+  "mood": "Playful",
+  "land": "Piggyback Plaza",
+  "price_cents": 3900,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/f281509e309e49b1a0fdd25d5738a3de.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/f281509e309e49b1a0fdd25d5738a3de.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/1219a725a73c4961b4979cfbfb6b4b76.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/094c7c4ae0344919b0a79cbb28b944ca.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/a04b3014730f4217b95e43c842a686fc.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/f853495639594877bcd29ea1244be5be.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/3851666624d84341a3b7abb654fe86de.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/ce71e63b4ee442b7873bea8182a341e9.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/1143034287894707832a46a80ba9cb68.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": "New",
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_eb32b4a596",
+    "label": "Welcome Dudu",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 100,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/a04b3014730f4217b95e43c842a686fc.jpg"
+   },
+   {
+    "id": "var_6340ae6ee3",
+    "label": "Welcome Bubu",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 99,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/f853495639594877bcd29ea1244be5be.jpg"
+   },
+   {
+    "id": "var_6056eb729b",
+    "label": "Welcome pair",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 100,
+    "price_cents": 7800,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/3851666624d84341a3b7abb654fe86de.jpg"
+   },
+   {
+    "id": "var_426cc83514",
+    "label": "Backpack Dudu",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 100,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/ce71e63b4ee442b7873bea8182a341e9.jpg"
+   },
+   {
+    "id": "var_947f39ea9c",
+    "label": "Backpack Bubu",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 99,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/1143034287894707832a46a80ba9cb68.jpg"
+   },
+   {
+    "id": "var_0cbc876af3",
+    "label": "Backpack pair",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 97,
+    "price_cents": 7800,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/8e430f6515f44d14bd4363214e1054d5.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Plush",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_542ccb6f09c1",
+  "slug": "bubu-dudu-plush-charm-blind-box",
+  "name": "Bubu & Dudu Plush Charm Blind Box",
+  "subtitle": "Plush bag charm with soft vinyl face • 8 designs",
+  "description": "A random Bubu or Dudu plush charm with a soft vinyl face, ready to hang on your bag or keys. There are 8 designs; order 8 for a full set with no repeats.",
+  "category": "Blind Boxes",
+  "mood": "Cozy",
+  "land": "Cuddle Meadow",
+  "price_cents": 5900,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/5ead3881e3c04014a159e56eece001e7.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/5ead3881e3c04014a159e56eece001e7.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/f3cb474457604474ae4dd9034da5526b.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/1aa2102ff1af47dfbf88c78ddb1987e0.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/3275bc626cbe4674aece316065439c52.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_e97f6fc413",
+    "label": "Random single (8 designs)",
+    "color_hex": "#F7D1CD",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/3275bc626cbe4674aece316065439c52.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Plush, soft vinyl",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_afc36fda5f92",
+  "slug": "bubu-dudu-storage-bucket-figure",
+  "name": "Bubu & Dudu Storage Bucket Figure",
+  "subtitle": "Collectible figure that doubles as a desk organizer",
+  "description": "Bubu or Dudu holding a popcorn bucket that stores pens, cables, and little treasures. Decor and storage in one.",
+  "category": "Home & Desk",
+  "mood": "Cozy",
+  "land": "Piggyback Plaza",
+  "price_cents": 7900,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/cee461becae44c4f9e474dc347c283e3.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/cee461becae44c4f9e474dc347c283e3.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_c807aa6162",
+    "label": "Dudu",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": null,
+    "image_url": null
+   },
+   {
+    "id": "var_65df6f8e97",
+    "label": "Bubu",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": null,
+    "image_url": null
+   },
+   {
+    "id": "var_4cb7c77965",
+    "label": "Pair: Dudu + Bubu",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": 15800,
+    "image_url": null
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Vinyl",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_b3718757d286",
+  "slug": "bubu-dudu-bear-hat-silicone-earbud-case-blind-box",
+  "name": "Bubu & Dudu Bear Hat Silicone Earbud Case Blind Box",
+  "subtitle": "Random earbud pouch charm • 6 designs",
+  "description": "Keep your earbuds safe with a squishy silicone Bubu or Dudu wearing a little bear hat. Each box holds one random design; it clips onto bags and keys as a charm too.",
+  "category": "Blind Boxes",
+  "mood": "Sweet",
+  "land": "Scooter Boardwalk",
+  "price_cents": 4900,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/13fd53e34a224befaea7768eaa216909.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/13fd53e34a224befaea7768eaa216909.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/5735782551684294b7dce1bf3acad1be.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/d17ca88fdfa144648f4c6ae9c922699b.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_74014ddea0",
+    "label": "Random single box",
+    "color_hex": "#F7D1CD",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": null,
+    "image_url": null
+   },
+   {
+    "id": "var_140b63ffd6",
+    "label": "Random 2 boxes",
+    "color_hex": "#F7D1CD",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": 9800,
+    "image_url": null
+   },
+   {
+    "id": "var_0f534cbc52",
+    "label": "Full case: 6 boxes",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 0,
+    "price_cents": 29400,
+    "image_url": null
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Silicone",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_40991a8a86bf",
+  "slug": "bubu-dudu-fluffy-handbag",
+  "name": "Bubu & Dudu Fluffy Handbag",
+  "subtitle": "Plush shoulder & hand bag • pop-up store edition",
+  "description": "A fluffy handbag with Dudu's or Bubu's face, as seen at the pop-up store. Carry it by hand or on the shoulder strap, every day.",
+  "category": "Bags & Apparel",
+  "mood": "Cozy",
+  "land": "Piggyback Plaza",
+  "price_cents": 7900,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/4329ab3ccca94c2aba4a417ae838c7cf.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/4329ab3ccca94c2aba4a417ae838c7cf.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/129663e52f97466aa5f23c41ec1f3338.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/a31c9d22612c41ac85051e99448df577.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/5bf96dbc7776462383c26a78d93e5059.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/b1daaf25a98245dc9f818104ec392120.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": "New",
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_9f36be79a7",
+    "label": "Dudu handbag (white)",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 47,
+    "price_cents": 8900,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/a31c9d22612c41ac85051e99448df577.jpg"
+   },
+   {
+    "id": "var_dc7b2dfd2b",
+    "label": "Bubu handbag",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 47,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/5bf96dbc7776462383c26a78d93e5059.jpg"
+   },
+   {
+    "id": "var_87616795bf",
+    "label": "Pair: Dudu + Bubu",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 47,
+    "price_cents": 16800,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/b1daaf25a98245dc9f818104ec392120.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Plush",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_8ed908be348f",
+  "slug": "bubu-dudu-night-light-keychain",
+  "name": "Bubu & Dudu Night Light Keychain",
+  "subtitle": "Glowing mini night light • bag charm",
+  "description": "A tiny Bubu or Dudu night light that glows softly, cute on your keys and handy in the dark. A comforting little gift.",
+  "category": "Pins & Keychains",
+  "mood": "Cozy",
+  "land": "Starlight Heart Pier",
+  "price_cents": 2900,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/44763b4a11684499b8a399f9fc1e9021.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/44763b4a11684499b8a399f9fc1e9021.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/35c389d5ef664bc09df70ebb00e94dae.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/59609f53d7ab41348a93865259053120.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/9602b39dd2e74f4cbc79d20b4beba06b.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/70a876579e204544a0dc2ec555b4f29d.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_425505ca55",
+    "label": "Dudu night light",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 48,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/59609f53d7ab41348a93865259053120.jpg"
+   },
+   {
+    "id": "var_0d857678ea",
+    "label": "Bubu night light",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 46,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/9602b39dd2e74f4cbc79d20b4beba06b.jpg"
+   },
+   {
+    "id": "var_601032f724",
+    "label": "Pair: Dudu + Bubu",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 42,
+    "price_cents": 5800,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/70a876579e204544a0dc2ec555b4f29d.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Resin",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_5a06c4c46479",
+  "slug": "bubu-dudu-guard-painter-cowboy-plush-charm",
+  "name": "Bubu & Dudu Guard, Painter & Cowboy Plush Charm",
+  "subtitle": "Dress-up plush charms • pop-up store edition",
+  "description": "Bubu & Dudu in their pop-up store outfits: smart security-guard uniforms, a painter's smock for Dudu, and a cowboy look for Bubu. Plush charms with a ring.",
+  "category": "Plush Charms",
+  "mood": "Playful",
+  "land": "Piggyback Plaza",
+  "price_cents": 4900,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/179e5d596fec40f3807eb426eca822af.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/179e5d596fec40f3807eb426eca822af.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/076a0281623a4cfa856caf14d8901744.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/b613ada4517f4a2ea5aff790d971ec2e.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/f5810b47971e4fb7b569d87757be3e7c.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/3a0758fdf0d64d44969ad6481c0a3ee6.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/ba15c5b6df12429585545ac48e76afa0.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/ca59bf205f7e4c6580c4992017b6ca37.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/6b9cfa821ea24ffbacba0cae0b266e97.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": "New",
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_a6d2b59035",
+    "label": "Guard Dudu",
+    "color_hex": "#2B4C7E",
+    "in_stock": true,
+    "stock": 98,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/f5810b47971e4fb7b569d87757be3e7c.jpg"
+   },
+   {
+    "id": "var_6acae21ecf",
+    "label": "Guard Bubu",
+    "color_hex": "#8D8D8D",
+    "in_stock": true,
+    "stock": 100,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/3a0758fdf0d64d44969ad6481c0a3ee6.jpg"
+   },
+   {
+    "id": "var_caa127cf3f",
+    "label": "Guard pair",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 96,
+    "price_cents": 9800,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/ba15c5b6df12429585545ac48e76afa0.jpg"
+   },
+   {
+    "id": "var_b2d894751f",
+    "label": "Painter Dudu",
+    "color_hex": "#FFD23F",
+    "in_stock": true,
+    "stock": 100,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/ca59bf205f7e4c6580c4992017b6ca37.jpg"
+   },
+   {
+    "id": "var_e44e508c8f",
+    "label": "Cowboy Bubu",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 100,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/6b9cfa821ea24ffbacba0cae0b266e97.jpg"
+   },
+   {
+    "id": "var_a075626ba3",
+    "label": "Painter Dudu + Cowboy Bubu",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 93,
+    "price_cents": 9800,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/de0caf934c6b47b9943cd79f4f4c1f1f.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Plush",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_aab133c13b15",
+  "slug": "wooden-tiered-display-stand-for-blind-box-figures",
+  "name": "Wooden Tiered Display Stand for Blind Box Figures",
+  "subtitle": "Pine wood step stand • figures not included",
+  "description": "A natural pine wood tiered stand for arranging your Bubu & Dudu blind box figures on your desk or shelf. Figures not included.",
+  "category": "Home & Desk",
+  "mood": "Cozy",
+  "land": "Cuddle Meadow",
+  "price_cents": 3580,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/7cbbb10dd18c4edab16fbce98d0c7008.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/7cbbb10dd18c4edab16fbce98d0c7008.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/0675451bd486404cae9860d1675e37e1.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_f0b7236314",
+    "label": "Tiered display stand",
+    "color_hex": "#D4A373",
+    "in_stock": true,
+    "stock": 17,
+    "price_cents": null,
+    "image_url": null
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Pine wood",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_46231bfbb81e",
+  "slug": "bubu-dudu-daily-life-mini-figure-blind-box-series-2-3",
+  "name": "Bubu & Dudu Daily Life Mini Figure Blind Box — Series 2 & 3",
+  "subtitle": "2 mini figures per box • collect the whole everyday story",
+  "description": "Little moments from Bubu & Dudu's everyday life, captured as tiny collectible figures. Choose Series 2 or Series 3 boxes, a full no-repeat set, or the spinning display bases to show them off.",
+  "category": "Blind Boxes",
+  "mood": "Playful",
+  "land": "Piggyback Plaza",
+  "price_cents": 1990,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/688eec3f38f94e5489e6da82979a1381.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/688eec3f38f94e5489e6da82979a1381.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/083756bfc1d547dda32d6456ba5c752b.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/1e393ca91db641feaf6aa0df0bc99935.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/dade9b3217104877af066a658e609167.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/c17397a5156341608ae8b5deda97c2fc.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/b86c537ab9dc46e089d3da185308138e.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": "Fan Favorite",
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_52b1fe664f",
+    "label": "Spinning display bases ×2 (pink + blue, no figures)",
+    "color_hex": "#BDE0FE",
+    "in_stock": true,
+    "stock": 97,
+    "price_cents": 990,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/688eec3f38f94e5489e6da82979a1381.jpg"
+   },
+   {
+    "id": "var_737ab7f40b",
+    "label": "Series 2 — 1 box (2 figures)",
+    "color_hex": "#F7D1CD",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/083756bfc1d547dda32d6456ba5c752b.jpg"
+   },
+   {
+    "id": "var_ea799dc57c",
+    "label": "Series 2 — 2 boxes (4 figures)",
+    "color_hex": "#F7D1CD",
+    "in_stock": true,
+    "stock": 74,
+    "price_cents": 3980,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/1e393ca91db641feaf6aa0df0bc99935.jpg"
+   },
+   {
+    "id": "var_a654a81e79",
+    "label": "Series 2 — 10 boxes, no repeats (20 figures)",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 73,
+    "price_cents": 19900,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/dade9b3217104877af066a658e609167.jpg"
+   },
+   {
+    "id": "var_261702c278",
+    "label": "Series 3 — 1 box (2 figures)",
+    "color_hex": "#F7D1CD",
+    "in_stock": true,
+    "stock": 56,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/c17397a5156341608ae8b5deda97c2fc.jpg"
+   },
+   {
+    "id": "var_21690c1d66",
+    "label": "Series 3 — 12 boxes, no repeats (24 figures)",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 0,
+    "price_cents": 23880,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/b86c537ab9dc46e089d3da185308138e.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "PVC",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_7b234f2a82ea",
+  "slug": "bubu-dudu-headscarf-crossbody-plush-charm",
+  "name": "Bubu & Dudu Headscarf & Crossbody Plush Charm",
+  "subtitle": "Polka-dot headscarves or mini crossbody bags",
+  "description": "Bubu & Dudu dressed for a day out, in polka-dot headscarves or with tiny crossbody bags. Soft plush charms for bags and keys.",
+  "category": "Plush Charms",
+  "mood": "Breezy",
+  "land": "Scooter Boardwalk",
+  "price_cents": 3900,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/866c0420f8fa4a13805a6ebc20965f12.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/866c0420f8fa4a13805a6ebc20965f12.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/4380969e493c44beae11323d4ef88b7d.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/5dd8ab256e6b47e3932d8dd01ed47983.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/1659ff003c2b43c091e03b831714959e.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/c00659e49851433db253ad7520104df7.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/a135899df70d44c69614810d6ef6ca62.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/b898c4c92a814e7087803af7baa0f2cc.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/e971904addb04c01b74ba70a85b4b8c6.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_53ec80e87a",
+    "label": "Crossbody Dudu",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 98,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/1659ff003c2b43c091e03b831714959e.jpg"
+   },
+   {
+    "id": "var_099cc9dcfc",
+    "label": "Crossbody Bubu",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 100,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/c00659e49851433db253ad7520104df7.jpg"
+   },
+   {
+    "id": "var_91bbc9fd96",
+    "label": "Crossbody pair",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 95,
+    "price_cents": 7800,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/a135899df70d44c69614810d6ef6ca62.jpg"
+   },
+   {
+    "id": "var_ea8cecc3db",
+    "label": "Headscarf Dudu",
+    "color_hex": "#E63946",
+    "in_stock": true,
+    "stock": 98,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/b898c4c92a814e7087803af7baa0f2cc.jpg"
+   },
+   {
+    "id": "var_efdd9246ef",
+    "label": "Headscarf Bubu",
+    "color_hex": "#8ECAE6",
+    "in_stock": true,
+    "stock": 100,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/e971904addb04c01b74ba70a85b4b8c6.jpg"
+   },
+   {
+    "id": "var_6ff22374d9",
+    "label": "Headscarf pair",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 89,
+    "price_cents": 7800,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/0b38a2d8a71249618fade7b6e188c9d9.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Plush",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_837979a97919",
+  "slug": "blind-box-display-shelf-for-bubu-dudu-figures",
+  "name": "Blind Box Display Shelf for Bubu & Dudu Figures",
+  "subtitle": "Mini cabinet display stand for mini figures",
+  "description": "A charming mini cabinet to show off your Bubu & Dudu mini figures. Sized for the blind box collections.",
+  "category": "Home & Desk",
+  "mood": "Cozy",
+  "land": "Cuddle Meadow",
+  "price_cents": 990,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/738c4795fb2145e4bf53b6f47fca9ce1.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/738c4795fb2145e4bf53b6f47fca9ce1.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/745d2ab5441747388f50caf8b797fac9.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_3e66897918",
+    "label": "Single-sided — green",
+    "color_hex": "#CDEAC0",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": null,
+    "image_url": null
+   },
+   {
+    "id": "var_83a0e53ef9",
+    "label": "Double-sided — green",
+    "color_hex": "#CDEAC0",
+    "in_stock": true,
+    "stock": 39,
+    "price_cents": 1290,
+    "image_url": null
+   },
+   {
+    "id": "var_41932fc439",
+    "label": "Single-sided — brown",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": null,
+    "image_url": null
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Plastic",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_d473acc61385",
+  "slug": "bubu-dudu-balloon-classic-plush-keychain",
+  "name": "Bubu & Dudu Balloon & Classic Plush Keychain",
+  "subtitle": "Plush keychain • balloon or classic style",
+  "description": "Bubu & Dudu plush keychains in two styles: a party look with \"Happy\" balloons, or the classic bucket hats. Get one, a matching pair, or the full set of four.",
+  "category": "Plush Charms",
+  "mood": "Sweet",
+  "land": "Paper Plane Skyport",
+  "price_cents": 4500,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/f7afef8d80fc40a29453994d45d92882.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/f7afef8d80fc40a29453994d45d92882.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/2656ea72641446ec93ddd772045f8d53.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/693b1b6e11fc45bd90da631b84a8077c.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/0695f4f371d145f98a2681f6d190f3c5.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/b21e067016524a3b873f229b8d9cb69c.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/36a223234b21409e978e8acb4210ffbc.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/8ab959bc15a749d3a369206e44c539ea.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/bd78fff42ae04b319123bb97929d1834.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_1f1c4b731b",
+    "label": "Balloon Dudu",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 150,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/693b1b6e11fc45bd90da631b84a8077c.jpg"
+   },
+   {
+    "id": "var_aeaa9cd5d1",
+    "label": "Balloon Bubu",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 141,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/0695f4f371d145f98a2681f6d190f3c5.jpg"
+   },
+   {
+    "id": "var_4f1e0c70cd",
+    "label": "Classic Dudu",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 155,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/b21e067016524a3b873f229b8d9cb69c.jpg"
+   },
+   {
+    "id": "var_65dd926d96",
+    "label": "Classic Bubu",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 152,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/36a223234b21409e978e8acb4210ffbc.jpg"
+   },
+   {
+    "id": "var_a40811e327",
+    "label": "Balloon pair (2)",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 31,
+    "price_cents": 9000,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/8ab959bc15a749d3a369206e44c539ea.jpg"
+   },
+   {
+    "id": "var_e2b1174db5",
+    "label": "Classic pair (2)",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 140,
+    "price_cents": 9000,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/bd78fff42ae04b319123bb97929d1834.jpg"
+   },
+   {
+    "id": "var_8b608fc9ec",
+    "label": "Balloon pair + classic pair (4)",
+    "color_hex": "#F7D1CD",
+    "in_stock": true,
+    "stock": 99,
+    "price_cents": 18000,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/886618e67ea445c084b376f5f96c8b3f.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Plush",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_6f8f4a275a0c",
+  "slug": "bubu-dudu-commute-claw-machine-charm",
+  "name": "Bubu & Dudu Commute & Claw Machine Charm",
+  "subtitle": "Resin keychains • commuting or claw-machine fun",
+  "description": "Bubu & Dudu off to work with their tote bags, or playing a mini claw machine. Glossy resin charms for keys and bags.",
+  "category": "Pins & Keychains",
+  "mood": "Playful",
+  "land": "Piggyback Plaza",
+  "price_cents": 1990,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/653e5974549740a5a5cea510b893952c.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/653e5974549740a5a5cea510b893952c.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/7be74f810e6040b8a00d17d62f0b8f90.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/e551cca9abb1487f9901108f19808a5f.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/c0df8fb357344a58811d648eece469f8.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/93c84ffe84ce4ef08099efe91006cc92.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/a94adec488d7436494bbb76348755548.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/50e4f4fe0fd14a92b828539cfa8d7610.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/6097f79e9b0747fc923c42a195356a10.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": "Fan Favorite",
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_70f918bd0e",
+    "label": "Commute Dudu",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 134,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/c0df8fb357344a58811d648eece469f8.jpg"
+   },
+   {
+    "id": "var_d52af1df5c",
+    "label": "Commute Bubu",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 138,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/93c84ffe84ce4ef08099efe91006cc92.jpg"
+   },
+   {
+    "id": "var_17ca42bdb3",
+    "label": "Commute pair",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 126,
+    "price_cents": 3980,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/a94adec488d7436494bbb76348755548.jpg"
+   },
+   {
+    "id": "var_b950a456b4",
+    "label": "Claw machine Dudu",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 141,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/50e4f4fe0fd14a92b828539cfa8d7610.jpg"
+   },
+   {
+    "id": "var_843e0953e9",
+    "label": "Claw machine Bubu",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 139,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/6097f79e9b0747fc923c42a195356a10.jpg"
+   },
+   {
+    "id": "var_12ac289223",
+    "label": "Claw machine pair",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 115,
+    "price_cents": 3980,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/6e70fe24a186482a8bd0aa128b462e05.jpg"
+   },
+   {
+    "id": "var_c948db09ff",
+    "label": "Full set of 4",
+    "color_hex": "#F7D1CD",
+    "in_stock": true,
+    "stock": 131,
+    "price_cents": 7960,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/837c4ac95c70423eaee94921604fd1e1.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Resin",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_3f98a499ad4b",
+  "slug": "bubu-dudu-what-shall-we-do-today-plush-blind-box",
+  "name": "Bubu & Dudu \"What Shall We Do Today?\" Plush Blind Box",
+  "subtitle": "Soft plush mystery figure • 8 designs plus a hidden edition",
+  "description": "A cuddly plush surprise from the \"What Shall We Do Today?\" series. Each box holds one random Bubu or Dudu plush dressed for a different day out. Order a full case of 8 boxes for every design with no repeats.",
+  "category": "Blind Boxes",
+  "mood": "Cozy",
+  "land": "Cuddle Meadow",
+  "price_cents": 5900,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/acd10ae25d754738979ce5ab3daf0502.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/acd10ae25d754738979ce5ab3daf0502.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/518f11a6bb3f4504afed7a6e3a94942e.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/dab884ef577b4bc282872c875d569f8d.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/961f4aa7821542b0a19de04de9f19b67.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/5dc87de0e1324dea832c3527cce26d49.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/cbf1897ee5104b84937fe02be85b905b.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_52bab423cb",
+    "label": "Single box",
+    "color_hex": "#F7D1CD",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/961f4aa7821542b0a19de04de9f19b67.jpg"
+   },
+   {
+    "id": "var_d6f2342797",
+    "label": "Two boxes",
+    "color_hex": "#F7D1CD",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": 11800,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/5dc87de0e1324dea832c3527cce26d49.jpg"
+   },
+   {
+    "id": "var_bb2af71912",
+    "label": "Full case: 8 boxes, no repeats",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": 47200,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/cbf1897ee5104b84937fe02be85b905b.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Plush",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_2f764678109d",
+  "slug": "bubu-dudu-mini-bean-blind-box-series-4",
+  "name": "Bubu & Dudu Mini Bean Blind Box — Series 4",
+  "subtitle": "Love Every Day series • 2 tiny figures per box • 1 in 12 chance per design",
+  "description": "Every box hides a random pair of Bubu & Dudu mini bean figures from the Love Every Day series. Collect all 12 designs, or grab a full case of 12 boxes with no repeats (24 figures) for the complete set.",
+  "category": "Blind Boxes",
+  "mood": "Playful",
+  "land": "Starlight Heart Pier",
+  "price_cents": 1990,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/7185a0c62b9845e2857b9c757962cc72.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/7185a0c62b9845e2857b9c757962cc72.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/09362734fac64d5f9e0183fca295b475.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/857ceb07ef7d4dab805d5bfef2752764.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/570c34e66add44f39941784c0e2765d6.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/87ef06f718ee4671befe5d3cde6df964.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/0424469ed63e45ed9a0f51b776d4459a.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": "Bestseller",
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_d1a2de07f8",
+    "label": "Random single box (2 figures)",
+    "color_hex": "#F7D1CD",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/570c34e66add44f39941784c0e2765d6.jpg"
+   },
+   {
+    "id": "var_15bfeb84f4",
+    "label": "Random 2 boxes (4 figures)",
+    "color_hex": "#F7D1CD",
+    "in_stock": true,
+    "stock": 156,
+    "price_cents": 3980,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/87ef06f718ee4671befe5d3cde6df964.jpg"
+   },
+   {
+    "id": "var_34323829d4",
+    "label": "Full case: 12 boxes, no repeats (24 figures)",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 87,
+    "price_cents": 23880,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/0424469ed63e45ed9a0f51b776d4459a.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "PVC",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_2d203927024f",
+  "slug": "bubu-dudu-heart-hug-lucky-pouch-plush-doll",
+  "name": "Bubu & Dudu Heart Hug & Lucky Pouch Plush Doll",
+  "subtitle": "Healing plush doll • hugging a heart or carrying a lucky pouch",
+  "description": "Bubu & Dudu plush dolls hugging a big red heart, or carrying a little lucky money pouch. Super-soft, cozy desk companions and a sweet gift for someone special.",
+  "category": "Plushies",
+  "mood": "Cozy",
+  "land": "Starlight Heart Pier",
+  "price_cents": 5900,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/c926ada74f724b318a2a8685cd315309.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/c926ada74f724b318a2a8685cd315309.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/28234fdbd3bf4875bf77151ca242432e.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/357148d314f5497e9c00e67b278e2737.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/9e22ac02fd274342952607d77cc7bbfc.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/cf894a3e0cdb472abe91f0b58a0a4103.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/c58de2b0d5884417906a2d6449008830.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/0fb2a793f8a94b8fa6b800dbed91ea5e.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/3ed2b424b0d348a6928b470ddb2d9c07.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": "Bestseller",
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_97aa69e46d",
+    "label": "Heart hug Dudu",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 54,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/9e22ac02fd274342952607d77cc7bbfc.jpg"
+   },
+   {
+    "id": "var_1283938a42",
+    "label": "Heart hug Bubu",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 69,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/cf894a3e0cdb472abe91f0b58a0a4103.jpg"
+   },
+   {
+    "id": "var_a840037eda",
+    "label": "Lucky pouch Dudu",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 48,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/c58de2b0d5884417906a2d6449008830.jpg"
+   },
+   {
+    "id": "var_d56b7fe9cf",
+    "label": "Lucky pouch Bubu",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 47,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/0fb2a793f8a94b8fa6b800dbed91ea5e.jpg"
+   },
+   {
+    "id": "var_9220a12410",
+    "label": "Heart hug pair",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 77,
+    "price_cents": 11800,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/3ed2b424b0d348a6928b470ddb2d9c07.jpg"
+   },
+   {
+    "id": "var_e22f6fe949",
+    "label": "Lucky pouch pair",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 87,
+    "price_cents": 11800,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/ec8f589243494b85bc993590cce4c779.jpg"
+   },
+   {
+    "id": "var_d05b40c4ee",
+    "label": "Full set: heart pair + pouch pair",
+    "color_hex": "#F7D1CD",
+    "in_stock": true,
+    "stock": 56,
+    "price_cents": 23600,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/9b68f37cf0664e84bbd603d09ddf222d.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Plush",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_e5883388a588",
+  "slug": "bubu-dudu-bath-towel-rose-plush-charm",
+  "name": "Bubu & Dudu Bath Towel & Rose Plush Charm",
+  "subtitle": "Fresh from the bath, or holding a rose",
+  "description": "Bubu & Dudu wrapped in comfy bath towels, or each holding a red rose. Soft plush charms that make a lovely gift.",
+  "category": "Plush Charms",
+  "mood": "Sweet",
+  "land": "Starlight Heart Pier",
+  "price_cents": 4500,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/467b7eed62ad4eb3b9f906b5f54beda4.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/467b7eed62ad4eb3b9f906b5f54beda4.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/55c79558be1e4a9a8035914fe6641f0a.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/7d5ec908f7694717b1ce540cef9c06b7.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/301fb5ac88e04bed8205edb4dec8175b.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/15e8777038754958ad82a310cdbf8ad6.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/fc7e6287009c4d3b8126a584897585d6.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/a1bf8f2371184d21aba22e93bc4396fb.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/87236a37403a4ba9b86fd65881562f50.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_e706cd2f8a",
+    "label": "Bath towel Dudu",
+    "color_hex": "#F4A6C1",
+    "in_stock": true,
+    "stock": 147,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/301fb5ac88e04bed8205edb4dec8175b.jpg"
+   },
+   {
+    "id": "var_635c05ba2c",
+    "label": "Bath towel Bubu",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 144,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/15e8777038754958ad82a310cdbf8ad6.jpg"
+   },
+   {
+    "id": "var_84d3174a67",
+    "label": "Bath towel pair",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 127,
+    "price_cents": 9000,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/fc7e6287009c4d3b8126a584897585d6.jpg"
+   },
+   {
+    "id": "var_694558d1d7",
+    "label": "Rose Dudu",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 150,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/a1bf8f2371184d21aba22e93bc4396fb.jpg"
+   },
+   {
+    "id": "var_12d4231a84",
+    "label": "Rose Bubu",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 149,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/87236a37403a4ba9b86fd65881562f50.jpg"
+   },
+   {
+    "id": "var_407ceeacb8",
+    "label": "Rose pair",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 46,
+    "price_cents": 9000,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/cd752d5928c741d3bc38e0440c5583a8.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Plush",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_d1de144ce5d2",
+  "slug": "bubu-dudu-surprise-rose-hammer-running-keychain",
+  "name": "Bubu & Dudu Surprise, Rose, Hammer & Running Keychain",
+  "subtitle": "4 cheeky designs • keychain charm",
+  "description": "Four funny Bubu & Dudu poses as keychains: Dudu's surprise, Bubu with a rose, Dudu with a toy hammer, and Bubu on the run. Mix and match, or collect all four.",
+  "category": "Pins & Keychains",
+  "mood": "Playful",
+  "land": "Scooter Boardwalk",
+  "price_cents": 2500,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/ef39dcb59b90415b9cbd04bc2b036dae.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/ef39dcb59b90415b9cbd04bc2b036dae.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/4ef4f0307154420aa4409919d3484ca7.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/70cc46316ef74500b679997cc7418be9.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/11554f71f0894075a19a0a896fcb96b1.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/2efd0865f22045378faa3ad7ff701b60.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/59e99eb1e15240d7ba12013f408ae8b8.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/cd2a453c61334d2d98362ca306c14333.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/4c29e227d8fa4c46a551c5e02dd1c6ff.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_812ce795f0",
+    "label": "Surprise Dudu",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 84,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/11554f71f0894075a19a0a896fcb96b1.jpg"
+   },
+   {
+    "id": "var_39bda68eff",
+    "label": "Rose Bubu",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 81,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/2efd0865f22045378faa3ad7ff701b60.jpg"
+   },
+   {
+    "id": "var_fd1bad5b4f",
+    "label": "Hammer Dudu",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 58,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/59e99eb1e15240d7ba12013f408ae8b8.jpg"
+   },
+   {
+    "id": "var_626032981f",
+    "label": "Running Bubu",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 88,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/cd2a453c61334d2d98362ca306c14333.jpg"
+   },
+   {
+    "id": "var_cc892e0081",
+    "label": "Surprise Dudu + Rose Bubu",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 87,
+    "price_cents": 5000,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/4c29e227d8fa4c46a551c5e02dd1c6ff.jpg"
+   },
+   {
+    "id": "var_dff6ca0283",
+    "label": "Hammer Dudu + Running Bubu",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 73,
+    "price_cents": 5000,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/8198e1a0111842d189b035023956efc6.jpg"
+   },
+   {
+    "id": "var_2de63a08a9",
+    "label": "Full set of 4",
+    "color_hex": "#F7D1CD",
+    "in_stock": true,
+    "stock": 80,
+    "price_cents": 10000,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/e965502e17a440309641b71b6c2b5006.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "PVC",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_98b5f8901eef",
+  "slug": "bubu-dudu-balloon-classic-plush-charm",
+  "name": "Bubu & Dudu Balloon & Classic Plush Charm",
+  "subtitle": "Party balloons or classic bucket hats • bag charm",
+  "description": "Choose Bubu & Dudu holding \"Happy\" heart balloons, or the classic bucket-hat look. Soft plush charms on a ball chain, perfect matching gifts for couples and best friends.",
+  "category": "Plush Charms",
+  "mood": "Sweet",
+  "land": "Paper Plane Skyport",
+  "price_cents": 4500,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/3765c2103ec64b1198d5a4d19d0610bc.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/3765c2103ec64b1198d5a4d19d0610bc.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/060230551c1943fda815a4a77321ac98.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/84deb7ec235e40c9970f4bb9ddae7294.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/084c7dffa9684e039e9b4b81ad21e207.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/65cda9dbe46a479c8c7407bb2eb9b9f7.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/4b248d8961774d969883ad01f06104d5.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/2d18314684d0491b80dc5e0e77840250.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/1c5cccd8c34443b2998c64cefb12e4fa.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": "Bestseller",
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_7fd87c5b49",
+    "label": "Bubu with balloon",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 192,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/084c7dffa9684e039e9b4b81ad21e207.jpg"
+   },
+   {
+    "id": "var_af3e82b2bd",
+    "label": "Classic Bubu",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/65cda9dbe46a479c8c7407bb2eb9b9f7.jpg"
+   },
+   {
+    "id": "var_767688ee01",
+    "label": "Classic Dudu",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 54,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/4b248d8961774d969883ad01f06104d5.jpg"
+   },
+   {
+    "id": "var_478ec339e4",
+    "label": "Dudu with balloon",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 195,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/2d18314684d0491b80dc5e0e77840250.jpg"
+   },
+   {
+    "id": "var_c32ca891d8",
+    "label": "Balloon pair (2)",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 163,
+    "price_cents": 9000,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/1c5cccd8c34443b2998c64cefb12e4fa.jpg"
+   },
+   {
+    "id": "var_018d3a4fbd",
+    "label": "Classic pair (2)",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 43,
+    "price_cents": 9000,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/c870031202c44997a91c547ff530d0ff.jpg"
+   },
+   {
+    "id": "var_c65767df74",
+    "label": "Balloon pair + classic pair (4)",
+    "color_hex": "#F7D1CD",
+    "in_stock": true,
+    "stock": 32,
+    "price_cents": 18000,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/abeb2be15b9e44f7b80ca7337331d951.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Plush",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_fc5e3526a91a",
+  "slug": "bubu-dudu-together-gift-charm",
+  "name": "Bubu & Dudu Together & Gift Charm",
+  "subtitle": "Heart-to-heart or gift-box keychain charms",
+  "description": "Charms for sweethearts and best friends: Bubu & Dudu side by side on one heart-shaped charm, or each holding a little gift.",
+  "category": "Pins & Keychains",
+  "mood": "Sweet",
+  "land": "Starlight Heart Pier",
+  "price_cents": 2500,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/75e570ecac9c475c8c9753f11e337fa2.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/75e570ecac9c475c8c9753f11e337fa2.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/7bebbdec0c7e4402813eb892a92f83c2.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/09f0df12b1ca49e78e1c23629c703583.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/3ff88d94fce14b7aa0dad44512fed67c.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/c4dde551f1d345a18651fa2e118842b6.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/ee9ca07aa55947c188bc24a4ca828399.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/186638a931c44c4da2f5068ecbadf396.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_21e34d902c",
+    "label": "Together charm",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 132,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/3ff88d94fce14b7aa0dad44512fed67c.jpg"
+   },
+   {
+    "id": "var_888a8958ae",
+    "label": "Gift charm — Dudu",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 187,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/c4dde551f1d345a18651fa2e118842b6.jpg"
+   },
+   {
+    "id": "var_5d67f7f822",
+    "label": "Gift charm — Bubu",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 198,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/ee9ca07aa55947c188bc24a4ca828399.jpg"
+   },
+   {
+    "id": "var_c9b8ede385",
+    "label": "Gift charm pair",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 174,
+    "price_cents": 5000,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/186638a931c44c4da2f5068ecbadf396.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "PVC",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_a1fc61835bf0",
+  "slug": "bubu-dudu-bunny-wolf-plush-charm",
+  "name": "Bubu & Dudu Bunny & Wolf Plush Charm",
+  "subtitle": "Dudu as a bunny, Bubu as a little wolf",
+  "description": "Dudu in a grey bunny hood and Bubu in a blue little-wolf hood. A soft plush bag charm that makes any backpack cuter.",
+  "category": "Plush Charms",
+  "mood": "Playful",
+  "land": "Cuddle Meadow",
+  "price_cents": 5900,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/fa3c9e3c901846e6a6f3a4febc0b3ff4.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/fa3c9e3c901846e6a6f3a4febc0b3ff4.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/b19c76a127ea4c30b34ecabfa090ba53.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/30c5045d689d4721add7d1b1f06707d9.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/5a661f74a7f24fe09704a2537122fea6.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/565df4db65da4c1c87ecfec0d419d09e.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/5ba2d8632afe4f5e8be6b4fd66674e2c.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_84b584cb18",
+    "label": "Dudu bunny",
+    "color_hex": "#C9C9C9",
+    "in_stock": true,
+    "stock": 0,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/5a661f74a7f24fe09704a2537122fea6.jpg"
+   },
+   {
+    "id": "var_8d6bc32394",
+    "label": "Bubu little wolf",
+    "color_hex": "#4A6FB5",
+    "in_stock": true,
+    "stock": 191,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/565df4db65da4c1c87ecfec0d419d09e.jpg"
+   },
+   {
+    "id": "var_585cef7a18",
+    "label": "Pair: Dudu + Bubu",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 0,
+    "price_cents": 11800,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/5ba2d8632afe4f5e8be6b4fd66674e2c.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Plush",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_a977920af74b",
+  "slug": "bubu-dudu-acrylic-shaker-stand",
+  "name": "Bubu & Dudu Acrylic Shaker Stand",
+  "subtitle": "Wobbly acrylic desk display",
+  "description": "A playful acrylic stand with Bubu & Dudu that sway when you tap them, made to brighten up your desk.",
+  "category": "Home & Desk",
+  "mood": "Playful",
+  "land": "Piggyback Plaza",
+  "price_cents": 2990,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/d44ef9315f564742afd4a7e6f6364d52.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/d44ef9315f564742afd4a7e6f6364d52.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/b01688021f9541c9816fc922f4eb27ee.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/500d743c1f914d6aa4b98a54de82221e.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_6e073fb81e",
+    "label": "Acrylic shaker stand",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 40,
+    "price_cents": null,
+    "image_url": null
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Acrylic",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_391a75404487",
+  "slug": "bubu-plush-card-holder",
+  "name": "Bubu Plush Card Holder",
+  "subtitle": "Fluffy ID, transit & campus card sleeve with lanyard clip",
+  "description": "A soft plush Bubu card holder for your transit pass, ID, or campus card. Hang it on your bag so it's always at hand.",
+  "category": "Bags & Apparel",
+  "mood": "Cozy",
+  "land": "Paper Plane Skyport",
+  "price_cents": 3200,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/8137fdf9e9d84cf394e9382804c69931.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/8137fdf9e9d84cf394e9382804c69931.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_8c5728cb7e",
+    "label": "Bubu card holder",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 19,
+    "price_cents": null,
+    "image_url": null
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Plush",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_d7f3498c119a",
+  "slug": "bubu-dudu-little-ghost-plush-charm",
+  "name": "Bubu & Dudu Little Ghost Plush Charm",
+  "subtitle": "Cozy ghost costumes • soft bag charm",
+  "description": "Bubu & Dudu in fluffy little ghost costumes, more cute than spooky. A sweet plush charm for bags and keys, or a gift for your other half.",
+  "category": "Plush Charms",
+  "mood": "Playful",
+  "land": "Starlight Heart Pier",
+  "price_cents": 4900,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/ba2bc16e5cd14bbea3634686f4a036b5.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/ba2bc16e5cd14bbea3634686f4a036b5.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/7aa15e9639224be2b43bc36182803943.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/74b51702a1be429a9b95f6179207810a.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/96a838dd6cc34eeaac4b77678f182f52.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/7d72bea5a2614af39935e7d104f248a1.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/450790e0becf40d49d90c7eaa67ec3e1.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": "New",
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_2ba18cd060",
+    "label": "Dudu ghost",
+    "color_hex": "#F4A6C1",
+    "in_stock": true,
+    "stock": 97,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/96a838dd6cc34eeaac4b77678f182f52.jpg"
+   },
+   {
+    "id": "var_63efad99f5",
+    "label": "Bubu ghost",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 100,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/7d72bea5a2614af39935e7d104f248a1.jpg"
+   },
+   {
+    "id": "var_53e1fbf143",
+    "label": "Pair: Dudu + Bubu",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 92,
+    "price_cents": 9800,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/450790e0becf40d49d90c7eaa67ec3e1.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Plush",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_fe325ce17442",
+  "slug": "bubu-dudu-plush-passport-holder",
+  "name": "Bubu & Dudu Plush Passport Holder",
+  "subtitle": "Matching travel passport & ticket cover",
+  "description": "Fluffy passport covers for travel: a yellow Dudu with a pink bow, and a purple Bubu with a yellow bow. Get a pair for your next trip together.",
+  "category": "Bags & Apparel",
+  "mood": "Adventure",
+  "land": "Paper Plane Skyport",
+  "price_cents": 3500,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/f0a6d732ab6342f29823a0a33775a99f.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/f0a6d732ab6342f29823a0a33775a99f.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/4e8b6bf4117e40c486e964dc32659072.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/99f11bdccf9d468a9b67b3da2bcdb042.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/f3174f9587ba426094d35a427b61c4fc.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/d9d692d0bed743ee82e9b05f7e4ca0ea.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/ebb383f6ff5e491fa2f13618f11b7e14.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_2c9c31e5fd",
+    "label": "Dudu (yellow)",
+    "color_hex": "#FFD23F",
+    "in_stock": true,
+    "stock": 89,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/f3174f9587ba426094d35a427b61c4fc.jpg"
+   },
+   {
+    "id": "var_87c4bc1392",
+    "label": "Bubu (purple)",
+    "color_hex": "#B8A1D9",
+    "in_stock": true,
+    "stock": 93,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/d9d692d0bed743ee82e9b05f7e4ca0ea.jpg"
+   },
+   {
+    "id": "var_8f24d1d6ff",
+    "label": "Pair: Dudu + Bubu",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 63,
+    "price_cents": 7000,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/ebb383f6ff5e491fa2f13618f11b7e14.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Plush",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_554b07521f4c",
+  "slug": "bubu-dudu-beaded-phone-strap-swing-charm",
+  "name": "Bubu & Dudu Beaded Phone Strap & Swing Charm",
+  "subtitle": "Colorful beaded lanyard or wobbling acrylic charm",
+  "description": "Dress up your phone or bag with a colorful beaded strap featuring Bubu or Dudu, or a swinging acrylic charm that wobbles as you move.",
+  "category": "Pins & Keychains",
+  "mood": "Playful",
+  "land": "Scooter Boardwalk",
+  "price_cents": 1990,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/8c8a874d9e214a54a5bb8182278bc015.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/8c8a874d9e214a54a5bb8182278bc015.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/ce2a841955dc4fdf8094c8b5f38d3192.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/831e3cd5eab548aaac3b310e4bf8ea4a.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/e210750ba3874a18a697d6419d45e5c7.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/a511d12e9c12495481c073cf6bb9ab04.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/196affd131364552bd2b88f707c12753.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/86e1783a8cdf49918ba2d04f8e0df188.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/63926702f8c94cf68dad4e68161ec3ef.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_a6d5225f2f",
+    "label": "Beaded strap — Dudu",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 179,
+    "price_cents": 2990,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/e210750ba3874a18a697d6419d45e5c7.jpg"
+   },
+   {
+    "id": "var_9a39249587",
+    "label": "Beaded strap — Bubu",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 192,
+    "price_cents": 2990,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/a511d12e9c12495481c073cf6bb9ab04.jpg"
+   },
+   {
+    "id": "var_d8072b25c7",
+    "label": "Beaded strap pair",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 175,
+    "price_cents": 5980,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/196affd131364552bd2b88f707c12753.jpg"
+   },
+   {
+    "id": "var_6cc6fbce2b",
+    "label": "Swing charm — Dudu",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/86e1783a8cdf49918ba2d04f8e0df188.jpg"
+   },
+   {
+    "id": "var_93bb75d766",
+    "label": "Swing charm — Bubu",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/63926702f8c94cf68dad4e68161ec3ef.jpg"
+   },
+   {
+    "id": "var_cf63c8e595",
+    "label": "Swing charm pair",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 200,
+    "price_cents": 3980,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/3d6ddbdd1f474c0b85f0b96ed8918558.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Acrylic, beads",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_0d476df8747a",
+  "slug": "bubu-dudu-canvas-tote-bag",
+  "name": "Bubu & Dudu Canvas Tote Bag",
+  "subtitle": "Everyday printed canvas tote with a bear charm",
+  "description": "A roomy canvas tote printed with Bubu & Dudu, for class, work, and weekend errands. Comes with a cute bear charm.",
+  "category": "Bags & Apparel",
+  "mood": "Breezy",
+  "land": "Scooter Boardwalk",
+  "price_cents": 4900,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/1b3fc2d802744108a9ba99095674a2cc.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/1b3fc2d802744108a9ba99095674a2cc.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/0ebac325ed1e4842829b4cf44c45c3e1.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/30fe6e9c5b7a4f0ab2f784585852c550.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_8dd03516a3",
+    "label": "Navy",
+    "color_hex": "#1D3557",
+    "in_stock": true,
+    "stock": 40,
+    "price_cents": null,
+    "image_url": null
+   },
+   {
+    "id": "var_6ec70989ee",
+    "label": "Cream",
+    "color_hex": "#F5EFE0",
+    "in_stock": true,
+    "stock": 0,
+    "price_cents": null,
+    "image_url": null
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Canvas",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ },
+ {
+  "id": "prod_e8ead54dcf4c",
+  "slug": "bubu-dudu-piggy-froggy-bag-plush-charm",
+  "name": "Bubu & Dudu Piggy & Froggy Bag Plush Charm",
+  "subtitle": "Dudu with a piggy bag, Bubu with a froggy bag",
+  "description": "Dudu carries a pink piggy crossbody and Bubu a green froggy bag in this soft plush charm. Clip it to a backpack, keys, or phone.",
+  "category": "Plush Charms",
+  "mood": "Playful",
+  "land": "Cuddle Meadow",
+  "price_cents": 3900,
+  "compare_at_cents": null,
+  "prices": {},
+  "image_url": "https://storage.googleapis.com/bubududuland-images/products/d3b9bc11aa0f4918aab19d0a41caa2cb.jpg",
+  "images": [
+   "https://storage.googleapis.com/bubududuland-images/products/d3b9bc11aa0f4918aab19d0a41caa2cb.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/a3f9749c14164af6a5bfc17625f2f94d.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/f6e82848bcfd4a13bdf6393648276a87.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/4d5262947d814d1ebe1a386f0846c33c.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/9323ee21de7c4d759f83f67bf476d8a3.jpg",
+   "https://storage.googleapis.com/bubududuland-images/products/877bf15ec64044a8b908670e8f45a362.jpg"
+  ],
+  "mockup_type": "photo",
+  "badge": null,
+  "rating": 5.0,
+  "reviews_count": 0,
+  "variants": [
+   {
+    "id": "var_088e2a009b",
+    "label": "Dudu with piggy bag",
+    "color_hex": "#FAF6F0",
+    "in_stock": true,
+    "stock": 0,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/4d5262947d814d1ebe1a386f0846c33c.jpg"
+   },
+   {
+    "id": "var_f1f9881580",
+    "label": "Bubu with froggy bag",
+    "color_hex": "#A0703C",
+    "in_stock": true,
+    "stock": 138,
+    "price_cents": null,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/9323ee21de7c4d759f83f67bf476d8a3.jpg"
+   },
+   {
+    "id": "var_2b6828e4d9",
+    "label": "Pair: Dudu + Bubu",
+    "color_hex": "#E8C9A0",
+    "in_stock": true,
+    "stock": 0,
+    "price_cents": 7800,
+    "image_url": "https://storage.googleapis.com/bubududuland-images/products/877bf15ec64044a8b908670e8f45a362.jpg"
+   }
+  ],
+  "translations": {},
+  "details": {
+   "materials": "Plush",
+   "dimensions": "",
+   "care": ""
+  },
+  "active": true
+ }
+]

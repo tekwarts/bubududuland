@@ -1,115 +1,73 @@
-import { useState } from "react";
-import { Heart, Plus, Star } from "lucide-react";
+import { Heart } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useLocale } from "../context/LocaleContext";
-import ProductVisual from "./ProductVisual";
+import { hasPair } from "../utils/characters";
+import { withVariant } from "../utils/variantPricing";
 
-export default function ProductCard({ product, onOpenModal }) {
+/**
+ * Boutique product card: square photo (second photo on hover), pill badge,
+ * title + price, and a full-width button. Products with several editions
+ * open the product page ("Choose options"); single-edition ones add directly.
+ */
+export default function ProductCard({ product, preferredVariant, onOpenModal }) {
   const { addItem, savedIds, toggleSaved } = useCart();
-  const [selectedVariant, setSelectedVariant] = useState(product.variants[0]);
-  const { t, priceLabel, localize, landName, moodName, categoryName } = useLocale();
+  const { t, priceLabel, localize } = useLocale();
+  const variant = preferredVariant || product.variants[0];
+  // A chosen edition shows its own price; otherwise the product's headline price.
+  const priced = preferredVariant ? withVariant(product, preferredVariant) : product;
   const copy = localize(product);
   const isSaved = savedIds.includes(product.id);
-  const inStock = selectedVariant.in_stock !== false && selectedVariant.stock !== 0;
-  const lowStock = inStock && selectedVariant.stock != null && selectedVariant.stock <= 5;
+  const anyInStock = product.variants.some((v) => v.in_stock !== false && v.stock !== 0);
+  const multi = product.variants.length > 1;
+  const onSale = priced.compare_at_cents > priced.price_cents;
+
+  const primary = preferredVariant?.image_url || product.image_url;
+  const hover = (product.images || []).find((src) => src !== primary);
+  const open = () => onOpenModal(product, preferredVariant || null);
 
   return (
-    <article className="product-card">
-      <span className="card-ear left" aria-hidden="true" />
-      <span className="card-ear right" aria-hidden="true" />
-      <div className="product-media">
-        {product.badge && <span className="product-badge">{product.badge}</span>}
-        <span className="mood-tag">{landName(product.land)}</span>
-
+    <article className={`pb-card ${hover ? "has-hover" : ""}`}>
+      <div className="pb-card-media">
+        <button type="button" className="pb-card-img" onClick={open} aria-label={t("card.view", { name: copy.name })}>
+          <img src={primary} alt={copy.name} loading="lazy" />
+          {hover && <img src={hover} alt="" loading="lazy" className="pb-card-img-hover" />}
+        </button>
+        <div className="pb-badges">
+          {!anyInStock && <span className="pb-badge pb-badge-dark">{t("card.soldOut")}</span>}
+          {anyInStock && onSale && <span className="pb-badge pb-badge-sale">{t("card.sale")}</span>}
+          {anyInStock && product.badge && <span className="pb-badge">{product.badge}</span>}
+          {hasPair(product) && <span className="pb-badge pb-badge-soft">{t("card.pairTag")}</span>}
+        </div>
         <button
           type="button"
-          className={`wishlist-btn ${isSaved ? "saved" : ""}`}
+          className={`pb-wish ${isSaved ? "saved" : ""}`}
           onClick={() => toggleSaved(product)}
           aria-pressed={isSaved}
           aria-label={isSaved ? t("card.saved") : t("card.save")}
-          title={isSaved ? t("card.saved") : t("card.save")}
         >
-          <Heart size={15} fill={isSaved ? "currentColor" : "none"} />
+          <Heart size={16} fill={isSaved ? "currentColor" : "none"} />
         </button>
-
-        <button
-          type="button"
-          className="product-media-trigger"
-          onClick={() => onOpenModal(product, selectedVariant)}
-          aria-label={t("card.view", { name: copy.name })}
-        >
-          <ProductVisual product={product} colorHex={selectedVariant.color_hex} size={172} />
-        </button>
-
-        {product.mockup_type !== "photo" && (
-          <img
-            src={product.image_url}
-            alt=""
-            className="land-emblem-seal"
-            title={landName(product.land)}
-          />
-        )}
       </div>
 
-      <div className="product-body">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span className="product-cat">
-            {categoryName(product.category)} • {moodName(product.mood)}
-          </span>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: "0.8rem", fontWeight: 700 }}>
-            <Star size={13} fill="#ffb703" color="#ffb703" />
-            {product.rating.toFixed(1)} ({product.reviews_count})
-          </span>
-        </div>
-
-        <h3 className="product-title">
-          <button
-            type="button"
-            className="product-title-btn"
-            onClick={() => onOpenModal(product, selectedVariant)}
-          >
+      <div className="pb-card-body">
+        <h3 className="pb-card-title">
+          <button type="button" onClick={open}>
             {copy.name}
           </button>
         </h3>
-        <p className="product-sub" style={{ margin: 0 }}>{copy.subtitle}</p>
-
-        <div className="swatch-row" aria-label="Variants">
-          {product.variants.map((variant) => (
-            <button
-              key={variant.id}
-              type="button"
-              title={variant.label}
-              aria-label={variant.label}
-              aria-pressed={selectedVariant.id === variant.id}
-              className={`swatch-btn ${selectedVariant.id === variant.id ? "active" : ""}`}
-              style={{ backgroundColor: variant.color_hex }}
-              onClick={() => setSelectedVariant(variant)}
-            />
-          ))}
-          <span style={{ fontSize: "0.78rem", color: "var(--cocoa-light)", marginLeft: 4 }}>
-            {selectedVariant.label}
-          </span>
-        </div>
-
-        <div className="product-footer">
-          <div className="price-wrap">
-            <span className="price-now">{priceLabel(product)}</span>
-            {product.compare_at_cents > product.price_cents && (
-              <span className="price-was">{priceLabel(product, 1, "compare")}</span>
-            )}
-            {lowStock && <span className="low-stock">{t("card.onlyLeft", { count: selectedVariant.stock })}</span>}
-          </div>
-
-          <button
-            type="button"
-            className="add-btn"
-            onClick={() => addItem(product, selectedVariant, 1)}
-            disabled={!inStock}
-          >
-            <Plus size={15} />
-            <span>{inStock ? t("card.add") : t("card.soldOut")}</span>
-          </button>
-        </div>
+        <p className="pb-card-price">
+          {multi && !preferredVariant && <span className="pb-from">{t("card.from")} </span>}
+          <span className={onSale ? "pb-price-sale" : ""}>{priceLabel(priced)}</span>
+          {onSale && <s className="pb-price-was">{priceLabel(priced, 1, "compare")}</s>}
+        </p>
+        <button
+          type="button"
+          className="pb-btn pb-btn-outline pb-card-btn"
+          disabled={!anyInStock}
+          onClick={() => (multi ? open() : addItem(product, variant, 1))}
+        >
+          {!anyInStock ? t("card.soldOut") : multi ? t("card.chooseOptions") : t("card.addToCart")}
+        </button>
       </div>
     </article>
   );

@@ -1,155 +1,114 @@
-import { Check, Compass, Gift, Heart, MapPin, ShieldCheck, Ticket, Truck } from "lucide-react";
-import { useCart } from "../context/CartContext";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, Pause, Play } from "lucide-react";
 import { useLocale } from "../context/LocaleContext";
-import { PARK_ZONES, ZONE_BY_ID } from "../data/parkZones";
 
-export default function Hero({ theme, onChangeTheme, onSelectLand, productCount }) {
-  const { distinctLands } = useCart();
-  const { t, formatPrice, landName, moodName } = useLocale();
-  const current = ZONE_BY_ID[theme] || PARK_ZONES[0];
+/** Background films, played in turn; each carries its own headline. */
+const CLIPS = [
+  { key: "sunset", src: "/videos/sunset-hug.mp4", poster: "/videos/sunset-hug.jpg", filters: { character: "Pair" } },
+  { key: "town", src: "/videos/town-day.mp4", poster: "/videos/town-day.jpg", filters: {} },
+];
 
-  const handleVisitZone = (zone) => {
-    onChangeTheme(zone.id);
-    onSelectLand(zone.land);
-    document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+const reducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * Full-screen video banner: Bubu & Dudu films play muted in the background
+ * (crossfading between clips), with a boutique content box on top.
+ * The first screen *is* the animation — shoppers can scroll straight past it.
+ */
+export default function Hero({ onShop }) {
+  const { t, formatPrice } = useLocale();
+  const [active, setActive] = useState(0);
+  const [playing, setPlaying] = useState(() => !reducedMotion());
+  const videos = useRef([]);
+
+  // Play the active clip from the start; pause the others.
+  useEffect(() => {
+    videos.current.forEach((v, i) => {
+      if (!v) return;
+      if (i === active && playing) {
+        v.currentTime = 0;
+        v.play().catch(() => setPlaying(false)); // autoplay blocked: show poster + play button
+      } else if (i !== active) {
+        v.pause();
+      }
+    });
+  }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const toggle = () => {
+    const v = videos.current[active];
+    if (!v) return;
+    if (playing) {
+      v.pause();
+      setPlaying(false);
+    } else {
+      v.play().then(() => setPlaying(true)).catch(() => {});
+    }
   };
 
+  const next = () => setActive((i) => (i + 1) % CLIPS.length);
+  const clip = CLIPS[active];
+
   return (
-    <section id="top" className="hero">
-      <div className="container hero-grid">
-        <div>
-          <div className="hero-pill">
-            <Ticket size={15} />
-            <span>{t("hero.pill")}</span>
-          </div>
-          <h1 className="hero-title">
-            {t("hero.title1")} <span>{t("hero.title2")}</span>
+    <section id="top" className="vh-hero" aria-label={t("hero.aria")}>
+      <div className="vh-media" aria-hidden="true">
+        {CLIPS.map((c, i) => (
+          <video
+            key={c.key}
+            ref={(el) => (videos.current[i] = el)}
+            className={i === active ? "active" : ""}
+            src={c.src}
+            poster={c.poster}
+            muted
+            playsInline
+            preload={i === 0 ? "auto" : "metadata"}
+            autoPlay={i === 0 && playing}
+            onEnded={next}
+          />
+        ))}
+        <span className="vh-shade" />
+      </div>
+
+      <div className="vh-content">
+        <div className="vh-box" key={clip.key}>
+          <p className="pb-eyebrow">{t(`hero.${clip.key}.eyebrow`)}</p>
+          <h1 className="vh-title">
+            {t(`hero.${clip.key}.title`)} <span className="pb-hand">{t(`hero.${clip.key}.hand`)}</span>
           </h1>
-          <p className="hero-desc">{t("hero.desc")}</p>
-
-          <div className="hero-actions">
-            <a href="#catalog" className="btn-primary">
-              <Compass size={18} />
-              <span>{t("hero.explore", { count: productCount || 25 })}</span>
-            </a>
-            <a href="#bundle" className="btn-secondary">
-              <Gift size={18} />
-              <span>{t("hero.giftTrunk")}</span>
-            </a>
-          </div>
-
-          <div className="hero-trust">
-            <span className="hero-trust-item">
-              <Truck size={16} /> {t("hero.trust.shipping", { amount: formatPrice(5000) })}
-            </span>
-            <span className="hero-trust-item">
-              <ShieldCheck size={16} /> {t("hero.trust.secure")}
-            </span>
-            <span className="hero-trust-item">
-              <Heart size={16} /> {t("hero.trust.passport")}
-            </span>
-          </div>
-        </div>
-
-        <div className="showcase-card">
-          <div className="mascot-peek" aria-hidden="true">
-            <img src={current.image} alt="" />
-            <span className="speech-bubble">{t("hero.bubble")}</span>
-          </div>
-          <div className="showcase-header">
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <MapPin size={14} />
-              {t("hero.trail")}
-            </span>
-            <span className="showcase-mood-pill">{t("hero.moodPill", { mood: moodName(current.mood) })}</span>
-          </div>
-
-          {/* Interactive 5-Land Village Map + Active Illustration */}
-          <div className="showcase-stage">
-            <svg
-              className="village-trail-svg"
-              viewBox="0 0 480 150"
-              aria-hidden="true"
-              preserveAspectRatio="none"
-            >
-              <path
-                d="M 64 108 Q 108 52, 152 54 T 256 88 T 342 46 T 416 112"
-                fill="none"
-                stroke="rgba(74, 48, 34, 0.22)"
-                strokeWidth="4"
-                strokeDasharray="8 7"
-                strokeLinecap="round"
-              />
-            </svg>
-
-            <div className="village-map-nodes" role="tablist" aria-label="Park Lands">
-              {PARK_ZONES.map((z) => {
-                const isActive = z.id === current.id;
-                const isStamped = distinctLands.has(z.land);
-                return (
-                  <button
-                    key={z.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    className={`map-pin-btn ${isActive ? "active" : ""} ${isStamped ? "stamped" : ""}`}
-                    style={{
-                      left: `${(z.mapX / 480) * 100}%`,
-                      top: `${(z.mapY / 150) * 100}%`,
-                    }}
-                    onClick={() => onChangeTheme(z.id)}
-                    title={`${landName(z.land)} (${moodName(z.mood)})`}
-                  >
-                    <span className="map-pin-dot" style={{ borderColor: z.swatch }}>
-                      <img src={z.image} alt="" />
-                      {isStamped && (
-                        <span className="map-pin-check" aria-label="Stamped">
-                          <Check size={10} strokeWidth={3} />
-                        </span>
-                      )}
-                    </span>
-                    <span className="map-pin-label">{t(`zone.${z.id}.short`)}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="active-zone-bar">
-            <img src={current.image} alt={landName(current.land)} className="active-zone-thumb" />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontWeight: 800, fontSize: "0.95rem", color: "var(--cocoa)" }}>
-                {landName(current.land)}
-              </div>
-              <p style={{ margin: "2px 0 0", fontSize: "0.83rem", color: "var(--cocoa-light)", lineHeight: 1.38 }}>
-                {t(`zone.${current.id}.caption`)}
-              </p>
-            </div>
-            <button
-              type="button"
-              className="pill-btn active"
-              style={{ whiteSpace: "nowrap" }}
-              onClick={() => handleVisitZone(current)}
-            >
-              {t("hero.browseShop")}
+          <p className="vh-desc">{t(`hero.${clip.key}.desc`)}</p>
+          <div className="pb-banner-actions">
+            <button type="button" className="pb-btn" onClick={() => onShop(clip.filters)}>
+              {t(`hero.${clip.key}.cta`)}
+            </button>
+            <button type="button" className="pb-btn pb-btn-outline vh-outline" onClick={() => onShop({})}>
+              {t("hero.shopAll")}
             </button>
           </div>
-
-          <div className="showcase-thumbs">
-            {PARK_ZONES.map((z) => (
-              <button
-                key={z.id}
-                type="button"
-                className={`showcase-thumb ${z.id === current.id ? "active" : ""}`}
-                onClick={() => onChangeTheme(z.id)}
-              >
-                <img src={z.image} alt={landName(z.land)} />
-                <span>{t(`zone.${z.id}.short`)}</span>
-              </button>
-            ))}
-          </div>
+          <p className="vh-trust">{t("hero.trustLine", { amount: formatPrice(5000) })}</p>
         </div>
       </div>
+
+      <div className="vh-controls">
+        <div className="vh-clips">
+          {CLIPS.map((c, i) => (
+            <button
+              key={c.key}
+              type="button"
+              className={i === active ? "active" : ""}
+              aria-label={t(`hero.${c.key}.eyebrow`)}
+              aria-current={i === active}
+              onClick={() => setActive(i)}
+            />
+          ))}
+        </div>
+        <button type="button" className="vh-play" onClick={toggle} aria-label={playing ? t("hero.pause") : t("hero.play")}>
+          {playing ? <Pause size={16} /> : <Play size={16} />}
+        </button>
+      </div>
+
+      <a href="#favorites" className="vh-scroll" aria-label={t("hero.scroll")}>
+        <ChevronDown size={22} />
+      </a>
     </section>
   );
 }

@@ -1,18 +1,22 @@
 import { useEffect, useState } from "react";
-import { Check, Heart, Image as ImageIcon, MapPin, Minus, Package, Plus, Star, X } from "lucide-react";
+import { Check, Gift, Heart, Image as ImageIcon, Info, Minus, Package, Plus, ShieldCheck, Star, Truck, X } from "lucide-react";
 import { maxQuantity, useCart } from "../context/CartContext";
 import { useLocale } from "../context/LocaleContext";
 import ProductVisual from "./ProductVisual";
+import { withVariant } from "../utils/variantPricing";
 
-export default function ProductModal({ product, initialVariant, onClose, onSelectLand }) {
+export default function ProductModal({ product, initialVariant, onClose }) {
   const { addItem, setIsOpen, savedIds, toggleSaved } = useCart();
-  const { t, priceLabel, localize, landName, moodName, categoryName } = useLocale();
+  const { t, priceLabel, localize, categoryName, formatPrice } = useLocale();
   const [selectedVariant, setSelectedVariant] = useState(
     initialVariant || product?.variants?.[0]
   );
   const [quantity, setQuantity] = useState(1);
   const [viewMode, setViewMode] = useState("mockup"); // "mockup" | "art"
   const [imageIdx, setImageIdx] = useState(0);
+  // A picked variant's own photo, shown until the shopper taps a thumbnail.
+  const [variantSrc, setVariantSrc] = useState(null);
+  const [moreInfo, setMoreInfo] = useState(false);
 
   useEffect(() => {
     if (product) {
@@ -20,6 +24,8 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
       setQuantity(1);
       setViewMode("mockup");
       setImageIdx(0);
+      setVariantSrc((initialVariant || product.variants[0])?.image_url || null);
+      setMoreInfo(false);
     }
   }, [product, initialVariant]);
 
@@ -29,11 +35,17 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prev;
+    };
   }, [product, onClose]);
 
   if (!product) return null;
 
+  const priced = withVariant(product, selectedVariant);
   const isSaved = savedIds.includes(product.id);
   const copy = localize(product);
   const isPhoto = product.mockup_type === "photo";
@@ -52,196 +64,153 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
     setIsOpen(true);
   };
 
+  const mainSrc = variantSrc && isPhoto ? variantSrc : gallery[imageIdx];
+  const paragraphs = copy.description.split(/\n{2,}/).filter(Boolean);
+
   return (
     <div className="backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label={copy.name}>
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={t("modal.close")}
-          className="modal-close-btn"
-        >
+      <div className="modal-card pm-card" onClick={(e) => e.stopPropagation()}>
+        <button type="button" onClick={onClose} aria-label={t("modal.close")} className="modal-close-btn pm-close">
           <X size={18} />
         </button>
 
-        <div className="modal-grid">
-          <div>
-            <div className="modal-media-stage">
-              {viewMode === "mockup" || isPhoto ? (
-                <ProductVisual
-                  product={product}
-                  colorHex={selectedVariant?.color_hex}
-                  size={260}
-                  src={gallery[imageIdx]}
-                />
+        <div className="pm-grid">
+          {/* ---------- photos ---------- */}
+          <div className="pm-media">
+            <div className="pm-stage">
+              {isPhoto ? (
+                <img src={mainSrc} alt={copy.name} />
+              ) : viewMode === "mockup" ? (
+                <ProductVisual product={product} colorHex={selectedVariant?.color_hex} size={260} />
               ) : (
-                <img
-                  src={product.image_url}
-                  alt={`${product.land} Bubu and Dudu illustration`}
-                  style={{ width: 220, height: 220, objectFit: "contain", borderRadius: 20 }}
-                />
+                <img src={product.image_url} alt="" />
               )}
+              <span className="pm-ears" aria-hidden="true" />
             </div>
-
             {gallery.length > 1 && (
-              <div className="modal-thumbs" role="tablist" aria-label={copy.name}>
+              <div className="pm-thumbs" role="tablist" aria-label={copy.name}>
                 {gallery.map((src, i) => (
                   <button
                     key={src}
                     type="button"
                     role="tab"
-                    aria-selected={i === imageIdx}
+                    aria-selected={!variantSrc && i === imageIdx}
                     aria-label={t("modal.photo", { n: i + 1 })}
-                    className={`modal-thumb ${i === imageIdx ? "active" : ""}`}
-                    onClick={() => setImageIdx(i)}
+                    className={!variantSrc && i === imageIdx ? "active" : ""}
+                    onClick={() => {
+                      setImageIdx(i);
+                      setVariantSrc(null);
+                    }}
                   >
                     <img src={src} alt="" loading="lazy" />
                   </button>
                 ))}
               </div>
             )}
-
             {!isPhoto && (
-            <div className="modal-view-tabs" role="tablist" aria-label="Product preview mode">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={viewMode === "mockup"}
-                className={`pill-btn ${viewMode === "mockup" ? "active" : ""}`}
-                onClick={() => setViewMode("mockup")}
-              >
-                <Package size={14} />
-                <span>{t("modal.preview")}</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={viewMode === "art"}
-                className={`pill-btn ${viewMode === "art" ? "active" : ""}`}
-                onClick={() => setViewMode("art")}
-              >
-                <ImageIcon size={14} />
-                <span>{t("modal.artSeal")}</span>
-              </button>
-            </div>
+              <div className="pm-thumbs">
+                <button type="button" className={viewMode === "mockup" ? "active" : ""} onClick={() => setViewMode("mockup")} aria-label={t("modal.preview")}>
+                  <Package size={16} />
+                </button>
+                <button type="button" className={viewMode === "art" ? "active" : ""} onClick={() => setViewMode("art")} aria-label={t("modal.artSeal")}>
+                  <ImageIcon size={16} />
+                </button>
+              </div>
             )}
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-              <span className="pill-btn" style={{ padding: "4px 10px", fontSize: "0.75rem" }}>
-                {categoryName(product.category)}
-              </span>
-              <span className="pill-btn" style={{ padding: "4px 10px", fontSize: "0.75rem", background: "var(--bg-blush)" }}>
-                {t("hero.moodPill", { mood: moodName(product.mood) })}
-              </span>
-              <button
-                type="button"
-                className="pill-btn"
-                style={{ padding: "4px 10px", fontSize: "0.75rem", display: "inline-flex", alignItems: "center", gap: 4 }}
-                onClick={() => {
-                  onSelectLand?.(product.land);
-                  onClose();
-                }}
-                title={t("modal.filterLand", { land: landName(product.land) })}
-              >
-                <MapPin size={12} />
-                <span>{landName(product.land)}</span>
-              </button>
+          {/* ---------- info: everything fits without scrolling ---------- */}
+          <div className="pm-info">
+            <div className="pm-meta">
+              <span className="pm-chip">{categoryName(product.category)}</span>
+              {product.reviews_count > 0 ? (
+                <span className="pm-rating">
+                  <Star size={14} fill="#ffb703" color="#ffb703" /> {product.rating.toFixed(1)} ({product.reviews_count})
+                </span>
+              ) : (
+                <span className="modal-genuine">
+                  <ShieldCheck size={14} /> {t("modal.genuine")}
+                </span>
+              )}
             </div>
 
-            <h2 style={{ fontSize: "1.65rem" }}>{copy.name}</h2>
+            <h2 className="pm-title">{copy.name}</h2>
 
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.9rem", fontWeight: 700 }}>
-                <Star size={15} fill="#ffb703" color="#ffb703" />
-                <span>{product.rating.toFixed(1)}</span>
-                <span style={{ color: "var(--cocoa-light)" }}>{t("modal.reviews", { count: product.reviews_count })}</span>
-              </div>
-
-              <button
-                type="button"
-                className={`wishlist-inline-btn ${isSaved ? "saved" : ""}`}
-                onClick={() => toggleSaved(product)}
-                aria-pressed={isSaved}
-              >
-                <Heart size={14} fill={isSaved ? "currentColor" : "none"} />
-                <span>{isSaved ? t("modal.saved") : t("modal.save")}</span>
-              </button>
-            </div>
-
-            <div className="price-wrap">
-              <span className="price-now" style={{ fontSize: "1.45rem" }}>{priceLabel(product)}</span>
-              {product.compare_at_cents > product.price_cents && (
-                <span className="price-was">{priceLabel(product, 1, "compare")}</span>
+            <div className="pm-price-row">
+              <span className="pm-price">{priceLabel(priced)}</span>
+              {priced.compare_at_cents > priced.price_cents && (
+                <s className="price-was">{priceLabel(priced, 1, "compare")}</s>
               )}
               {inStock && selectedVariant?.stock != null && selectedVariant.stock <= 5 && (
                 <span className="low-stock">{t("card.onlyLeft", { count: selectedVariant.stock })}</span>
               )}
+              <button
+                type="button"
+                className={`pm-save ${isSaved ? "saved" : ""}`}
+                onClick={() => toggleSaved(product)}
+                aria-pressed={isSaved}
+                aria-label={isSaved ? t("modal.saved") : t("modal.save")}
+                title={isSaved ? t("modal.saved") : t("modal.save")}
+              >
+                <Heart size={16} fill={isSaved ? "currentColor" : "none"} />
+              </button>
             </div>
 
-            <div className="modal-description">
-              {copy.description
-                .split(/\n{2,}/)
-                .filter(Boolean)
-                .map((para, i) => (
-                  <p key={i}>{para}</p>
-                ))}
+            <div className={`pm-desc ${moreInfo ? "open" : ""}`}>
+              {paragraphs.map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+              {moreInfo && details.length > 0 && (
+                <dl className="pm-details">
+                  {details.map(([key, value]) => (
+                    <div key={key}>
+                      <dt>{t(key)}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
             </div>
-
-            {details.length > 0 && (
-              <dl className="modal-details" aria-label={t("modal.about")}>
-                {details.map(([key, value]) => (
-                  <div key={key}>
-                    <dt>{t(key)}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
+            {(paragraphs.join(" ").length > 150 || details.length > 0) && (
+              <button type="button" className="pm-more" onClick={() => setMoreInfo((v) => !v)} aria-expanded={moreInfo}>
+                {moreInfo ? t("modal.less") : t("modal.more")}
+              </button>
             )}
 
-            <div>
-              <div style={{ fontSize: "0.84rem", fontWeight: 800, marginBottom: 8 }}>
-                {t("modal.edition", { label: selectedVariant?.label })}
+            {product.variants.length > 1 && (
+              <div className="pm-variants">
+                <div className="pm-label">{t("modal.edition", { label: selectedVariant?.label })}</div>
+                <div className="pm-variant-list">
+                  {product.variants.map((variant) => {
+                    const soldOut = variant.in_stock === false || variant.stock === 0;
+                    return (
+                      <button
+                        key={variant.id}
+                        type="button"
+                        aria-pressed={selectedVariant?.id === variant.id}
+                        className={`pm-variant ${selectedVariant?.id === variant.id ? "active" : ""} ${soldOut ? "soldout" : ""}`}
+                        onClick={() => {
+                          setSelectedVariant(variant);
+                          if (variant.image_url) setVariantSrc(variant.image_url);
+                          setQuantity((q) => Math.min(q, Math.max(1, maxQuantity(variant))));
+                        }}
+                        title={variant.label}
+                      >
+                        <span className="pm-dot" style={{ background: variant.color_hex }} />
+                        {variant.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {product.variants.map((variant) => (
-                  <button
-                    key={variant.id}
-                    type="button"
-                    aria-pressed={selectedVariant?.id === variant.id}
-                    className={`pill-btn ${selectedVariant?.id === variant.id ? "active" : ""}`}
-                    onClick={() => {
-                      setSelectedVariant(variant);
-                      setQuantity((q) => Math.min(q, Math.max(1, maxQuantity(variant))));
-                    }}
-                    style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
-                  >
-                    <span
-                      style={{
-                        width: 12,
-                        height: 12,
-                        borderRadius: "50%",
-                        background: variant.color_hex,
-                        border: "1px solid rgba(0,0,0,0.2)",
-                      }}
-                    />
-                    {variant.label}
-                  </button>
-                ))}
-              </div>
-            </div>
+            )}
 
-            <div className="modal-buy-bar">
+            <div className="pm-buy">
               <div className="qty-stepper">
-                <button
-                  type="button"
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  aria-label={t("cart.decrease")}
-                >
+                <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} aria-label={t("cart.decrease")}>
                   <Minus size={16} />
                 </button>
-                <span style={{ fontWeight: 800, minWidth: 18, textAlign: "center" }}>{quantity}</span>
+                <span className="pm-qty">{quantity}</span>
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
@@ -251,16 +220,22 @@ export default function ProductModal({ product, initialVariant, onClose, onSelec
                   <Plus size={16} />
                 </button>
               </div>
-
-              <button type="button" className="btn-primary" style={{ flex: 1 }} onClick={handleAdd} disabled={!inStock}>
+              <button type="button" className="btn-primary pm-add" onClick={handleAdd} disabled={!inStock}>
                 <Check size={18} />
-                <span>
-                  {inStock
-                    ? t("modal.addToBag", { price: priceLabel(product, quantity) })
-                    : t("card.soldOut")}
-                </span>
+                <span>{inStock ? t("modal.addToBag", { price: priceLabel(priced, quantity) }) : t("card.soldOut")}</span>
               </button>
             </div>
+
+            <ul className="pm-trust">
+              <li><ShieldCheck size={15} /> {t("modal.short.genuine")}</li>
+              <li><Truck size={15} /> {t("modal.short.shipping", { amount: formatPrice(5000) })}</li>
+              <li><Gift size={15} /> {t("modal.short.gift")}</li>
+            </ul>
+            {/\bdudu\b/i.test(product.name) && (
+              <p className="pm-note">
+                <Info size={13} /> {t("modal.yierNote")}
+              </p>
+            )}
           </div>
         </div>
       </div>

@@ -21,7 +21,7 @@ import threading
 import uuid
 from functools import lru_cache
 
-from app.catalog import SEED_PRODUCTS
+from app import catalog
 from app.kv import get_kv
 from app.schemas import CheckoutLineSummary, Product, ProductInput, ProductVariant
 
@@ -73,7 +73,7 @@ class ProductStore:
         same documents, and ``push_front`` de-duplicates the index.
         """
         legacy = self.kv.get(LEGACY_PRODUCTS_KEY)
-        source = legacy if legacy is not None else [p.model_dump(mode="json") for p in SEED_PRODUCTS]
+        source = legacy if legacy is not None else [p.model_dump(mode="json") for p in catalog.SEED_PRODUCTS]
         products = [Product.model_validate(item) for item in source]
         # Push oldest last-to-first so the index ends up in the original order.
         for product in reversed(products):
@@ -150,6 +150,8 @@ class ProductStore:
                 color_hex=v.color_hex,
                 in_stock=v.in_stock,
                 stock=v.stock,
+                price_cents=v.price_cents,
+                image_url=(v.image_url or "").strip() or None,
             )
             for v in data.variants
         ]

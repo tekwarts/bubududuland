@@ -2,14 +2,12 @@ import { Heart, ShieldCheck, ShoppingBag, UserRound } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import { useLocale } from "../context/LocaleContext";
-import { PARK_ZONES, ZONE_BY_ID } from "../data/parkZones";
 import LocaleSwitcher from "./LocaleSwitcher";
 
-export default function Navbar({ theme, onChangeTheme, savedOnly, onToggleSavedOnly }) {
+export default function Navbar({ savedOnly, onToggleSavedOnly }) {
   const { setIsOpen, totals, savedIds } = useCart();
   const { t, formatPrice } = useLocale();
   const { user } = useAuth();
-  const activeTheme = ZONE_BY_ID[theme] || PARK_ZONES[0];
   const path = window.location.pathname.replace(/\/+$/, "");
   const onAccountPage = path === "/account";
   // Section links jump back to the shop when used from another page.
@@ -26,16 +24,23 @@ export default function Navbar({ theme, onChangeTheme, savedOnly, onToggleSavedO
 
   return (
     <>
-      <div className="announcement-bar">
-        <span className="announce-heart" aria-hidden="true">♥</span>
-        <span className="announce-text">{t("announce", { amount: formatPrice(5000) })}</span>
-        <span className="announce-heart" aria-hidden="true">♥</span>
+      <div className="announcement-bar pb-ticker" aria-label={t("announce", { amount: formatPrice(5000) })}>
+        <div className="pb-ticker-track" aria-hidden="true">
+          {[0, 1].map((copy) => (
+            <span key={copy} className="pb-ticker-group">
+              <span>{t("ticker.1", { amount: formatPrice(5000) })}</span>
+              <span>{t("ticker.2")}</span>
+              <span>{t("ticker.3")}</span>
+              <span>{t("ticker.4")}</span>
+            </span>
+          ))}
+        </div>
       </div>
       <header className="navbar">
         <div className="navbar-inner">
           <a href={home ? "/" : "#top"} className="brand">
             <span className="brand-avatar-wrap">
-              <img src={activeTheme.image} alt="Bubu and Dudu mascot" className="brand-avatar" />
+              <img src="/images/cuddle-pile.png" alt="Bubu and Dudu" className="brand-avatar" />
             </span>
             <div>
               <div className="brand-title font-display">
@@ -46,28 +51,14 @@ export default function Navbar({ theme, onChangeTheme, savedOnly, onToggleSavedO
           </a>
 
           <nav className="nav-links" aria-label="Main navigation">
-            <a href={`${home}#catalog`} className="nav-link">{t("nav.souvenirs")}</a>
-            <a href={`${home}#bundle`} className="nav-link">{t("nav.bundle")}</a>
-            <a href="#story" className="nav-link">{t("nav.story")}</a>
+            <a href={`${home}#catalog`} className="nav-link">{t("nav.all")}</a>
+            <a href={`${home}#favorites`} className="nav-link">{t("nav.characters")}</a>
+            <a href={`${home}#new`} className="nav-link">{t("nav.new")}</a>
+            <a href={`${home}#gifts`} className="nav-link">{t("nav.gifts")}</a>
+            <a href={`${home}#quiz`} className="nav-link">{t("nav.quiz")}</a>
           </nav>
 
           <div className="nav-actions">
-            <div className="theme-pills" role="group" aria-label="Bubu and Dudu Park Theme">
-              {PARK_ZONES.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  title={`${opt.themeLabel} (${t(`land.${opt.land}`)})`}
-                  aria-label={t("nav.themeSwitch", { name: opt.themeLabel })}
-                  aria-pressed={theme === opt.id}
-                  className={`theme-dot-btn ${theme === opt.id ? "active" : ""}`}
-                  onClick={() => onChangeTheme(opt.id)}
-                >
-                  <img src={opt.image} alt="" />
-                </button>
-              ))}
-            </div>
-
             <LocaleSwitcher />
 
             <button
@@ -120,20 +111,6 @@ export default function Navbar({ theme, onChangeTheme, savedOnly, onToggleSavedO
           </div>
         </div>
 
-        {/* Mobile quick theme switcher */}
-        <div className="mobile-theme-strip" role="group" aria-label="Mobile Park Theme Switcher">
-          {PARK_ZONES.map((opt, idx) => (
-            <button
-              key={opt.id}
-              type="button"
-              className={`mobile-theme-chip ${theme === opt.id ? "active" : ""}`}
-              onClick={() => onChangeTheme(opt.id)}
-            >
-              <img src={opt.image} alt="" />
-              <span>{idx + 1}. {t(`zone.${opt.id}.short`)}</span>
-            </button>
-          ))}
-        </div>
       </header>
     </>
   );

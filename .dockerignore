@@ -13,3 +13,4 @@ backend/tests
 frontend/dist
 *.png
 !frontend/public/**/*.png
+*.mov

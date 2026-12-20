@@ -1,7 +1,12 @@
-from fastapi import APIRouter, HTTPException, Query
+import re
+import time
+
+from fastapi import APIRouter, HTTPException, Query, Request
+from pydantic import BaseModel, Field
 
 from app.catalog import ALL_LANDS
 from app.schemas import Product
+from app.kv import get_kv
 from app.store import get_store
 
 router = APIRouter(prefix="/api", tags=["catalog"])
@@ -75,3 +80,31 @@ def list_moods() -> list[str]:
 @router.get("/lands", response_model=list[str])
 def list_lands() -> list[str]:
     return ALL_LANDS
+
+
+# ---------- drop alerts (email list) ----------
+SUBSCRIBERS_KEY = "subscribers"
+# The index is one Firestore document (1 MiB cap), so keep it to ~20k addresses.
+MAX_SUBSCRIBERS = 20_000
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+class SubscribeRequest(BaseModel):
+    email: str = Field(max_length=254)
+    language: str = Field(default="en", max_length=8)
+
+
+@router.post("/subscribe")
+def subscribe(payload: SubscribeRequest, request: Request) -> dict:
+    """Join the "drop alerts" list (new series, restocks, offers). Idempotent per email."""
+    email = payload.email.strip().lower()
+    if not _EMAIL_RE.match(email):
+        raise HTTPException(status_code=422, detail="Please enter a valid email address.")
+    kv = get_kv()
+    ip = request.client.host if request.client else "unknown"
+    if kv.incr(f"subscribe_rate:{ip}", 1, ttl_seconds=3600) > 20:
+        raise HTTPException(status_code=429, detail="Too many sign-ups. Try again later.")
+    record = {"email": email, "language": payload.language[:8], "created_at": int(time.time())}
+    if kv.set(f"subscriber:{email}", record, nx=True):
+        kv.push_front(SUBSCRIBERS_KEY, email, MAX_SUBSCRIBERS)
+    return {"ok": True}

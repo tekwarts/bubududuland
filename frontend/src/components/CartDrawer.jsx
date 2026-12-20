@@ -177,7 +177,7 @@ export default function CartDrawer({ checkoutMode }) {
                   className="drawer-item-card"
                 >
                   <div className="drawer-item-thumb">
-                    <ProductVisual product={entry.product} colorHex={entry.variant.color_hex} size={58} />
+                    <ProductVisual product={entry.product} colorHex={entry.variant.color_hex} size={58} src={entry.variant.image_url || undefined} />
                   </div>
                   <div style={{ flex: 1 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
@@ -216,7 +216,7 @@ export default function CartDrawer({ checkoutMode }) {
                         </button>
                       </div>
                       <strong style={{ fontSize: "0.95rem" }}>
-                        {formatCharge(unitAmount(entry.product) * entry.quantity)}
+                        {formatCharge(unitAmount(entry.product, entry.variant) * entry.quantity)}
                       </strong>
                     </div>
                   </div>

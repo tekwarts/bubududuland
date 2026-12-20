@@ -13,6 +13,7 @@ export default function Footer() {
             Bubu &amp; Dudu Land
           </div>
           <p style={{ margin: 0, fontSize: "0.9rem", opacity: 0.85, maxWidth: 480 }}>{t("footer.desc")}</p>
+          <p style={{ margin: "8px 0 0", fontSize: "0.82rem", opacity: 0.75, maxWidth: 480 }}>{t("footer.names")}</p>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: "0.86rem", opacity: 0.9 }}>

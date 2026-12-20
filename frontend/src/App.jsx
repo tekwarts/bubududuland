@@ -1,16 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchCategories, fetchCheckoutConfig, fetchProducts } from "./api/client";
-import BundleBanner from "./components/BundleBanner";
 import CartDrawer from "./components/CartDrawer";
 import CheckoutResult from "./components/CheckoutResult";
 import Footer from "./components/Footer";
 import Hero from "./components/Hero";
+import { FavoritesSlider, TabbedProducts, TrustColumns } from "./components/ShopSections";
 import MoodFilterBar from "./components/MoodFilterBar";
 import Navbar from "./components/Navbar";
 import ProductCard from "./components/ProductCard";
 import ProductModal from "./components/ProductModal";
-import VisitorPassport from "./components/VisitorPassport";
-import CuteDecor, { PawDivider } from "./components/CuteDecor";
+import MeetCharacters from "./components/MeetCharacters";
+import StoryChapters from "./components/StoryChapters";
+import CharacterQuiz from "./components/CharacterQuiz";
+import DropAlerts from "./components/DropAlerts";
+import { variantFor } from "./utils/characters";
+import { withVariant } from "./utils/variantPricing";
 import AccountPage from "./components/AccountPage";
 import LegalPage from "./components/LegalPage";
 import MobileTabBar from "./components/MobileTabBar";
@@ -22,13 +26,12 @@ function Storefront({ page }) {
   const { toast, savedIds, syncWithCatalog } = useCart();
   const { t } = useLocale();
   const [products, setProducts] = useState([]);
-  const [giftBoxProduct, setGiftBoxProduct] = useState(null);
-  const [catalogSize, setCatalogSize] = useState(0);
+  const [allProducts, setAllProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [checkoutMode, setCheckoutMode] = useState("demo");
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [selectedLand, setSelectedLand] = useState("All");
-  const [selectedMood, setSelectedMood] = useState("All");
+  const [selectedCharacter, setSelectedCharacter] = useState("All");
+  const [priceMax, setPriceMax] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("featured");
   const [savedOnly, setSavedOnly] = useState(false);
@@ -49,9 +52,7 @@ function Storefront({ page }) {
     fetchProducts()
       .then((all) => {
         syncWithCatalog(all);
-        setCatalogSize(all.length);
-        const box = all.find((p) => p.slug === "couples-gift-box") || null;
-        setGiftBoxProduct(box);
+        setAllProducts(all);
       })
       .catch(() => {});
   }, [syncWithCatalog]);
@@ -61,8 +62,6 @@ function Storefront({ page }) {
     setLoading(true);
     fetchProducts({
       category: selectedCategory,
-      land: selectedLand,
-      mood: selectedMood,
       q: searchQuery,
       sort: sortBy,
     })
@@ -81,18 +80,43 @@ function Storefront({ page }) {
     return () => {
       active = false;
     };
-  }, [selectedCategory, selectedLand, selectedMood, searchQuery, sortBy]);
+  }, [selectedCategory, searchQuery, sortBy]);
 
+  // Character and price filters run in the browser: each card then shows the
+  // matching variant (e.g. the Pair) with its own price and photo.
   const visibleProducts = useMemo(() => {
-    if (!savedOnly) return products;
     const savedSet = new Set(savedIds);
-    return products.filter((p) => savedSet.has(p.id));
-  }, [products, savedOnly, savedIds]);
+    return products
+      .filter((p) => !savedOnly || savedSet.has(p.id))
+      .map((p) => ({ product: p, variant: variantFor(p, selectedCharacter) }))
+      .filter(({ variant }) => selectedCharacter === "All" || variant)
+      .filter(({ product, variant }) => priceMax == null || withVariant(product, variant).price_cents <= priceMax);
+  }, [products, savedOnly, savedIds, selectedCharacter, priceMax]);
+
+  /** Apply a ready-made filter (gift guides, hero buttons) and jump to the shop. */
+  const shopWith = useCallback(({ category = "All", character = "All", priceMax: max = null } = {}) => {
+    setSelectedCategory(category);
+    setSelectedCharacter(character);
+    setPriceMax(max);
+    setSearchQuery("");
+    setSavedOnly(false);
+    document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" });
+  }, []);
+
+  const openModal = useCallback((p, v) => setModalState({ product: p, variant: v || null }), []);
+  const newArrivals = useMemo(() => {
+    const rank = (p) => (p.badge === "New" ? 0 : p.badge === "Limited" ? 1 : 2);
+    return [...allProducts].sort((a, b) => rank(a) - rank(b)).slice(0, 10);
+  }, [allProducts]);
+  const bestsellers = useMemo(() => {
+    const rank = (p) => (p.badge === "Bestseller" ? 0 : p.badge === "Fan Favorite" ? 1 : 2);
+    return [...allProducts].sort((a, b) => rank(a) - rank(b) || b.price_cents - a.price_cents).slice(0, 10);
+  }, [allProducts]);
 
   const resetAllFilters = useCallback(() => {
     setSelectedCategory("All");
-    setSelectedLand("All");
-    setSelectedMood("All");
+    setSelectedCharacter("All");
+    setPriceMax(null);
     setSearchQuery("");
     setSortBy("featured");
     setSavedOnly(false);
@@ -100,7 +124,6 @@ function Storefront({ page }) {
 
   return (
     <>
-      <CuteDecor />
       <Navbar
         theme={theme}
         onChangeTheme={setTheme}
@@ -114,12 +137,21 @@ function Storefront({ page }) {
       ) : (
       <>
       <CheckoutResult />
-      <Hero
-        theme={theme}
-        onChangeTheme={setTheme}
-        onSelectLand={setSelectedLand}
-        productCount={catalogSize}
+      <Hero onShop={shopWith} />
+      <FavoritesSlider products={allProducts} onShop={shopWith} />
+      <TabbedProducts
+        id="new"
+        tabs={[
+          { key: "new", title: t("section.new"), products: newArrivals },
+          { key: "loved", title: t("section.bestsellers"), products: bestsellers },
+          { key: "boxes", title: t("cat.Blind Boxes"), products: allProducts.filter((p) => p.category === "Blind Boxes"), filters: { category: "Blind Boxes" } },
+        ]}
+        onViewAll={shopWith}
+        onOpenModal={openModal}
       />
+      <StoryChapters products={allProducts} onShop={shopWith} onOpenProduct={(p) => openModal(p, null)} />
+      <MeetCharacters products={allProducts} onShop={shopWith} />
+      <CharacterQuiz products={allProducts} onShop={shopWith} onOpenProduct={(p) => openModal(p, null)} />
 
       <main id="catalog" className="catalog-section">
         <div className="container">
@@ -133,16 +165,14 @@ function Storefront({ page }) {
             </div>
           </div>
 
-          <VisitorPassport onSelectLand={setSelectedLand} onSelectTheme={setTheme} />
-
           <MoodFilterBar
             categories={categories}
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
-            selectedLand={selectedLand}
-            onSelectLand={setSelectedLand}
-            selectedMood={selectedMood}
-            onSelectMood={setSelectedMood}
+            selectedCharacter={selectedCharacter}
+            onSelectCharacter={setSelectedCharacter}
+            priceMax={priceMax}
+            onTogglePriceMax={() => setPriceMax((v) => (v == null ? 3000 : null))}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             sortBy={sortBy}
@@ -180,10 +210,11 @@ function Storefront({ page }) {
             </div>
           ) : (
             <div className="product-grid">
-              {visibleProducts.map((product) => (
+              {visibleProducts.map(({ product, variant }) => (
                 <ProductCard
-                  key={product.id}
+                  key={`${product.id}-${variant?.id || "all"}`}
                   product={product}
+                  preferredVariant={variant}
                   onOpenModal={(p, v) => setModalState({ product: p, variant: v })}
                 />
               ))}
@@ -192,8 +223,8 @@ function Storefront({ page }) {
         </div>
       </main>
 
-      <PawDivider />
-      <BundleBanner giftBoxProduct={giftBoxProduct} />
+      <TrustColumns />
+      <DropAlerts />
       </>
       )}
       <Footer />
@@ -202,7 +233,6 @@ function Storefront({ page }) {
         product={modalState.product}
         initialVariant={modalState.variant}
         onClose={() => setModalState({ product: null, variant: null })}
-        onSelectLand={setSelectedLand}
       />
       <CartDrawer checkoutMode={checkoutMode} />
       <MobileTabBar page={page} savedOnly={savedOnly} onToggleSavedOnly={() => setSavedOnly((v) => !v)} />

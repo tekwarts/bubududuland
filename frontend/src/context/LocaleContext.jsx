@@ -71,7 +71,7 @@ export function LocaleProvider({ children }) {
         });
         // Only auto-apply detection when the visitor hasn't chosen manually.
         const stored = readPrefs();
-        if (!stored.currency && info.rates?.[info.currency]) setCurrencyState(info.currency);
+        // Prices are set in USD; shoppers can still switch currency in the locale menu.
         if (!stored.language && SUPPORTED_LANGS.includes(info.language)) setLanguageState(info.language);
       })
       .catch(() => {});

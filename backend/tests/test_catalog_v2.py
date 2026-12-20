@@ -216,3 +216,42 @@ def test_redis_kv_counters_and_mget():
     kv.set("product:a", {"id": "a"})
     assert kv.mget(["product:a", "product:b"]) == [{"id": "a"}, None]
     assert kv.mget([]) == []
+
+
+def test_variant_price_and_image_override():
+    h = _auth()
+    p = _create(
+        h,
+        price_cents=300,
+        prices={"EUR": 280},
+        variants=[
+            {"label": "Single box", "color_hex": "#FAF6F0"},
+            {"label": "Full set", "color_hex": "#FAF6F0", "price_cents": 3600, "image_url": "/uploads/set.webp"},
+        ],
+    )
+    single, full = p["variants"]
+    assert single["price_cents"] is None and full["price_cents"] == 3600
+    assert full["image_url"] == "/uploads/set.webp"
+    res = client.post(
+        "/api/checkout/session",
+        json={"items": [{"product_id": p["id"], "variant_id": full["id"], "quantity": 2}], "currency": "USD"},
+    )
+    assert res.status_code == 200, res.text
+    assert res.json()["subtotal_cents"] == 7200
+    res = client.post(
+        "/api/checkout/session",
+        json={"items": [{"product_id": p["id"], "variant_id": full["id"], "quantity": 1}], "currency": "EUR"},
+    )
+    assert res.status_code == 200, res.text
+    assert res.json()["currency"].lower() == "eur"
+    assert res.json()["subtotal_cents"] == 3360  # 280 * 12
+
+
+def test_drop_alert_subscribe_is_idempotent_and_listed_for_admin():
+    for _ in range(2):
+        res = client.post("/api/subscribe", json={"email": " Fan@Example.com ", "language": "en"})
+        assert res.status_code == 200, res.text
+    assert client.post("/api/subscribe", json={"email": "not-an-email"}).status_code == 422
+    subs = client.get("/api/admin/subscribers", headers=_auth()).json()
+    assert [s["email"] for s in subs].count("fan@example.com") == 1
+    assert client.get("/api/admin/subscribers").status_code == 401

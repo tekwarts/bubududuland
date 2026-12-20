@@ -21,6 +21,7 @@ __all__ = [
     "SHIPPING_FEES",
     "ZERO_DECIMAL_CURRENCIES",
     "charge_currency",
+    "variant_prices",
     "compute_totals",
 ]
 
@@ -69,3 +70,16 @@ def compute_totals(
         "shipping_cents": shipping,
         "total_cents": discounted + shipping,
     }
+
+
+def variant_prices(product, variant) -> tuple[int, dict[str, int]]:
+    """USD price and exact local prices for one variant of a product.
+
+    A variant may override the product's USD price (e.g. a full blind-box set).
+    Local prices then scale by the same ratio so they stay consistent.
+    """
+    usd = variant.price_cents if variant.price_cents else product.price_cents
+    if usd == product.price_cents or not product.price_cents:
+        return usd, dict(product.prices)
+    ratio = usd / product.price_cents
+    return usd, {code: max(1, round(amount * ratio)) for code, amount in product.prices.items()}

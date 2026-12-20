@@ -9,3 +9,9 @@ os.environ["ADMIN_PASSWORD"] = "test-pass"
 os.environ["GEOIP_LOOKUP_ENABLED"] = "false"
 os.environ["EXCHANGE_RATES_LIVE"] = "false"
 os.environ.setdefault("STRIPE_SECRET_KEY", "")
+
+# The live shop seeds a new database with the real catalog; tests use a fixed mock one.
+import app.catalog  # noqa: E402
+from mock_catalog import MOCK_PRODUCTS  # noqa: E402
+
+app.catalog.SEED_PRODUCTS = MOCK_PRODUCTS

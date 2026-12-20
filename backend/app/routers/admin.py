@@ -134,6 +134,15 @@ def admin_list_orders(limit: int = 100) -> list[OrderSessionDetails]:
     return list_orders(min(max(limit, 1), 500))
 
 
+@router.get("/subscribers", dependencies=[Depends(require_admin)])
+def admin_list_subscribers(limit: int = 5000) -> list[dict]:
+    """Drop-alert email list, newest first."""
+    kv = get_kv()
+    emails = kv.range("subscribers", max(1, min(limit, 200_000)))
+    records = kv.mget([f"subscriber:{e}" for e in emails]) if emails else []
+    return [r or {"email": e} for e, r in zip(emails, records)]
+
+
 @router.get("/products", response_model=list[Product], dependencies=[Depends(require_admin)])
 def admin_list_products() -> list[Product]:
     return get_store().all(include_inactive=True)

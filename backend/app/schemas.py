@@ -15,6 +15,10 @@ class ProductVariant(BaseModel):
     # None = stock not tracked (always available while in_stock). Otherwise the
     # live count, kept in an atomic counter and reduced when an order is paid.
     stock: int | None = None
+    # Optional per-variant USD price (e.g. single box vs. full set). None = product price.
+    price_cents: int | None = None
+    # Optional photo of this variant; shown when the shopper picks it.
+    image_url: str | None = None
 
 
 class ProductDetails(BaseModel):
@@ -124,6 +128,8 @@ class ProductVariantInput(BaseModel):
     # admin's change as a delta (stock - stock_base) so sales made while the form
     # was open are not lost. Omit to set the count absolutely.
     stock_base: int | None = Field(default=None, ge=0, le=1_000_000)
+    price_cents: int | None = Field(default=None, ge=50, le=1_000_000)
+    image_url: str | None = Field(default=None, max_length=500)
 
 
 class ProductInput(BaseModel):

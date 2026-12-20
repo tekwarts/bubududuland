@@ -27,6 +27,10 @@ export function fetchCategories() {
   return request("/categories");
 }
 
+export function subscribeDropAlerts(email, language = "en") {
+  return request("/subscribe", { method: "POST", body: JSON.stringify({ email, language }) });
+}
+
 export function fetchMoods() {
   return request("/moods");
 }
@@ -115,6 +119,7 @@ export const adminApi = {
   listProducts: (token) => adminRequest("/products", token),
   getProduct: (token, id) => adminRequest(`/products/${encodeURIComponent(id)}`, token),
   listOrders: (token) => adminRequest("/orders?limit=200", token),
+  listSubscribers: (token) => adminRequest("/subscribers", token),
   createProduct: (token, payload) =>
     adminRequest("/products", token, { method: "POST", body: JSON.stringify(payload) }),
   updateProduct: (token, id, payload) =>

@@ -1,18 +1,16 @@
 import { ArrowUpDown, Heart, Search, X } from "lucide-react";
 import { useLocale } from "../context/LocaleContext";
-import { PARK_ZONES } from "../data/parkZones";
+import { CHARACTERS } from "../utils/characters";
 
-const LANDS = ["All", ...PARK_ZONES.map((z) => z.land)];
-const MOODS = ["All", "Cozy", "Playful", "Adventure", "Sweet", "Breezy"];
-
+/** Shop filters: character first (Bubu / Dudu / Pairs), then product type, search and sort. */
 export default function MoodFilterBar({
   categories,
   selectedCategory,
   onSelectCategory,
-  selectedLand,
-  onSelectLand,
-  selectedMood,
-  onSelectMood,
+  selectedCharacter,
+  onSelectCharacter,
+  priceMax,
+  onTogglePriceMax,
   searchQuery,
   onSearchChange,
   sortBy,
@@ -22,11 +20,11 @@ export default function MoodFilterBar({
   savedCount,
   onResetAll,
 }) {
-  const { t, landName, moodName, categoryName } = useLocale();
+  const { t, categoryName, formatPrice } = useLocale();
   const hasActiveFilters =
-    selectedLand !== "All" ||
-    selectedMood !== "All" ||
+    selectedCharacter !== "All" ||
     selectedCategory !== "All" ||
+    priceMax != null ||
     Boolean(searchQuery.trim()) ||
     savedOnly ||
     sortBy !== "featured";
@@ -35,16 +33,16 @@ export default function MoodFilterBar({
     <div className="filter-controls">
       <div className="filter-row">
         <div className="pill-group">
-          <span className="filter-label">{t("filter.land")}</span>
-          {LANDS.map((land) => (
+          <span className="filter-label">{t("filter.character")}</span>
+          {CHARACTERS.map((c) => (
             <button
-              key={land}
+              key={c}
               type="button"
-              aria-pressed={selectedLand === land}
-              className={`pill-btn ${selectedLand === land ? "active" : ""}`}
-              onClick={() => onSelectLand(land)}
+              aria-pressed={selectedCharacter === c}
+              className={`pill-btn ${selectedCharacter === c ? "active" : ""}`}
+              onClick={() => onSelectCharacter(c)}
             >
-              {land === "All" ? t("filter.allLands") : landName(land)}
+              {t(`character.${c}`)}
             </button>
           ))}
         </div>
@@ -75,7 +73,6 @@ export default function MoodFilterBar({
             <ArrowUpDown size={14} color="#7a5c4b" />
             <select value={sortBy} onChange={(e) => onSortChange(e.target.value)}>
               <option value="featured">{t("filter.sortFeatured")}</option>
-              <option value="rating">{t("filter.sortRated")}</option>
               <option value="price_asc">{t("filter.priceAsc")}</option>
               <option value="price_desc">{t("filter.priceDesc")}</option>
             </select>
@@ -85,21 +82,29 @@ export default function MoodFilterBar({
 
       <div className="filter-row">
         <div className="pill-group">
-          <span className="filter-label">{t("filter.mood")}</span>
-          {MOODS.map((mood) => (
+          <span className="filter-label">{t("filter.type")}</span>
+          {["All", ...categories].map((cat) => (
             <button
-              key={mood}
+              key={cat}
               type="button"
-              aria-pressed={selectedMood === mood}
-              className={`pill-btn ${selectedMood === mood ? "active" : ""}`}
-              onClick={() => onSelectMood(mood)}
+              aria-pressed={selectedCategory === cat}
+              className={`pill-btn ${selectedCategory === cat ? "active" : ""}`}
+              onClick={() => onSelectCategory(cat)}
             >
-              {mood === "All" ? t("filter.allMoods") : moodName(mood)}
+              {cat === "All" ? t("filter.all") : categoryName(cat)}
             </button>
           ))}
         </div>
 
         <div className="pill-group">
+          <button
+            type="button"
+            aria-pressed={priceMax != null}
+            className={`pill-btn ${priceMax != null ? "active" : ""}`}
+            onClick={onTogglePriceMax}
+          >
+            {t("filter.under", { amount: formatPrice(3000) })}
+          </button>
           <button
             type="button"
             aria-pressed={savedOnly}
@@ -117,21 +122,6 @@ export default function MoodFilterBar({
             </button>
           )}
         </div>
-      </div>
-
-      <div className="pill-group">
-        <span className="filter-label">{t("filter.type")}</span>
-        {["All", ...categories].map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            aria-pressed={selectedCategory === cat}
-            className={`pill-btn ${selectedCategory === cat ? "active" : ""}`}
-            onClick={() => onSelectCategory(cat)}
-          >
-            {cat === "All" ? t("filter.all") : categoryName(cat)}
-          </button>
-        ))}
       </div>
     </div>
   );

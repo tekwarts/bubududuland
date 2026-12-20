@@ -3,6 +3,7 @@ import { accountApi } from "../api/client";
 import { PARK_ZONES } from "../data/parkZones";
 import { useOptionalAuth } from "./AuthContext";
 import { useLocale } from "./LocaleContext";
+import { withVariant } from "../utils/variantPricing";
 
 const CartContext = createContext(null);
 const STORAGE_KEY = "bubududuland_cart_v2";
@@ -226,7 +227,10 @@ export function CartProvider({ children }) {
       : "USD";
 
   const unitAmount = useCallback(
-    (product) => (chargeCurrency === "USD" ? product.price_cents : product.prices[chargeCurrency]),
+    (product, variant) => {
+      const priced = withVariant(product, variant);
+      return chargeCurrency === "USD" ? priced.price_cents : priced.prices[chargeCurrency];
+    },
     [chargeCurrency]
   );
 
@@ -238,8 +242,8 @@ export function CartProvider({ children }) {
 
   const totals = useMemo(() => {
     const itemCount = items.reduce((sum, entry) => sum + entry.quantity, 0);
-    const subtotalCents = items.reduce((sum, entry) => sum + unitAmount(entry.product) * entry.quantity, 0);
-    const subtotalUsdCents = items.reduce((sum, entry) => sum + entry.product.price_cents * entry.quantity, 0);
+    const subtotalCents = items.reduce((sum, entry) => sum + unitAmount(entry.product, entry.variant) * entry.quantity, 0);
+    const subtotalUsdCents = items.reduce((sum, entry) => sum + withVariant(entry.product, entry.variant).price_cents * entry.quantity, 0);
     const discountCents = Math.floor((subtotalCents * promoDiscountPct) / 100);
     const afterDiscount = Math.max(0, subtotalCents - discountCents);
     const afterDiscountUsd = Math.max(0, subtotalUsdCents - Math.floor((subtotalUsdCents * promoDiscountPct) / 100));
