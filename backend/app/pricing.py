@@ -12,7 +12,8 @@ whole yen for JPY (a zero-decimal currency).
 
 from __future__ import annotations
 
-from app.catalog import FREE_SHIPPING_THRESHOLD_CENTS, compute_discount_cents
+from app.promos import PromoResult
+from app.site import get_settings_doc
 from app.currencies import BASE_CURRENCY, LOCAL_PRICE_CURRENCIES, ZERO_DECIMAL_CURRENCIES
 
 __all__ = [
@@ -50,19 +51,24 @@ def compute_totals(
     subtotal: int,
     subtotal_usd_cents: int,
     currency: str,
-    promo_code: str,
-    distinct_land_count: int,
+    promo: PromoResult | None = None,
+    eligible_subtotal: int | None = None,
+    eligible_subtotal_usd: int | None = None,
 ) -> dict[str, int]:
     """Discount, shipping and total in ``currency``.
 
     Free shipping is decided on the discounted USD value so the threshold is the
-    same for everyone regardless of which currency they pay in.
+    same for everyone regardless of which currency they pay in. ``eligible_*``
+    restrict a product-specific promo to the matching lines (default: whole bag).
     """
-    discount = compute_discount_cents(subtotal, promo_code, distinct_land_count)
-    discount_usd = compute_discount_cents(subtotal_usd_cents, promo_code, distinct_land_count)
+    elig = subtotal if eligible_subtotal is None else eligible_subtotal
+    elig_usd = subtotal_usd_cents if eligible_subtotal_usd is None else eligible_subtotal_usd
+    discount = promo.discount(elig, elig_usd) if promo else 0
+    discount_usd = promo.discount(elig_usd, elig_usd) if promo else 0
     discounted = max(0, subtotal - discount)
     discounted_usd = max(0, subtotal_usd_cents - discount_usd)
-    free = discounted_usd <= 0 or discounted_usd >= FREE_SHIPPING_THRESHOLD_CENTS
+    threshold = get_settings_doc()["free_shipping_threshold_cents"]
+    free = discounted_usd <= 0 or discounted_usd >= threshold
     shipping = 0 if free else SHIPPING_FEES[currency]
     return {
         "subtotal_cents": subtotal,
@@ -83,3 +89,15 @@ def variant_prices(product, variant) -> tuple[int, dict[str, int]]:
         return usd, dict(product.prices)
     ratio = usd / product.price_cents
     return usd, {code: max(1, round(amount * ratio)) for code, amount in product.prices.items()}
+
+
+PAIR_DISCOUNT = 0.8  # Pair = the two singles' prices combined, 20% off
+
+
+def pair_rule_cents(product, variant, by_id: dict) -> int | None:
+    """The rule price of a pair variant, or None if it doesn't bundle known singles."""
+    parts = [by_id.get(vid) for vid in variant.pair_of]
+    if len(parts) < 2 or any(p is None for p in parts):
+        return None
+    total = sum((p.price_cents or product.price_cents) for p in parts)
+    return round(total * PAIR_DISCOUNT)

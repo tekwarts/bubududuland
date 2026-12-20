@@ -1,4 +1,5 @@
-import { Heart, ShieldCheck } from "lucide-react";
+import { Heart, Mail, ShieldCheck } from "lucide-react";
+import { BRAND_NAME, CONTACT_EMAIL, OPERATOR } from "../config/site";
 import { useLocale } from "../context/LocaleContext";
 
 export default function Footer() {
@@ -10,19 +11,22 @@ export default function Footer() {
         <div>
           <div className="font-display footer-brand">
             <img src="/images/cuddle-pile.png" alt="" className="footer-mascot" />
-            Bubu &amp; Dudu Land
+            {BRAND_NAME}
           </div>
           <p style={{ margin: 0, fontSize: "0.9rem", opacity: 0.85, maxWidth: 480 }}>{t("footer.desc")}</p>
           <p style={{ margin: "8px 0 0", fontSize: "0.82rem", opacity: 0.75, maxWidth: 480 }}>{t("footer.names")}</p>
+          <p className="footer-operator">
+            {t("footer.operator", { brand: BRAND_NAME, legal: OPERATOR.legal_name, address: OPERATOR.address_line })}
+          </p>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: "0.86rem", opacity: 0.9 }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             <ShieldCheck size={16} /> {t("footer.powered")}
           </span>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <Heart size={16} /> {t("footer.codes")}
-          </span>
+          <a href={`mailto:${CONTACT_EMAIL}`} className="footer-link" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <Mail size={16} /> {CONTACT_EMAIL}
+          </a>
           <span style={{ display: "inline-flex", gap: 14 }}>
             <a href="/privacy" className="footer-link">Privacy</a>
             <a href="/terms" className="footer-link">Terms</a>

@@ -15,7 +15,7 @@ import uuid
 import stripe
 from fastapi import HTTPException, Request
 
-from app.catalog import validate_promo_eligibility
+from app import promos
 from app.config import Settings
 from app.kv import get_kv
 from app.schemas import (
@@ -26,6 +26,7 @@ from app.schemas import (
 )
 from app.pricing import BASE_CURRENCY, charge_currency, compute_totals, variant_prices
 from app.notifications import send_order_emails
+from app.site import get_settings_doc, shipping_countries
 from app.store import get_store
 from app.users import User, index_order
 
@@ -80,6 +81,7 @@ def mark_order_from_stripe_session(session, payment_status: str | None = None) -
     save_order(order)
     if order.status == "paid":
         get_store().apply_sale(order.session_id, order.items)
+        promos.record_use(order.promo_code, order.session_id, order.customer_email)
         send_order_emails(order)
     return order
 
@@ -98,8 +100,9 @@ def public_base_url(request: Request, settings: Settings) -> str:
 class _Priced:
     """Cart lines priced in the charge currency, plus the USD subtotal."""
 
-    def __init__(self, lines, subtotal, subtotal_usd, currency, land_count):
+    def __init__(self, lines, subtotal, subtotal_usd, currency, land_count, line_usd=None):
         self.lines = lines
+        self.line_usd = line_usd or []
         self.subtotal = subtotal
         self.subtotal_usd = subtotal_usd
         self.currency = currency
@@ -130,7 +133,7 @@ def _price_cart(payload: CheckoutSessionRequest) -> _Priced:
         if variant.stock is not None and wanted[key] > variant.stock:
             raise HTTPException(
                 status_code=400,
-                detail=f"Only {variant.stock} left of {product.name} ({variant.label}).",
+                detail=f"We don't have that many of {product.name} ({variant.label}) in stock.",
             )
         lands_in_cart.add(product.land)
         resolved_items.append((product, variant, item.quantity))
@@ -138,11 +141,13 @@ def _price_cart(payload: CheckoutSessionRequest) -> _Priced:
     currency = charge_currency(payload.currency, [p.prices for p, _, _ in resolved_items])
     lines: list[CheckoutLineSummary] = []
     subtotal = subtotal_usd = 0
+    line_usd: list[int] = []
     for product, variant, quantity in resolved_items:
         usd, local = variant_prices(product, variant)
         unit = usd if currency == BASE_CURRENCY else local[currency]
         subtotal += unit * quantity
         subtotal_usd += usd * quantity
+        line_usd.append(usd * quantity)
         lines.append(
             CheckoutLineSummary(
                 product_id=product.id,
@@ -155,7 +160,7 @@ def _price_cart(payload: CheckoutSessionRequest) -> _Priced:
                 image_url=variant.image_url or product.image_url,
             )
         )
-    return _Priced(lines, subtotal, subtotal_usd, currency, len(lands_in_cart))
+    return _Priced(lines, subtotal, subtotal_usd, currency, len(lands_in_cart), line_usd)
 
 
 def _absolute(url: str, base: str) -> str:
@@ -185,17 +190,27 @@ def create_checkout_session(
     user_id = user.id if user else None
     customer_email = payload.customer_email or (user.email if user else None)
     lines = priced.lines
-    promo = payload.promo_code.strip().upper()
-    if promo:
-        ok, error_msg = validate_promo_eligibility(promo, priced.land_count)
-        if not ok:
-            raise HTTPException(status_code=400, detail=error_msg)
+    promo = promos.normalize(payload.promo_code)
+    promo_result = promos.evaluate(
+        promo,
+        subtotal_usd_cents=priced.subtotal_usd,
+        distinct_land_count=priced.land_count,
+        email=customer_email,
+    )
+    if not promo_result.ok:
+        raise HTTPException(status_code=400, detail=promo_result.error)
+    eligible = eligible_usd = None
+    if promo_result.product_ids:
+        wanted_ids = set(promo_result.product_ids)
+        eligible = sum(l.line_total_cents for l in lines if l.product_id in wanted_ids)
+        eligible_usd = sum(u for l, u in zip(lines, priced.line_usd) if l.product_id in wanted_ids)
     amounts = compute_totals(
         subtotal=priced.subtotal,
         subtotal_usd_cents=priced.subtotal_usd,
         currency=priced.currency,
-        promo_code=promo,
-        distinct_land_count=priced.land_count,
+        promo=promo_result,
+        eligible_subtotal=eligible,
+        eligible_subtotal_usd=eligible_usd,
     )
     discount_cents = amounts["discount_cents"]
     shipping_cents = amounts["shipping_cents"]
@@ -204,6 +219,7 @@ def create_checkout_session(
     base = public_base_url(request, settings)
     totals = dict(**amounts, currency=currency)
 
+    ship_cfg = get_settings_doc()
     if settings.stripe_enabled:
         stripe.api_key = settings.stripe_secret_key.strip()
         stripe_line_items = [
@@ -225,24 +241,18 @@ def create_checkout_session(
         session_kwargs: dict = {
             "mode": "payment",
             "line_items": stripe_line_items,
-            "shipping_address_collection": {
-                "allowed_countries": [
-                    "US", "CA", "GB", "DE", "FR", "ES", "IT", "NL", "BE", "AT", "CH",
-                    "IE", "PT", "SE", "DK", "FI", "NO", "PL", "AU", "NZ", "JP", "SG",
-                    "HK", "MX",
-                ]
-            },
+            "shipping_address_collection": {"allowed_countries": shipping_countries()},
             "shipping_options": [
                 {
                     "shipping_rate_data": {
                         "type": "fixed_amount",
                         "fixed_amount": {"amount": shipping_cents, "currency": currency},
-                        "display_name": "Free Bubu & Dudu Express"
+                        "display_name": "Free international shipping"
                         if shipping_cents == 0
-                        else "Standard Pastel Parcel",
+                        else "International shipping",
                         "delivery_estimate": {
-                            "minimum": {"unit": "business_day", "value": 3},
-                            "maximum": {"unit": "business_day", "value": 5},
+                            "minimum": {"unit": "day", "value": ship_cfg["delivery_days_min"]},
+                            "maximum": {"unit": "day", "value": ship_cfg["delivery_days_max"]},
                         },
                     }
                 }
@@ -316,6 +326,7 @@ def create_checkout_session(
     )
     save_order(order)
     get_store().apply_sale(session_id, lines)
+    promos.record_use(promo, session_id, order.customer_email)
     send_order_emails(order)
     return CheckoutSessionResponse(
         session_id=session_id,

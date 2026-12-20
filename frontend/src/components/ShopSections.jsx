@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Gift, Lock, ShieldCheck, Truck } from "lucide-react";
+import { Gift, Lock, RotateCcw, Truck } from "lucide-react";
 import { useLocale } from "../context/LocaleContext";
+import { deliveryDays, useSiteSettings } from "../context/useSiteSettings";
 import { hasPair, variantFor } from "../utils/characters";
 import ProductCard from "./ProductCard";
 import Slider from "./Slider";
@@ -84,10 +85,11 @@ export function ProductCarousel({ id, title, products, onViewAll, onOpenModal })
 /** Four reassurance columns, boutique "multicolumn" style. */
 export function TrustColumns() {
   const { t, formatPrice } = useLocale();
+  const site = useSiteSettings();
   const cols = [
-    { icon: ShieldCheck, title: t("trust.genuine.title"), desc: t("trust.genuine.desc") },
+    { icon: Truck, title: t("trust.ship.title"), desc: t("trust.ship.desc", { days: deliveryDays(site), amount: formatPrice(site.free_shipping_threshold_cents) }) },
+    { icon: RotateCcw, title: t("trust.returns.title"), desc: t("trust.returns.desc") },
     { icon: Gift, title: t("trust.gift.title"), desc: t("trust.gift.desc") },
-    { icon: Truck, title: t("trust.ship.title"), desc: t("trust.ship.desc", { amount: formatPrice(5000) }) },
     { icon: Lock, title: t("trust.secure.title"), desc: t("trust.secure.desc") },
   ];
   return (

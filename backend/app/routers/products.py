@@ -4,7 +4,9 @@ import time
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
+from app import promos
 from app.catalog import ALL_LANDS
+from app.notifications import send_welcome_code
 from app.schemas import Product
 from app.kv import get_kv
 from app.store import get_store
@@ -46,8 +48,6 @@ def list_products(
         results.sort(key=lambda p: p.price_cents)
     elif sort == "price_desc":
         results.sort(key=lambda p: -p.price_cents)
-    elif sort == "rating":
-        results.sort(key=lambda p: (-p.rating, -p.reviews_count))
     return results
 
 
@@ -89,9 +89,14 @@ MAX_SUBSCRIBERS = 20_000
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
+SUBSCRIBE_SOURCES = {"first_order", "quiz", "footer", "drop_alerts", "checkout"}
+
+
 class SubscribeRequest(BaseModel):
     email: str = Field(max_length=254)
     language: str = Field(default="en", max_length=8)
+    # Where the sign-up came from (first-order offer, quiz, footer...).
+    source: str = Field(default="footer", max_length=24)
 
 
 @router.post("/subscribe")
@@ -104,7 +109,17 @@ def subscribe(payload: SubscribeRequest, request: Request) -> dict:
     ip = request.client.host if request.client else "unknown"
     if kv.incr(f"subscribe_rate:{ip}", 1, ttl_seconds=3600) > 20:
         raise HTTPException(status_code=429, detail="Too many sign-ups. Try again later.")
-    record = {"email": email, "language": payload.language[:8], "created_at": int(time.time())}
+    source = payload.source if payload.source in SUBSCRIBE_SOURCES else "footer"
+    record = {
+        "email": email,
+        "language": payload.language[:8],
+        "source": source,
+        "status": "subscribed",
+        "created_at": int(time.time()),
+    }
     if kv.set(f"subscriber:{email}", record, nx=True):
         kv.push_front(SUBSCRIBERS_KEY, email, MAX_SUBSCRIBERS)
-    return {"ok": True}
+    # The 10% first-order code is only ever sent by email, never shown on the site.
+    code = promos.welcome_code_for(email)
+    send_welcome_code(email, code)
+    return {"ok": True, "code_emailed": True}

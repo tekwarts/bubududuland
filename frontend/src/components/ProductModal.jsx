@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Check, Gift, Heart, Image as ImageIcon, Info, Minus, Package, Plus, ShieldCheck, Star, Truck, X } from "lucide-react";
+import { Check, Gift, Heart, Image as ImageIcon, Info, Minus, Package, Plus, RotateCcw, Star, Truck, X } from "lucide-react";
+import { useSiteSettings } from "../context/useSiteSettings";
 import { maxQuantity, useCart } from "../context/CartContext";
 import { useLocale } from "../context/LocaleContext";
 import ProductVisual from "./ProductVisual";
@@ -8,6 +9,7 @@ import { withVariant } from "../utils/variantPricing";
 export default function ProductModal({ product, initialVariant, onClose }) {
   const { addItem, setIsOpen, savedIds, toggleSaved } = useCart();
   const { t, priceLabel, localize, categoryName, formatPrice } = useLocale();
+  const site = useSiteSettings();
   const [selectedVariant, setSelectedVariant] = useState(
     initialVariant || product?.variants?.[0]
   );
@@ -123,13 +125,9 @@ export default function ProductModal({ product, initialVariant, onClose }) {
           <div className="pm-info">
             <div className="pm-meta">
               <span className="pm-chip">{categoryName(product.category)}</span>
-              {product.reviews_count > 0 ? (
+              {product.reviews_count > 0 && product.rating != null && (
                 <span className="pm-rating">
                   <Star size={14} fill="#ffb703" color="#ffb703" /> {product.rating.toFixed(1)} ({product.reviews_count})
-                </span>
-              ) : (
-                <span className="modal-genuine">
-                  <ShieldCheck size={14} /> {t("modal.genuine")}
                 </span>
               )}
             </div>
@@ -141,7 +139,7 @@ export default function ProductModal({ product, initialVariant, onClose }) {
               {priced.compare_at_cents > priced.price_cents && (
                 <s className="price-was">{priceLabel(priced, 1, "compare")}</s>
               )}
-              {inStock && selectedVariant?.stock != null && selectedVariant.stock <= 5 && (
+              {site.show_low_stock && inStock && selectedVariant?.stock != null && selectedVariant.stock <= site.low_stock_threshold && (
                 <span className="low-stock">{t("card.onlyLeft", { count: selectedVariant.stock })}</span>
               )}
               <button
@@ -227,8 +225,8 @@ export default function ProductModal({ product, initialVariant, onClose }) {
             </div>
 
             <ul className="pm-trust">
-              <li><ShieldCheck size={15} /> {t("modal.short.genuine")}</li>
-              <li><Truck size={15} /> {t("modal.short.shipping", { amount: formatPrice(5000) })}</li>
+              <li><RotateCcw size={15} /> {t("modal.short.returns")}</li>
+              <li><Truck size={15} /> {t("modal.short.shipping", { amount: formatPrice(site.free_shipping_threshold_cents) })}</li>
               <li><Gift size={15} /> {t("modal.short.gift")}</li>
             </ul>
             {/\bdudu\b/i.test(product.name) && (

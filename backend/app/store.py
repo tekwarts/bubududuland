@@ -32,6 +32,19 @@ CATALOG_VERSION = 2
 MAX_PRODUCTS = 2000
 
 
+def apply_pair_rule(product_price_cents: int, variants: list[ProductVariant]) -> None:
+    """Price pair variants at (sum of their singles) × 0.8 unless manually overridden."""
+    from app.pricing import pair_rule_cents
+
+    by_id = {v.id: v for v in variants}
+    holder = type("P", (), {"price_cents": product_price_cents})
+    for v in variants:
+        if v.pair_of and not v.price_override:
+            rule = pair_rule_cents(holder, v, by_id)
+            if rule is not None:
+                v.price_cents = rule
+
+
 class VersionConflict(Exception):
     """The product changed since the admin opened it."""
 
@@ -152,9 +165,12 @@ class ProductStore:
                 stock=v.stock,
                 price_cents=v.price_cents,
                 image_url=(v.image_url or "").strip() or None,
+                pair_of=[x for x in v.pair_of if x],
+                price_override=v.price_override,
             )
             for v in data.variants
         ]
+        apply_pair_rule(data.price_cents, variants)
         fields = data.model_dump(
             exclude={"slug", "variants", "translations", "expected_version", "image_url", "images"}
         )

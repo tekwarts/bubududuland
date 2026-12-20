@@ -18,7 +18,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { accountApi, adminApi, adminGoogleSession, adminLogin } from "../api/client";
+import { accountApi, adminApi, adminConfig, adminGoogleSession, adminLogin } from "../api/client";
 import { PARK_ZONES } from "../data/parkZones";
 import { LANGUAGES } from "../i18n/translations";
 import ProductVisual from "../components/ProductVisual";
@@ -221,6 +221,13 @@ function LoginScreen({ onLogin }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Hosted sites only allow Google sign-in with an ADMIN_EMAILS account.
+  const [passwordLogin, setPasswordLogin] = useState(false);
+  useEffect(() => {
+    adminConfig()
+      .then((cfg) => setPasswordLogin(!!cfg.password_login))
+      .catch(() => {});
+  }, []);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -242,21 +249,25 @@ function LoginScreen({ onLogin }) {
         <img src="/images/cuddle-pile.png" alt="" className="admin-login-mascot" />
         <h1>Shopkeeper Sign-in</h1>
         <p>Bubu &amp; Dudu Land admin — manage the souvenirs visitors can buy.</p>
-        <label className="admin-field">
-          <span>Password</span>
-          <input
-            type="password"
-            value={password}
-            autoFocus
-            autoComplete="current-password"
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </label>
-        {error && <div className="admin-error">{error}</div>}
-        <button type="submit" className="btn-primary" disabled={busy || !password}>
-          {busy ? "Signing in…" : "Sign in"}
-        </button>
-        <div className="admin-login-or"><span>or</span></div>
+        {passwordLogin && (
+          <>
+            <label className="admin-field">
+              <span>Password (local development)</span>
+              <input
+                type="password"
+                value={password}
+                autoFocus
+                autoComplete="current-password"
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </label>
+            {error && <div className="admin-error">{error}</div>}
+            <button type="submit" className="btn-primary" disabled={busy || !password}>
+              {busy ? "Signing in…" : "Sign in"}
+            </button>
+            <div className="admin-login-or"><span>or</span></div>
+          </>
+        )}
         <a href="/account?next=admin" className="btn-secondary admin-google-link">
           Sign in with Google (admin accounts)
         </a>
@@ -471,7 +482,7 @@ function ProductForm({ token, initial, categories, onCancel, onSaved, onAuthErro
         setForm((f) => ({ ...f, images: [...f.images, url].slice(0, MAX_IMAGES), mockup_type: "photo" }));
       }
     } catch (err) {
-      if (err.status === 401) onAuthError();
+      if (err.status === 401 || err.status === 403) onAuthError();
       setError(err.message);
     } finally {
       setUploading(false);
@@ -521,7 +532,7 @@ function ProductForm({ token, initial, categories, onCancel, onSaved, onAuthErro
         : await adminApi.createProduct(token, payload);
       onSaved(saved, !form.id);
     } catch (err) {
-      if (err.status === 401) onAuthError();
+      if (err.status === 401 || err.status === 403) onAuthError();
       setConflict(err.status === 409);
       setError(err.message);
       setSaving(false);
@@ -1509,7 +1520,7 @@ export default function AdminApp() {
       else setLoading(true);
       setError("");
       const onErr = (setter) => (err) => {
-        if (err.status === 401) signOut();
+        if (err.status === 401 || err.status === 403) signOut();
         else setter(err.message);
       };
       // Orders and sign-ups load alongside the catalog but never block it.
@@ -1562,7 +1573,7 @@ export default function AdminApp() {
     try {
       setEditing(formFromProduct(await adminApi.getProduct(token, p.id)));
     } catch (err) {
-      if (err.status === 401) signOut();
+      if (err.status === 401 || err.status === 403) signOut();
       else setError(err.message);
     }
   };
@@ -1574,7 +1585,7 @@ export default function AdminApp() {
       setProducts((prev) => prev.map((x) => (x.id === saved.id ? saved : x)));
       setNotice(saved.active ? `“${saved.name}” is live.` : `“${saved.name}” is hidden from the shop.`);
     } catch (err) {
-      if (err.status === 401) signOut();
+      if (err.status === 401 || err.status === 403) signOut();
       else setError(err.message);
     } finally {
       setBusyIds((s) => {
@@ -1592,7 +1603,7 @@ export default function AdminApp() {
       setProducts((prev) => prev.filter((x) => x.id !== p.id));
       setNotice(`Deleted “${p.name}”.`);
     } catch (err) {
-      if (err.status === 401) signOut();
+      if (err.status === 401 || err.status === 403) signOut();
       else setError(err.message);
     }
   };

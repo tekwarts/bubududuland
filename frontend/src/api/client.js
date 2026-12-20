@@ -27,8 +27,8 @@ export function fetchCategories() {
   return request("/categories");
 }
 
-export function subscribeDropAlerts(email, language = "en") {
-  return request("/subscribe", { method: "POST", body: JSON.stringify({ email, language }) });
+export function subscribeDropAlerts(email, language = "en", source = "footer") {
+  return request("/subscribe", { method: "POST", body: JSON.stringify({ email, language, source }) });
 }
 
 export function fetchMoods() {
@@ -108,6 +108,10 @@ async function adminRequest(path, token, options = {}) {
 /** Signed in with Google as an admin (ADMIN_EMAILS)? Swap the shopper session for an admin token. */
 export function adminGoogleSession() {
   return request("/admin/google-session", { method: "POST" });
+}
+
+export function adminConfig() {
+  return request("/admin/config");
 }
 
 export function adminLogin(password) {

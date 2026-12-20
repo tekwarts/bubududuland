@@ -19,6 +19,10 @@ class ProductVariant(BaseModel):
     price_cents: int | None = None
     # Optional photo of this variant; shown when the shopper picks it.
     image_url: str | None = None
+    # Pair/set variants: the single variants it bundles. Priced by the pair rule
+    # (sum of singles × 0.8) unless ``price_override`` is set.
+    pair_of: list[str] = Field(default_factory=list)
+    price_override: bool = False
 
 
 class ProductDetails(BaseModel):
@@ -102,8 +106,9 @@ class Product(BaseModel):
         "photo",
     ]
     badge: str | None = None
-    rating: float = 4.9
-    reviews_count: int = 128
+    # Only real website reviews count. None = no reviews yet (nothing is shown).
+    rating: float | None = None
+    reviews_count: int = 0
     variants: list[ProductVariant]
     translations: dict[str, ProductTranslation] = Field(default_factory=dict)
     details: ProductDetails = Field(default_factory=ProductDetails)
@@ -130,6 +135,8 @@ class ProductVariantInput(BaseModel):
     stock_base: int | None = Field(default=None, ge=0, le=1_000_000)
     price_cents: int | None = Field(default=None, ge=50, le=1_000_000)
     image_url: str | None = Field(default=None, max_length=500)
+    pair_of: list[str] = Field(default_factory=list, max_length=4)
+    price_override: bool = False
 
 
 class ProductInput(BaseModel):
@@ -149,7 +156,7 @@ class ProductInput(BaseModel):
     image_url: str | None = Field(default=None, max_length=500)  # legacy single image
     mockup_type: str = "photo"
     badge: str | None = Field(default=None, max_length=40)
-    rating: float = Field(default=5.0, ge=0, le=5)
+    rating: float | None = Field(default=None, ge=0, le=5)
     reviews_count: int = Field(default=0, ge=0)
     variants: list[ProductVariantInput] = Field(min_length=1, max_length=12)
     translations: dict[str, ProductTranslation] = Field(default_factory=dict)

@@ -101,11 +101,8 @@ export default function CartDrawer({ checkoutMode }) {
     }
   };
 
-  const quickCodes = [
-    { code: "BUBUDUDU10", label: "BUBUDUDU10 (10%)" },
-    { code: "COUPLE15", label: "COUPLE15 (15%)" },
-    ...(passportComplete ? [{ code: "GRANDTOUR20", label: "GRANDTOUR20 (20%)" }] : []),
-  ];
+  // Only the earned Passport reward is offered as a one-tap code; others are typed in.
+  const quickCodes = passportComplete ? [{ code: "GRANDTOUR20", label: "GRANDTOUR20 (20%)" }] : [];
 
   return (
     <div className="drawer-backdrop" onClick={() => setIsOpen(false)}>

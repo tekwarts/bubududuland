@@ -19,46 +19,7 @@ ALL_LANDS: list[str] = [
     "Scooter Boardwalk",
 ]
 
-PROMO_CODES: dict[str, int] = {
-    "BUBUDUDU10": 10,
-    "COUPLE15": 15,
-    "GRANDTOUR20": 20,
-}
-
-PASSPORT_PROMO_CODE = "GRANDTOUR20"
 TOTAL_PARK_LANDS = len(ALL_LANDS)
 
-FREE_SHIPPING_THRESHOLD_CENTS = 5000
-STANDARD_SHIPPING_CENTS = 499
-
-
-def validate_promo_eligibility(promo_code: str, distinct_land_count: int) -> tuple[bool, str | None]:
-    normalized = promo_code.strip().upper()
-    if not normalized:
-        return True, None
-    if normalized not in PROMO_CODES:
-        return False, "Promo code not recognized. Try BUBUDUDU10 or COUPLE15."
-    if normalized == PASSPORT_PROMO_CODE and distinct_land_count < TOTAL_PARK_LANDS:
-        return (
-            False,
-            f"{PASSPORT_PROMO_CODE} requires souvenirs from all {TOTAL_PARK_LANDS} Lands "
-            f"({distinct_land_count}/{TOTAL_PARK_LANDS} stamped).",
-        )
-    return True, None
-
-
-def compute_discount_cents(subtotal_cents: int, promo_code: str, distinct_land_count: int = TOTAL_PARK_LANDS) -> int:
-    normalized = promo_code.strip().upper()
-    ok, _ = validate_promo_eligibility(normalized, distinct_land_count)
-    if not ok:
-        return 0
-    pct = PROMO_CODES.get(normalized, 0)
-    if pct <= 0:
-        return 0
-    return (subtotal_cents * pct) // 100
-
-
-def compute_shipping_cents(discounted_subtotal_cents: int) -> int:
-    if discounted_subtotal_cents <= 0 or discounted_subtotal_cents >= FREE_SHIPPING_THRESHOLD_CENTS:
-        return 0
-    return STANDARD_SHIPPING_CENTS
+# Promo codes live in app/promos.py (server-side only). Shipping thresholds and
+# countries live in app/site.py (admin-editable settings).

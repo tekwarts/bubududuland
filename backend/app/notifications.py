@@ -19,6 +19,7 @@ from app.config import get_settings
 from app.currencies import ZERO_DECIMAL_CURRENCIES
 from app.kv import get_kv
 from app.schemas import OrderSessionDetails
+from app.site import brand, get_settings_doc
 
 logger = logging.getLogger("bubududuland.email")
 
@@ -48,8 +49,9 @@ def _send(to: list[str], subject: str, html_body: str, text_body: str) -> bool:
         "html": html_body,
         "text": text_body,
     }
-    if settings.email_reply_to.strip():
-        payload["reply_to"] = settings.email_reply_to.strip()
+    payload["reply_to"] = settings.email_reply_to.strip() or brand().get("contact_email") or None
+    if not payload["reply_to"]:
+        payload.pop("reply_to")
     res = httpx.post(RESEND_URL, json=payload, headers={"Authorization": f"Bearer {key}"}, timeout=10.0)
     if res.status_code >= 300:
         raise RuntimeError(f"Resend {res.status_code}: {res.text[:300]}")
@@ -120,9 +122,21 @@ def _layout(preheader: str, inner: str) -> str:
 {inner}
 <tr><td align="center" style="padding:18px 24px 24px;font-size:12px;color:{COCOA_LIGHT};">
   Packed with extra bear hugs 🐾 · <a href="{site}" style="color:{PINK_DARK};">bubududuland.com</a><br>
-  <a href="{site}/privacy" style="color:{COCOA_LIGHT};">Privacy</a> · <a href="{site}/terms" style="color:{COCOA_LIGHT};">Terms</a>
+  <a href="{site}/privacy" style="color:{COCOA_LIGHT};">Privacy</a> · <a href="{site}/terms" style="color:{COCOA_LIGHT};">Terms</a><br>
+  {_e(operator_line())}
 </td></tr>
 </table></td></tr></table></body></html>"""
+
+
+def operator_line() -> str:
+    b = brand()
+    op = b.get("operator") or {}
+    return f"{b.get('brand_name', 'Bubu & Dudu Land')} is operated by {op.get('legal_name', '')}, {op.get('address_line', '')}."
+
+
+def delivery_window() -> str:
+    s = get_settings_doc()
+    return f"{s['delivery_days_min']}–{s['delivery_days_max']} days"
 
 
 def _button(href: str, label: str) -> str:
@@ -222,6 +236,29 @@ def send_welcome(user_id: str, email: str, name: str) -> bool:
     return _once(f"email_sent:welcome:{user_id}", lambda: _send([email], subject, html_body, text))
 
 
+# ---------- subscriber welcome code ----------
+def welcome_code_email(code: str) -> tuple[str, str, str]:
+    site = _site()
+    inner = f"""
+<tr><td align="center" style="padding:10px 28px 0;">
+  <h1 style="margin:0;font-size:24px;">Here's 10% off your first order 💌</h1>
+  <p style="margin:10px 0 0;font-size:15px;line-height:1.6;color:{COCOA_LIGHT};">
+    Thanks for subscribing! Use this code at checkout. It works once, on your first order.</p>
+  <p style="margin:18px 0 0;font-size:26px;font-weight:800;letter-spacing:2px;color:{PINK_DARK};">{_e(code)}</p>
+</td></tr>
+<tr><td align="center" style="padding:20px 24px 4px;">{_button(site + "/#catalog", "Start shopping")}</td></tr>"""
+    text = (
+        f"Thanks for subscribing to Bubu & Dudu Land!\n\nYour code for 10% off your first order: {code}\n"
+        f"It works once.\n\nShop: {site}\n"
+    )
+    return "Your 10% first-order code 💌", _layout("Your first-order code is inside", inner), text
+
+
+def send_welcome_code(email: str, code: str) -> bool:
+    subject, html_body, text = welcome_code_email(code)
+    return _once(f"email_sent:welcome_code:{email}", lambda: _send([email], subject, html_body, text))
+
+
 # ---------- orders ----------
 def customer_order_email(order: OrderSessionDetails) -> tuple[str, str, str]:
     site = _site()
@@ -235,7 +272,7 @@ def customer_order_email(order: OrderSessionDetails) -> tuple[str, str, str]:
     ship_block = (
         f'<tr><td style="padding:14px 28px 0;font-size:14px;line-height:1.5;"><strong>📦 Shipping to</strong><br>'
         f'<span style="color:{COCOA_LIGHT};">{ship}</span><br>'
-        f'<span style="color:{COCOA_LIGHT};font-size:12px;">Usually arrives in 3–5 business days.</span></td></tr>'
+        f'<span style="color:{COCOA_LIGHT};font-size:12px;">Usually arrives in {delivery_window()} after it ships from Toronto.</span></td></tr>'
         if ship else ""
     )
     inner = f"""

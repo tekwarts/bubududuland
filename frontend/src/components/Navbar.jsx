@@ -1,6 +1,7 @@
 import { Heart, ShieldCheck, ShoppingBag, UserRound } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
+import { BRAND_NAME, TAGLINE } from "../config/site";
 import { useLocale } from "../context/LocaleContext";
 import LocaleSwitcher from "./LocaleSwitcher";
 
@@ -44,9 +45,9 @@ export default function Navbar({ savedOnly, onToggleSavedOnly }) {
             </span>
             <div>
               <div className="brand-title font-display">
-                Bubu <span className="brand-amp">&amp;</span> Dudu Land
+                {BRAND_NAME.split(" & ")[0]} <span className="brand-amp">&amp;</span> {BRAND_NAME.split(" & ")[1]}
               </div>
-              <div className="brand-sub">{t("brand.sub")}</div>
+              <div className="brand-sub">{TAGLINE}</div>
             </div>
           </a>
 

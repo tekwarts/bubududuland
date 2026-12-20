@@ -76,6 +76,12 @@ class Settings(BaseSettings):
     gcs_bucket: str = ""
     # Serve the built frontend (frontend/dist) from the API container.
     static_dir: str = ""
+    # "staging" adds noindex (X-Robots-Tag + robots meta) and a disallow-all robots.txt.
+    site_env: str = "production"
+
+    @property
+    def is_staging(self) -> bool:
+        return self.site_env.strip().lower() == "staging"
 
     @property
     def is_vercel_production(self) -> bool:

@@ -15,7 +15,7 @@ export default function CharacterQuiz({ products, onShop, onOpenProduct }) {
   const result = dudu >= 3 ? "Dudu" : "Bubu";
   const partner = result === "Dudu" ? "Bubu" : "Dudu";
   const pick = useMemo(
-    () => products.find((p) => hasPair(p) && p.badge === "Bestseller") || products.find(hasPair),
+    () => products.find(hasPair),
     [products],
   );
 

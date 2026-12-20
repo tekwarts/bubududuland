@@ -14,7 +14,7 @@ export default function DropAlerts() {
     e.preventDefault();
     setStatus("sending");
     try {
-      await subscribeDropAlerts(email, language);
+      await subscribeDropAlerts(email, language, "drop_alerts");
       setStatus("done");
     } catch (err) {
       setError(err.message);

@@ -13,7 +13,7 @@ import MeetCharacters from "./components/MeetCharacters";
 import StoryChapters from "./components/StoryChapters";
 import CharacterQuiz from "./components/CharacterQuiz";
 import DropAlerts from "./components/DropAlerts";
-import { variantFor } from "./utils/characters";
+import { hasPair, variantFor } from "./utils/characters";
 import { withVariant } from "./utils/variantPricing";
 import AccountPage from "./components/AccountPage";
 import LegalPage from "./components/LegalPage";
@@ -108,10 +108,8 @@ function Storefront({ page }) {
     const rank = (p) => (p.badge === "New" ? 0 : p.badge === "Limited" ? 1 : 2);
     return [...allProducts].sort((a, b) => rank(a) - rank(b)).slice(0, 10);
   }, [allProducts]);
-  const bestsellers = useMemo(() => {
-    const rank = (p) => (p.badge === "Bestseller" ? 0 : p.badge === "Fan Favorite" ? 1 : 2);
-    return [...allProducts].sort((a, b) => rank(a) - rank(b) || b.price_cents - a.price_cents).slice(0, 10);
-  }, [allProducts]);
+  // No sales-based ranking yet, so the second tab shows matching pairs instead of "most loved".
+  const pairProducts = useMemo(() => allProducts.filter(hasPair).slice(0, 10), [allProducts]);
 
   const resetAllFilters = useCallback(() => {
     setSelectedCategory("All");
@@ -143,7 +141,7 @@ function Storefront({ page }) {
         id="new"
         tabs={[
           { key: "new", title: t("section.new"), products: newArrivals },
-          { key: "loved", title: t("section.bestsellers"), products: bestsellers },
+          { key: "pairs", title: t("gifts.pairs.title"), products: pairProducts, filters: { character: "Pair" } },
           { key: "boxes", title: t("cat.Blind Boxes"), products: allProducts.filter((p) => p.category === "Blind Boxes"), filters: { category: "Blind Boxes" } },
         ]}
         onViewAll={shopWith}

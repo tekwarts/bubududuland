@@ -3316,7 +3316,7 @@ body {
 .drop-alerts-done { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 800; color: var(--cocoa); }
 
 /* ---------- Product modal trust ---------- */
-.modal-genuine {
+.pm-trustline {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -4670,7 +4670,7 @@ img, video { max-width: 100%; }
 .pm-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-right: 44px; }
 .pm-chip { padding: 3px 12px; border-radius: 999px; background: var(--paper); color: var(--ink-brown); font-size: 12.5px; font-weight: 800; }
 .pm-rating { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; }
-.pm-info .modal-genuine { font-size: 13px; }
+.pm-info .pm-trustline { font-size: 13px; }
 .pm-title {
   margin: 0;
   font-size: clamp(1.25rem, 2.2vw, 1.55rem);
@@ -5220,3 +5220,6 @@ body.admin-body { background-image: none; background-color: #faf7f4; }
 @media (prefers-reduced-motion: reduce) {
   .admin-sheet, .admin-sheet-backdrop, .spin, .admin-row-skeleton { animation: none; }
 }
+
+/* Operator disclosure (EU): shown in the footer on every page. */
+.footer-operator { margin: 8px 0 0; font-size: 0.8rem; opacity: 0.8; max-width: 480px; line-height: 1.5; }

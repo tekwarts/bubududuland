@@ -6,6 +6,7 @@ WORKDIR /web
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
+COPY config/ /config/
 RUN npm run build
 
 # ---- 2. API + static files ----
@@ -16,6 +17,7 @@ WORKDIR /app
 COPY backend/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app ./app
+COPY config/ ./config/
 COPY --from=web /web/dist ./static
 RUN useradd --uid 10001 --no-create-home shop && chown -R shop /app
 USER shop

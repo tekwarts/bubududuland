@@ -50,33 +50,65 @@ def _secret(settings: Settings) -> bytes:
     return hashlib.sha256(raw.encode()).digest()
 
 
-def issue_token(settings: Settings) -> tuple[str, int]:
+PASSWORD_PRINCIPAL = "password-login"
+
+
+def _b64(value: str) -> str:
+    return base64.urlsafe_b64encode(value.encode()).decode().rstrip("=")
+
+
+def _unb64(value: str) -> str:
+    return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4)).decode()
+
+
+def issue_token(settings: Settings, email: str) -> tuple[str, int]:
+    """Signed admin token naming who signed in (an ADMIN_EMAILS address)."""
     expires_at = int(time.time()) + settings.admin_token_ttl_hours * 3600
-    body = f"admin.{expires_at}.{secrets.token_hex(8)}"
+    body = f"admin.{expires_at}.{secrets.token_hex(8)}.{_b64(email.strip().lower())}"
     sig = hmac.new(_secret(settings), body.encode(), hashlib.sha256).hexdigest()
     token = base64.urlsafe_b64encode(f"{body}.{sig}".encode()).decode()
     return token, expires_at
 
 
-def verify_token(token: str, settings: Settings) -> bool:
+def verify_token(token: str, settings: Settings) -> str | None:
+    """The token's email if it is correctly signed and unexpired, else None."""
     try:
         decoded = base64.urlsafe_b64decode(token.encode()).decode()
         body, sig = decoded.rsplit(".", 1)
-        _, expires_at, _ = body.split(".")
+        _, expires_at, _, email_b64 = body.split(".")
+        email = _unb64(email_b64)
     except (ValueError, UnicodeDecodeError):
-        return False
+        return None
     expected = hmac.new(_secret(settings), body.encode(), hashlib.sha256).hexdigest()
-    return hmac.compare_digest(sig, expected) and int(expires_at) > time.time()
+    if not hmac.compare_digest(sig, expected) or int(expires_at) <= time.time():
+        return None
+    return email
+
+
+def principal_is_admin(email: str, settings: Settings) -> bool:
+    if email == PASSWORD_PRINCIPAL:
+        # Password sign-in exists for local development only.
+        return not is_hosted()
+    return settings.is_admin_email(email)
 
 
 def require_admin(
     authorization: str | None = Header(default=None),
+    session: str | None = Cookie(default=None, alias=SESSION_COOKIE),
     settings: Settings = Depends(get_settings),
-) -> None:
+) -> str:
+    """401 = not signed in (or expired); 403 = signed in but not an admin email."""
     if not authorization or not authorization.lower().startswith("bearer "):
+        uid = read_session(session, settings)
+        if uid and get_user(uid):
+            raise HTTPException(status_code=403, detail="This account is not an admin.")
         raise HTTPException(status_code=401, detail="Admin sign-in required.")
-    if not verify_token(authorization[7:].strip(), settings):
+    email = verify_token(authorization[7:].strip(), settings)
+    if not email:
         raise HTTPException(status_code=401, detail="Admin session expired. Please sign in again.")
+    if not principal_is_admin(email, settings):
+        raise HTTPException(status_code=403, detail="This account is not an admin.")
+    return email
 
 
 # ---------- routes ----------
@@ -86,11 +118,9 @@ class LoginRequest(BaseModel):
 
 @router.post("/login")
 def login(payload: LoginRequest, request: Request, settings: Settings = Depends(get_settings)) -> dict:
-    if settings.admin_using_default_password and is_hosted():
-        raise HTTPException(
-            status_code=503,
-            detail="Set the ADMIN_PASSWORD environment variable in Vercel to enable the admin page.",
-        )
+    if is_hosted():
+        # Hosted sites: Google sign-in with an ADMIN_EMAILS account only.
+        raise HTTPException(status_code=403, detail="Password sign-in is turned off. Sign in with Google.")
     kv = get_kv()
     limit_key = f"login_fail:{_client_ip(request) or 'unknown'}"
     if (kv.counters([limit_key])[0] or 0) >= settings.admin_login_max_failures:
@@ -98,7 +128,7 @@ def login(payload: LoginRequest, request: Request, settings: Settings = Depends(
     if not hmac.compare_digest(payload.password.encode(), settings.effective_admin_password.encode()):
         kv.incr(limit_key, 1, ttl_seconds=LOGIN_WINDOW_SECONDS)
         raise HTTPException(status_code=401, detail="Wrong password.")
-    token, expires_at = issue_token(settings)
+    token, expires_at = issue_token(settings, PASSWORD_PRINCIPAL)
     return {
         "token": token,
         "expires_at": expires_at,
@@ -120,13 +150,19 @@ def google_admin_session(
         raise HTTPException(status_code=401, detail="Sign in with Google first.")
     if not is_admin_user(user, settings):
         raise HTTPException(status_code=403, detail="This Google account is not an admin.")
-    token, expires_at = issue_token(settings)
+    token, expires_at = issue_token(settings, user.email)
     return {"token": token, "expires_at": expires_at, "using_default_password": False, "email": user.email}
 
 
-@router.get("/me", dependencies=[Depends(require_admin)])
-def me(settings: Settings = Depends(get_settings)) -> dict:
-    return {"ok": True, "using_default_password": settings.admin_using_default_password}
+@router.get("/config")
+def admin_config() -> dict:
+    """Public: which sign-in methods the admin page should offer."""
+    return {"password_login": not is_hosted()}
+
+
+@router.get("/me")
+def me(email: str = Depends(require_admin), settings: Settings = Depends(get_settings)) -> dict:
+    return {"ok": True, "email": email, "using_default_password": settings.admin_using_default_password}
 
 
 @router.get("/orders", response_model=list[OrderSessionDetails], dependencies=[Depends(require_admin)])

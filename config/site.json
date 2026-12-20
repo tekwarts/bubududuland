@@ -1,0 +1,19 @@
+{
+  "_comment": "Brand and operator facts shown across the site, emails and structured data. The backend serves these as defaults; admin Site settings can override them later. Read by frontend/src/config/site.js and backend/app/site.py.",
+  "brand_name": "Bubu & Dudu Land",
+  "tagline": "Gifts for you & your person",
+  "tagline_todo": "[TODO: Rachel 确认] tagline wording",
+  "site_url": "https://bubududuland.com",
+  "contact_email": "bubududuland@bubududuland.com",
+  "operator": {
+    "legal_name": "Auraya Limited",
+    "registration": "Hong Kong Business Registration No. 78805458",
+    "street": "Unit B, 11/F, 23 Thomson Road",
+    "locality": "Wan Chai",
+    "region": "Hong Kong SAR China",
+    "country_code": "HK",
+    "address_line": "Unit B, 11/F, 23 Thomson Road, Wan Chai, Hong Kong SAR China"
+  },
+  "ships_from": "Toronto, Canada",
+  "ships_from_country": "CA"
+}

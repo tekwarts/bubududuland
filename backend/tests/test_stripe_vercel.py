@@ -92,7 +92,7 @@ def test_vercel_production_disables_demo_checkout_and_default_password(monkeypat
         )
         assert res.status_code == 503
         assert client.get("/api/checkout/config").json()["mode"] == "unavailable"
-        assert client.post("/api/admin/login", json={"password": "bubududu-admin"}).status_code == 503
+        assert client.post("/api/admin/login", json={"password": "bubududu-admin"}).status_code == 403
     finally:
         app.dependency_overrides.clear()
 

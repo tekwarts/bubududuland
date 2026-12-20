@@ -49,13 +49,17 @@ def test_lands_and_moods_endpoints():
 
 
 def test_checkout_session_demo_mode_and_promo():
+    assert client.post("/api/subscribe", json={"email": "demo-promo@example.com"}).status_code == 200
+    from app.promos import welcome_code_for
+
+    code = welcome_code_for("demo-promo@example.com")
     payload = {
         "items": [
             {"product_id": "prod_cuddle_pillow", "variant_id": "var_cloud_white", "quantity": 1},
             {"product_id": "prod_cuddle_stickers", "variant_id": "var_matte_finish", "quantity": 1},
         ],
         "gift_note": "Happy Anniversary Bubu!",
-        "promo_code": "BUBUDUDU10",
+        "promo_code": code,
     }
     res = client.post("/api/checkout/session", json=payload)
     assert res.status_code == 200
