@@ -7,9 +7,19 @@ async function request(path, options = {}) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.detail || `Request failed (${res.status})`);
+    const detail = data.detail;
+    const message = typeof detail === "string" ? detail : detail?.message;
+    throw Object.assign(new Error(message || `Request failed (${res.status})`), { code: detail?.code });
   }
   return data;
+}
+
+export function sendReturnRequest(payload) {
+  return request("/support/returns", { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function sendContactMessage(payload) {
+  return request("/support/contact", { method: "POST", body: JSON.stringify(payload) });
 }
 
 export function fetchProducts({ category, mood, land, q, sort } = {}) {
@@ -123,6 +133,16 @@ export const adminApi = {
   listProducts: (token) => adminRequest("/products", token),
   getProduct: (token, id) => adminRequest(`/products/${encodeURIComponent(id)}`, token),
   listOrders: (token) => adminRequest("/orders?limit=200", token),
+  shipOrder: (token, id, payload) =>
+    adminRequest(`/orders/${encodeURIComponent(id)}/ship`, token, { method: "POST", body: JSON.stringify(payload) }),
+  listReturns: (token) => adminRequest("/returns", token),
+  returnAction: (token, id, payload) =>
+    adminRequest(`/returns/${encodeURIComponent(id)}/action`, token, { method: "POST", body: JSON.stringify(payload) }),
+  resendReturnEmail: (token, id) =>
+    adminRequest(`/returns/${encodeURIComponent(id)}/email`, token, { method: "POST" }),
+  getReturnAddress: (token) => adminRequest("/return-address", token),
+  saveReturnAddress: (token, text) =>
+    adminRequest("/return-address", token, { method: "PUT", body: JSON.stringify({ text }) }),
   listSubscribers: (token) => adminRequest("/subscribers", token),
   createProduct: (token, payload) =>
     adminRequest("/products", token, { method: "POST", body: JSON.stringify(payload) }),

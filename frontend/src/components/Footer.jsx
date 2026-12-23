@@ -27,10 +27,13 @@ export default function Footer() {
           <a href={`mailto:${CONTACT_EMAIL}`} className="footer-link" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             <Mail size={16} /> {CONTACT_EMAIL}
           </a>
-          <span style={{ display: "inline-flex", gap: 14 }}>
-            <a href="/privacy" className="footer-link">Privacy</a>
-            <a href="/terms" className="footer-link">Terms</a>
-          </span>
+          <nav className="footer-pages" aria-label={t("footer.help")}>
+            {["shipping", "returns", "faq", "about", "contact"].map((slug) => (
+              <a key={slug} href={`/pages/${slug}`} className="footer-link">{t(`footer.${slug}`)}</a>
+            ))}
+            <a href="/privacy" className="footer-link">{t("footer.privacy")}</a>
+            <a href="/terms" className="footer-link">{t("footer.terms")}</a>
+          </nav>
           <span className="footer-love">
             {t("footer.love")} <Heart size={13} fill="currentColor" />
           </span>

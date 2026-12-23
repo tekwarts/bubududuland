@@ -97,6 +97,7 @@ export default function Hero({ onShop }) {
           <h1 className="vh-title">
             {t(`hero.${clip.key}.title`)} <span className="pb-hand">{t(`hero.${clip.key}.hand`)}</span>
           </h1>
+          {clip.key === "sunset" && <p className="vh-sub">{t("brand.subTagline")}</p>}
           <p className="vh-desc">{t(`hero.${clip.key}.desc`)}</p>
           <div className="pb-banner-actions">
             <button type="button" className="pb-btn" onClick={() => onShop(clip.filters)}>

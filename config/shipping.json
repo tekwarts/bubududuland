@@ -1,0 +1,414 @@
+{
+  "_comment": "Where we ship. Read by backend/app/shipping.py and the bag's address form. United States: only the states in us_states; other states, territories and military mail are refused before payment.",
+  "countries": [
+    "GB",
+    "DE",
+    "CA",
+    "AU",
+    "AT",
+    "NL",
+    "US",
+    "FR",
+    "IT",
+    "ES",
+    "SE",
+    "PL",
+    "CH",
+    "NO",
+    "JP",
+    "SG",
+    "MY",
+    "NZ",
+    "MX"
+  ],
+  "us_states": {
+    "AL": "Alabama",
+    "AZ": "Arizona",
+    "AR": "Arkansas",
+    "CA": "California",
+    "CO": "Colorado",
+    "CT": "Connecticut",
+    "DE": "Delaware",
+    "DC": "Washington, D.C.",
+    "FL": "Florida",
+    "GA": "Georgia",
+    "ID": "Idaho",
+    "IL": "Illinois",
+    "IN": "Indiana",
+    "IA": "Iowa",
+    "KS": "Kansas",
+    "KY": "Kentucky",
+    "LA": "Louisiana",
+    "ME": "Maine",
+    "MD": "Maryland",
+    "MA": "Massachusetts",
+    "MI": "Michigan",
+    "MN": "Minnesota",
+    "MS": "Mississippi",
+    "MO": "Missouri",
+    "MT": "Montana",
+    "NE": "Nebraska",
+    "NV": "Nevada",
+    "NH": "New Hampshire",
+    "NJ": "New Jersey",
+    "NM": "New Mexico",
+    "NY": "New York",
+    "NC": "North Carolina",
+    "ND": "North Dakota",
+    "OH": "Ohio",
+    "OK": "Oklahoma",
+    "OR": "Oregon",
+    "PA": "Pennsylvania",
+    "RI": "Rhode Island",
+    "SC": "South Carolina",
+    "SD": "South Dakota",
+    "TN": "Tennessee",
+    "TX": "Texas",
+    "UT": "Utah",
+    "VT": "Vermont",
+    "VA": "Virginia",
+    "WA": "Washington",
+    "WV": "West Virginia",
+    "WI": "Wisconsin",
+    "WY": "Wyoming"
+  },
+  "us_blocked_zip_prefixes": [
+    "006",
+    "007",
+    "008",
+    "009",
+    "090",
+    "091",
+    "092",
+    "093",
+    "094",
+    "095",
+    "096",
+    "097",
+    "098",
+    "340",
+    "962",
+    "963",
+    "964",
+    "965",
+    "966",
+    "967",
+    "968",
+    "969",
+    "995",
+    "996",
+    "997",
+    "998",
+    "999"
+  ],
+  "state_required": [
+    "US",
+    "CA",
+    "AU",
+    "BR",
+    "MX",
+    "JP",
+    "MY"
+  ],
+  "postcode_patterns": {
+    "GB": "^[A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2}$",
+    "CA": "^[A-Z][0-9][A-Z][0-9][A-Z][0-9]$",
+    "NL": "^[0-9]{4}[A-Z]{2}$",
+    "US": "^[0-9]{5}([0-9]{4})?$",
+    "DE": "^[0-9]{5}$",
+    "FR": "^[0-9]{5}$",
+    "IT": "^[0-9]{5}$",
+    "ES": "^[0-9]{5}$",
+    "SE": "^[0-9]{5}$",
+    "PL": "^[0-9]{5}$",
+    "KR": "^[0-9]{5}$",
+    "MY": "^[0-9]{5}$",
+    "MX": "^[0-9]{5}$",
+    "AU": "^[0-9]{4}$",
+    "AT": "^[0-9]{4}$",
+    "CH": "^[0-9]{4}$",
+    "NO": "^[0-9]{4}$",
+    "NZ": "^[0-9]{4}$",
+    "SG": "^[0-9]{6}$",
+    "JP": "^[0-9]{7}$",
+    "BR": "^[0-9]{8}$"
+  },
+  "_remote_note": "Postcodes for overseas territories and remote islands outside the US that we don't ship to. Confirmed by Rachel; enforced while remote_confirmed is true.",
+  "remote_confirmed": true,
+  "remote_suggested": {
+    "GB": [
+      {
+        "area": "Jersey, Guernsey, Isle of Man",
+        "prefixes": [
+          "JE",
+          "GY",
+          "IM"
+        ],
+        "kind": "territory"
+      },
+      {
+        "area": "Gibraltar",
+        "prefixes": [
+          "GX"
+        ],
+        "kind": "territory"
+      },
+      {
+        "area": "British Forces (BFPO)",
+        "prefixes": [
+          "BF"
+        ],
+        "kind": "territory"
+      },
+      {
+        "area": "Shetland",
+        "prefixes": [
+          "ZE"
+        ],
+        "kind": "island"
+      },
+      {
+        "area": "Outer Hebrides",
+        "prefixes": [
+          "HS"
+        ],
+        "kind": "island"
+      },
+      {
+        "area": "Orkney",
+        "prefixes": [
+          "KW15",
+          "KW16",
+          "KW17"
+        ],
+        "kind": "island"
+      },
+      {
+        "area": "Isles of Scilly",
+        "prefixes": [
+          "TR21",
+          "TR22",
+          "TR23",
+          "TR24",
+          "TR25"
+        ],
+        "kind": "island"
+      }
+    ],
+    "FR": [
+      {
+        "area": "Overseas departments and territories (Guadeloupe, Martinique, French Guiana, Réunion, Mayotte, Saint-Pierre-et-Miquelon, Polynesia, New Caledonia…)",
+        "prefixes": [
+          "97",
+          "98"
+        ],
+        "kind": "territory"
+      }
+    ],
+    "ES": [
+      {
+        "area": "Canary Islands",
+        "prefixes": [
+          "35",
+          "38"
+        ],
+        "kind": "territory"
+      },
+      {
+        "area": "Ceuta, Melilla",
+        "prefixes": [
+          "51",
+          "52"
+        ],
+        "kind": "territory"
+      }
+    ],
+    "IT": [
+      {
+        "area": "Lampedusa and Linosa",
+        "prefixes": [
+          "92031"
+        ],
+        "kind": "island"
+      },
+      {
+        "area": "Pantelleria",
+        "prefixes": [
+          "91017"
+        ],
+        "kind": "island"
+      },
+      {
+        "area": "Aeolian Islands (Lipari and others)",
+        "prefixes": [
+          "98050",
+          "98055"
+        ],
+        "kind": "island"
+      }
+    ],
+    "DE": [
+      {
+        "area": "Heligoland",
+        "prefixes": [
+          "27498"
+        ],
+        "kind": "island"
+      }
+    ],
+    "NO": [
+      {
+        "area": "Svalbard",
+        "prefixes": [
+          "917"
+        ],
+        "kind": "territory"
+      },
+      {
+        "area": "Jan Mayen",
+        "prefixes": [
+          "8099"
+        ],
+        "kind": "territory"
+      }
+    ],
+    "AU": [
+      {
+        "area": "Norfolk Island",
+        "prefixes": [
+          "2899"
+        ],
+        "kind": "territory"
+      },
+      {
+        "area": "Christmas Island",
+        "prefixes": [
+          "6798"
+        ],
+        "kind": "territory"
+      },
+      {
+        "area": "Cocos (Keeling) Islands",
+        "prefixes": [
+          "6799"
+        ],
+        "kind": "territory"
+      },
+      {
+        "area": "Lord Howe Island",
+        "prefixes": [
+          "2898"
+        ],
+        "kind": "island"
+      },
+      {
+        "area": "Macquarie Island / Antarctic stations",
+        "prefixes": [
+          "7151"
+        ],
+        "kind": "territory"
+      },
+      {
+        "area": "Torres Strait Islands",
+        "prefixes": [
+          "4875"
+        ],
+        "kind": "island"
+      }
+    ],
+    "NZ": [
+      {
+        "area": "Chatham Islands",
+        "prefixes": [
+          "8942"
+        ],
+        "kind": "island"
+      },
+      {
+        "area": "Stewart Island",
+        "prefixes": [
+          "9818"
+        ],
+        "kind": "island"
+      },
+      {
+        "area": "Great Barrier Island",
+        "prefixes": [
+          "0991"
+        ],
+        "kind": "island"
+      }
+    ],
+    "JP": [
+      {
+        "area": "Izu Islands (Oshima, Niijima, Miyake, Hachijo…)",
+        "prefixes": [
+          "10001",
+          "10002",
+          "10003",
+          "10004",
+          "10005",
+          "10006",
+          "10011",
+          "10012",
+          "10013",
+          "10014",
+          "10015",
+          "10016",
+          "10017"
+        ],
+        "kind": "island"
+      },
+      {
+        "area": "Ogasawara Islands",
+        "prefixes": [
+          "10021",
+          "10022"
+        ],
+        "kind": "island"
+      },
+      {
+        "area": "Miyako Islands",
+        "prefixes": [
+          "906"
+        ],
+        "kind": "island"
+      },
+      {
+        "area": "Yaeyama Islands (Ishigaki…)",
+        "prefixes": [
+          "907"
+        ],
+        "kind": "island"
+      }
+    ],
+    "KR": [
+      {
+        "area": "Ulleungdo and Dokdo",
+        "prefixes": [
+          "402"
+        ],
+        "kind": "island"
+      }
+    ],
+    "MY": [
+      {
+        "area": "Labuan",
+        "prefixes": [
+          "87"
+        ],
+        "kind": "island"
+      }
+    ],
+    "BR": [
+      {
+        "area": "Fernando de Noronha",
+        "prefixes": [
+          "53990"
+        ],
+        "kind": "island"
+      }
+    ]
+  },
+  "_countries_note": "Brazil (CPF) and South Korea (PCCC) are paused: customs needs an ID number that checkout doesn't collect yet. Their postcode rules are kept for later."
+}

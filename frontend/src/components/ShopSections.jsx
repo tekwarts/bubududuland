@@ -3,7 +3,7 @@ import { Gift, Lock, RotateCcw, Truck } from "lucide-react";
 import { Link } from "react-router";
 import { useLocale } from "../context/LocaleContext";
 import { collectionForCategory } from "../config/collections";
-import { deliveryDays, useSiteSettings } from "../context/useSiteSettings";
+import { deliveryDays, handlingDays, useSiteSettings } from "../context/useSiteSettings";
 import { hasPair, variantFor } from "../utils/characters";
 import ProductCard from "./ProductCard";
 import Slider from "./Slider";
@@ -100,8 +100,8 @@ export function TrustColumns() {
   const { t, formatPrice } = useLocale();
   const site = useSiteSettings();
   const cols = [
-    { icon: Truck, title: t("trust.ship.title"), desc: t("trust.ship.desc", { days: deliveryDays(site), amount: formatPrice(site.free_shipping_threshold_cents) }) },
-    { icon: RotateCcw, title: t("trust.returns.title"), desc: t("trust.returns.desc") },
+    { icon: Truck, title: t("trust.ship.title"), desc: t("trust.ship.desc", { prep: handlingDays(site), days: deliveryDays(site), amount: formatPrice(site.free_shipping_threshold_cents) }) },
+    { icon: RotateCcw, title: t("trust.returns.title"), desc: t("trust.returns.desc", { days: site.return_days }) },
     { icon: Gift, title: t("trust.gift.title"), desc: t("trust.gift.desc") },
     { icon: Lock, title: t("trust.secure.title"), desc: t("trust.secure.desc") },
   ];

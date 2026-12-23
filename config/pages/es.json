@@ -1,0 +1,363 @@
+{
+ "common": {
+  "duties_off": "Los aranceles e impuestos de importación no están incluidos en nuestros precios. Según el país, es posible que el destinatario tenga que pagarlos al recibir el paquete.",
+  "duties_on": "Nosotros pagamos los aranceles e impuestos de importación.",
+  "duties_some": "**{countries}:** nosotros pagamos los aranceles e impuestos de importación. **Otros países:** no están incluidos en nuestros precios y es posible que el destinatario tenga que pagarlos al recibir el paquete.",
+  "operator": "{legal} es la empresa que gestiona {brand}. Dirección: {address}. {registration}."
+ },
+ "pages": {
+  "shipping": {
+   "title": "Envíos",
+   "description": "A qué países enviamos, cuánto tarda y cuánto cuesta.",
+   "blocks": [
+    [
+     "p",
+     "Preparamos todos los pedidos en Toronto, Canadá."
+    ],
+    [
+     "h",
+     "Cuánto tarda"
+    ],
+    [
+     "ul",
+     [
+      "**Preparación:** {handling} días laborables",
+      "**En camino:** {transit} días desde que sale de Toronto"
+     ]
+    ],
+    [
+     "p",
+     "Son plazos orientativos, no fechas garantizadas. La aduana o las épocas de más pedidos pueden retrasar la entrega."
+    ],
+    [
+     "h",
+     "Cuánto cuesta"
+    ],
+    [
+     "p",
+     "El envío es gratis a partir de {free}. Por debajo cuesta {fee}, o el importe equivalente en tu moneda que verás en la bolsa."
+    ],
+    [
+     "h",
+     "Dónde enviamos"
+    ],
+    [
+     "p",
+     "Enviamos a estos {count} países:"
+    ],
+    [
+     "countries"
+    ],
+    [
+     "h",
+     "Dónde no podemos enviar"
+    ],
+    [
+     "ul",
+     [
+      "**Estados Unidos:** solo enviamos a los 48 estados contiguos y a Washington, D.C. No enviamos a Alaska, Hawái, los territorios de EE. UU. ni a direcciones militares (APO/FPO/DPO).",
+      "**Resto de países:** no enviamos a territorios de ultramar ni a islas remotas, aunque pertenezcan a un país de la lista."
+     ]
+    ],
+    [
+     "p",
+     "Comprobamos tu dirección en la bolsa, antes de que pagues. Si más tarde vemos que no podemos llegar, te escribiremos y te devolveremos todo el importe."
+    ],
+    [
+     "h",
+     "Aduanas e impuestos"
+    ],
+    [
+     "duties"
+    ],
+    [
+     "p",
+     "¿Tienes dudas? Escríbenos a {email} o desde la [página de contacto](/pages/contact)."
+    ]
+   ]
+  },
+  "returns": {
+   "title": "Devoluciones",
+   "description": "Tienes {days} días desde la entrega para devolver artículos sin usar y con su embalaje original completo.",
+   "blocks": [
+    [
+     "p",
+     "¿Has cambiado de idea? Tienes {days} días desde la entrega para pedir la devolución. No hace falta que nos digas por qué."
+    ],
+    [
+     "form",
+     "returns"
+    ],
+    [
+     "h",
+     "Si cambias de idea"
+    ],
+    [
+     "ul",
+     [
+      "Los artículos deben estar sin usar y con el embalaje original completo.",
+      "Los gastos de devolución corren por tu cuenta.",
+      "No aceptamos cajas sorpresa abiertas, salvo que tengan un defecto de calidad."
+     ]
+    ],
+    [
+     "h",
+     "Si llega algo dañado, defectuoso o equivocado"
+    ],
+    [
+     "p",
+     "De eso nos encargamos nosotros. Envía una foto y tu número de pedido a {email} y te mandaremos otro o te devolveremos el dinero, sin que pagues ningún envío. También vale para cajas sorpresa abiertas."
+    ],
+    [
+     "h",
+     "Cómo funciona"
+    ],
+    [
+     "ol",
+     [
+      "Rellena el formulario de devolución de esta página.",
+      "Te confirmaremos la devolución por correo y te daremos la dirección en Toronto, Canadá. Espera a recibirlo antes de enviar nada.",
+      "Envíanos los artículos.",
+      "Te devolveremos el dinero en un plazo de 14 días desde que los recibamos, por el mismo medio de pago."
+     ]
+    ],
+    [
+     "p",
+     "Si cambias de idea, no reembolsamos los gastos de envío originales. Si el artículo llega dañado, defectuoso o equivocado, sí."
+    ],
+    [
+     "h",
+     "Tus derechos"
+    ],
+    [
+     "p",
+     "Estas condiciones se suman a los derechos que te da la ley de tu país, como el derecho de desistimiento de 14 días en la UE. No los limitan."
+    ],
+    [
+     "h",
+     "A quién le compras"
+    ],
+    [
+     "operator"
+    ],
+    [
+     "p",
+     "No envíes devoluciones a esta dirección."
+    ]
+   ]
+  },
+  "faq": {
+   "title": "Preguntas frecuentes",
+   "description": "Plazos, países, aduanas, cajas sorpresa, parejas a juego, pagos y devoluciones.",
+   "blocks": [
+    [
+     "h",
+     "Pedidos y envíos"
+    ],
+    [
+     "qa",
+     [
+      [
+       "¿Desde dónde enviáis?",
+       "Desde Toronto, Canadá."
+      ],
+      [
+       "¿Cuánto tardará mi pedido?",
+       "Lo preparamos en {handling} días laborables y después pasa {transit} días en camino. Son plazos orientativos."
+      ],
+      [
+       "¿Enviáis a mi país?",
+       "Enviamos a {count} países. Tienes la lista completa en [Envíos](/pages/shipping)."
+      ],
+      [
+       "¿Enviáis a Alaska, Hawái o direcciones militares?",
+       "Por ahora no. En Estados Unidos enviamos a los 48 estados contiguos y a Washington, D.C."
+      ],
+      [
+       "¿Cuánto cuesta el envío?",
+       "Es gratis a partir de {free}. Por debajo cuesta {fee}."
+      ],
+      [
+       "¿Tendré que pagar aduanas?",
+       "{duties}"
+      ],
+      [
+       "¿Me daréis un número de seguimiento?",
+       "Sí. Te lo enviamos por correo electrónico en cuanto salga tu pedido."
+      ],
+      [
+       "¿Puedo cambiar o cancelar mi pedido?",
+       "Sí. Escríbenos cuanto antes a {email} con tu número de pedido y te ayudamos a cambiarlo o cancelarlo. Si ya ha salido, todavía puedes [devolverlo](/pages/returns)."
+      ]
+     ]
+    ],
+    [
+     "h",
+     "Productos"
+    ],
+    [
+     "qa",
+     [
+      [
+       "¿Quiénes son Bubu y Dudu?",
+       "Bubu es el oso marrón y Dudu, el panda blanco. En China, Dudu se llama «Yier» (一二), así que quizá veas ese nombre en el embalaje."
+      ],
+      [
+       "¿Puedo elegir lo que viene en una caja sorpresa?",
+       "No, el modelo es una sorpresa."
+      ],
+      [
+       "¿Qué es una pareja a juego?",
+       "Un Bubu y un Dudu juntos, un 20 % más baratos que por separado."
+      ],
+      [
+       "¿Puedo añadir una nota de regalo?",
+       "Sí, es gratis. Escríbela en la bolsa antes de pagar."
+      ]
+     ]
+    ],
+    [
+     "h",
+     "Pagos y devoluciones"
+    ],
+    [
+     "qa",
+     [
+      [
+       "¿Cómo puedo pagar?",
+       "El pago se hace con Stripe. Allí verás los métodos disponibles para ti. Nosotros nunca vemos el número de tu tarjeta."
+      ],
+      [
+       "¿En qué moneda me cobraréis?",
+       "Nuestros precios están fijados en dólares estadounidenses. Los importes con «≈» son aproximados. En la bolsa verás en qué moneda se te cobrará."
+      ],
+      [
+       "¿Puedo devolver algo?",
+       "Sí, en los {days} días siguientes a la entrega, si está sin usar y con el embalaje completo. Los gastos de devolución corren por tu cuenta. Más información en [Devoluciones](/pages/returns)."
+      ],
+      [
+       "¿Puedo devolver una caja sorpresa abierta?",
+       "Solo si tiene un defecto de calidad."
+      ],
+      [
+       "¿Y si llega dañado o no es lo que pedí?",
+       "Envía una foto a {email}. Te mandaremos otro o te devolveremos el dinero, sin gastos de envío para ti."
+      ]
+     ]
+    ]
+   ]
+  },
+  "about": {
+   "title": "Sobre nosotros",
+   "description": "Peluches, cajas sorpresa, bolsos y regalos en pareja de Bubu & Dudu, enviados desde Toronto.",
+   "blocks": [
+    [
+     "lead",
+     "{tagline}"
+    ],
+    [
+     "p",
+     "Bubu & Dudu Land es una tienda de regalos en línea con peluches, cajas sorpresa, bolsos y pequeños recuerdos de Bubu y Dudu. Muchos vienen en pareja, para que cada uno se quede con el suyo."
+    ],
+    [
+     "h",
+     "Nuestra historia"
+    ],
+    [
+     "p",
+     "[TODO: Rachel 确认]"
+    ],
+    [
+     "h",
+     "Cómo trabajamos"
+    ],
+    [
+     "ul",
+     [
+      "Preparamos los pedidos en Toronto, Canadá, y enviamos a {count} países.",
+      "Puedes añadir gratis una nota de regalo a cualquier pedido.",
+      "Aceptamos devoluciones de artículos sin usar durante los {days} días siguientes a la entrega."
+     ]
+    ],
+    [
+     "h",
+     "Quién lleva la tienda"
+    ],
+    [
+     "operator"
+    ],
+    [
+     "p",
+     "Escríbenos a {email} o desde la [página de contacto](/pages/contact)."
+    ]
+   ]
+  },
+  "contact": {
+   "title": "Contacto",
+   "description": "¿Dudas sobre un pedido, una devolución o un producto? Escríbenos.",
+   "blocks": [
+    [
+     "p",
+     "Escríbenos a {email} o desde aquí mismo. Si es sobre un pedido, incluye el número."
+    ],
+    [
+     "form",
+     "contact"
+    ],
+    [
+     "p",
+     "Respondemos en horario laboral."
+    ],
+    [
+     "p",
+     "¿Quieres devolver algo? Usa mejor el [formulario de devolución](/pages/returns)."
+    ],
+    [
+     "h",
+     "Datos de la empresa"
+    ],
+    [
+     "operator"
+    ],
+    [
+     "p",
+     "Es nuestro domicilio social. No envíes devoluciones aquí."
+    ]
+   ]
+  }
+ },
+ "forms": {
+  "name": "Tu nombre",
+  "email": "Correo electrónico",
+  "order": "Número de pedido",
+  "order_hint": "Está en tu correo de confirmación.",
+  "order_optional": "Número de pedido (opcional)",
+  "reason": "Motivo (opcional)",
+  "message": "Mensaje",
+  "sending": "Enviando…",
+  "back": "Volver",
+  "error": "Algo ha fallado. Inténtalo de nuevo o escribe a {email}.",
+  "returns_title": "Solicitar una devolución",
+  "returns_open": "Desistir o devolver un pedido",
+  "returns_items": "¿Qué artículos? (déjalo vacío si es todo el pedido)",
+  "returns_next": "Continuar",
+  "returns_check": "Comprueba tus datos",
+  "returns_confirm": "Confirmar desistimiento o devolución",
+  "returns_done": "Hemos recibido tu solicitud",
+  "returns_done_text": "Tu referencia es {ref}, recibida el {date}. Te escribiremos con los siguientes pasos. No envíes nada hasta entonces.",
+  "email_yes": "Te hemos enviado una confirmación a {to}.",
+  "email_no": "No hemos podido enviarte el correo de confirmación. Guarda esta referencia.",
+  "contact_title": "Envíanos un mensaje",
+  "contact_send": "Enviar mensaje",
+  "contact_done": "¡Gracias! Hemos recibido tu mensaje.",
+  "contact_done_text": "Te responderemos a {to}."
+ },
+ "chat": {
+  "title": "Dudu (Yier)",
+  "role": "Te ayuda en la tienda",
+  "hello": "¡Hola, soy Dudu! Toca una pregunta o déjanos un mensaje. Una persona de verdad te responderá por correo en horario laboral.",
+  "message": "Dejar un mensaje",
+  "back": "Volver a las preguntas",
+  "questions": "Preguntas rápidas"
+ }
+}

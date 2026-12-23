@@ -3,6 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.currencies import LOCAL_PRICE_CURRENCIES
+from app.shipping import ShippingAddress
 
 MAX_IMAGES = 8
 
@@ -212,6 +213,8 @@ class CheckoutSessionRequest(BaseModel):
     gift_note: str = Field(default="", max_length=250)
     promo_code: str = Field(default="", max_length=32)
     customer_email: str | None = None
+    # Checked against our shipping rules before payment. Required (see create_checkout_session).
+    shipping_address: ShippingAddress | None = None
     # The shopper's display currency. Charged exactly if every item has a local price.
     currency: str = Field(default="USD", max_length=3)
 

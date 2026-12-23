@@ -1,0 +1,363 @@
+{
+ "common": {
+  "duties_off": "Les droits de douane et taxes d'importation ne sont pas compris dans nos prix. Selon le pays, ils peuvent être réclamés au destinataire à l'arrivée du colis.",
+  "duties_on": "Nous prenons en charge les droits de douane et taxes d'importation.",
+  "duties_some": "**{countries} :** nous prenons en charge les droits de douane et taxes d'importation. **Autres pays :** ils ne sont pas compris dans nos prix et peuvent être réclamés au destinataire à l'arrivée du colis.",
+  "operator": "{brand} est exploité par {legal}, {address}. {registration}."
+ },
+ "pages": {
+  "shipping": {
+   "title": "Livraison",
+   "description": "Pays livrés, délais et frais de livraison de Bubu & Dudu Land.",
+   "blocks": [
+    [
+     "p",
+     "Toutes les commandes sont préparées à Toronto, au Canada."
+    ],
+    [
+     "h",
+     "Délais"
+    ],
+    [
+     "ul",
+     [
+      "**Préparation :** {handling} jours ouvrés",
+      "**Acheminement :** {transit} jours après le départ de Toronto"
+     ]
+    ],
+    [
+     "p",
+     "Ces délais sont donnés à titre indicatif, sans garantie de date. Un contrôle en douane ou une période chargée peut les allonger."
+    ],
+    [
+     "h",
+     "Frais de livraison"
+    ],
+    [
+     "p",
+     "La livraison est offerte dès {free} d'achat. En dessous, elle coûte {fee}, ou l'équivalent dans votre devise affiché dans le panier."
+    ],
+    [
+     "h",
+     "Pays livrés"
+    ],
+    [
+     "p",
+     "Nous livrons dans ces {count} pays :"
+    ],
+    [
+     "countries"
+    ],
+    [
+     "h",
+     "Où nous ne livrons pas"
+    ],
+    [
+     "ul",
+     [
+      "**États-Unis :** nous livrons uniquement les 48 États contigus et Washington, D.C. L'Alaska, Hawaï, les territoires américains et les adresses militaires (APO/FPO/DPO) ne sont pas desservis.",
+      "**Autres pays :** nous ne livrons ni les territoires d'outre-mer ni les îles isolées, même s'ils dépendent d'un pays de la liste."
+     ]
+    ],
+    [
+     "p",
+     "Votre adresse est vérifiée dans le panier, avant le paiement. Si nous découvrons ensuite qu'elle n'est pas desservie, nous vous écrivons et vous remboursons intégralement."
+    ],
+    [
+     "h",
+     "Douane et taxes d'importation"
+    ],
+    [
+     "duties"
+    ],
+    [
+     "p",
+     "Une question ? Écrivez à {email} ou passez par la [page contact](/pages/contact)."
+    ]
+   ]
+  },
+  "returns": {
+   "title": "Retours",
+   "description": "Vous avez {days} jours après la livraison pour retourner un article non utilisé, dans son emballage d'origine complet.",
+   "blocks": [
+    [
+     "p",
+     "Vous avez changé d'avis ? Vous avez {days} jours après la livraison pour demander un retour, sans avoir à vous justifier."
+    ],
+    [
+     "form",
+     "returns"
+    ],
+    [
+     "h",
+     "Si vous changez d'avis"
+    ],
+    [
+     "ul",
+     [
+      "Les articles ne doivent pas avoir servi et l'emballage d'origine doit être complet.",
+      "Les frais de retour sont à votre charge.",
+      "Les boîtes mystère ouvertes ne sont pas reprises, sauf défaut de qualité."
+     ]
+    ],
+    [
+     "h",
+     "Article abîmé, défectueux ou erreur de notre part"
+    ],
+    [
+     "p",
+     "C'est à nous de réparer ça. Envoyez une photo et votre numéro de commande à {email} : nous vous renvoyons l'article ou nous vous remboursons, sans aucun frais de port pour vous. Cela vaut aussi pour les boîtes mystère ouvertes."
+    ],
+    [
+     "h",
+     "Comment se passe un retour"
+    ],
+    [
+     "ol",
+     [
+      "Remplissez le formulaire de retour sur cette page.",
+      "Nous validons votre demande par e-mail et vous donnons l'adresse de retour à Toronto, au Canada. Attendez cet e-mail avant d'expédier quoi que ce soit.",
+      "Renvoyez-nous les articles.",
+      "Nous vous remboursons sous 14 jours après réception, sur votre moyen de paiement d'origine."
+     ]
+    ],
+    [
+     "p",
+     "Si vous changez d'avis, les frais de livraison initiaux ne sont pas remboursés. Si l'article est abîmé, défectueux ou erroné, nous les remboursons."
+    ],
+    [
+     "h",
+     "Vos droits"
+    ],
+    [
+     "p",
+     "Ces conditions s'ajoutent aux droits que la loi de votre pays vous accorde, comme le droit de rétractation de 14 jours dans l'UE. Elles ne les limitent pas."
+    ],
+    [
+     "h",
+     "Votre vendeur"
+    ],
+    [
+     "operator"
+    ],
+    [
+     "p",
+     "N'envoyez pas de retours à cette adresse."
+    ]
+   ]
+  },
+  "faq": {
+   "title": "Questions fréquentes",
+   "description": "Délais, pays livrés, douane, boîtes mystère, duos, paiement et retours : les réponses en bref.",
+   "blocks": [
+    [
+     "h",
+     "Commande et livraison"
+    ],
+    [
+     "qa",
+     [
+      [
+       "D'où partent les colis ?",
+       "De Toronto, au Canada."
+      ],
+      [
+       "Quand vais-je recevoir ma commande ?",
+       "Nous la préparons en {handling} jours ouvrés, puis comptez {transit} jours d'acheminement. Ces délais sont indicatifs."
+      ],
+      [
+       "Livrez-vous dans mon pays ?",
+       "Nous livrons dans {count} pays. La liste complète est sur la page [Livraison](/pages/shipping)."
+      ],
+      [
+       "Livrez-vous en Alaska, à Hawaï ou aux adresses militaires ?",
+       "Pas pour le moment. Aux États-Unis, nous livrons les 48 États contigus et Washington, D.C."
+      ],
+      [
+       "Combien coûte la livraison ?",
+       "Elle est offerte dès {free}. En dessous, elle coûte {fee}."
+      ],
+      [
+       "Aurai-je des droits de douane à payer ?",
+       "{duties}"
+      ],
+      [
+       "Vais-je recevoir un numéro de suivi ?",
+       "Oui. Nous vous l'envoyons par e-mail dès que votre commande est expédiée."
+      ],
+      [
+       "Puis-je modifier ou annuler ma commande ?",
+       "Oui. Écrivez au plus vite à {email} avec votre numéro de commande et nous vous aiderons à la modifier ou à l'annuler. Si elle est déjà partie, vous pouvez toujours la [retourner](/pages/returns)."
+      ]
+     ]
+    ],
+    [
+     "h",
+     "Produits"
+    ],
+    [
+     "qa",
+     [
+      [
+       "Qui sont Bubu et Dudu ?",
+       "Bubu est l'ours brun et Dudu le panda blanc. En Chine, Dudu s'appelle « Yier » (一二) : vous verrez peut-être ce nom sur l'emballage."
+      ],
+      [
+       "Peut-on choisir ce qu'il y a dans une boîte mystère ?",
+       "Non, le modèle est une surprise."
+      ],
+      [
+       "Qu'est-ce qu'un duo ?",
+       "Un Bubu et un Dudu ensemble, 20 % moins cher que les deux achetés séparément."
+      ],
+      [
+       "Puis-je ajouter un petit mot ?",
+       "Oui, c'est offert. Écrivez-le dans le panier avant de payer."
+      ]
+     ]
+    ],
+    [
+     "h",
+     "Paiement et retours"
+    ],
+    [
+     "qa",
+     [
+      [
+       "Comment payer ?",
+       "Le paiement passe par Stripe, qui affiche les moyens de paiement disponibles pour vous. Nous ne voyons jamais votre numéro de carte."
+      ],
+      [
+       "Dans quelle devise serai-je débité ?",
+       "Nos prix sont fixés en dollars américains. Les montants précédés de « ≈ » sont des estimations. Le panier indique la devise du débit."
+      ],
+      [
+       "Puis-je retourner un article ?",
+       "Oui, dans les {days} jours après la livraison, s'il n'a pas servi et que l'emballage est complet. Les frais de retour sont à votre charge. Voir [Retours](/pages/returns)."
+      ],
+      [
+       "Puis-je retourner une boîte mystère ouverte ?",
+       "Seulement en cas de défaut de qualité."
+      ],
+      [
+       "Et si l'article arrive abîmé, ou si ce n'est pas le bon ?",
+       "Envoyez une photo à {email}. Nous le remplaçons ou le remboursons, sans frais de port pour vous."
+      ]
+     ]
+    ]
+   ]
+  },
+  "about": {
+   "title": "À propos",
+   "description": "Peluches, boîtes mystère, sacs et cadeaux en duo Bubu & Dudu, expédiés de Toronto.",
+   "blocks": [
+    [
+     "lead",
+     "{tagline}"
+    ],
+    [
+     "p",
+     "Bubu & Dudu Land est une boutique de cadeaux en ligne : peluches, boîtes mystère, sacs et petits souvenirs à l'effigie de Bubu et Dudu. Beaucoup existent en duo, pour que chacun garde le sien."
+    ],
+    [
+     "h",
+     "Notre histoire"
+    ],
+    [
+     "p",
+     "[TODO: Rachel 确认]"
+    ],
+    [
+     "h",
+     "Comment ça marche"
+    ],
+    [
+     "ul",
+     [
+      "Les commandes sont préparées à Toronto, au Canada, et livrées dans {count} pays.",
+      "Vous pouvez ajouter gratuitement un petit mot à chaque commande.",
+      "Les articles non utilisés peuvent être retournés dans les {days} jours après la livraison."
+     ]
+    ],
+    [
+     "h",
+     "Qui gère la boutique"
+    ],
+    [
+     "operator"
+    ],
+    [
+     "p",
+     "Écrivez-nous à {email} ou via la [page contact](/pages/contact)."
+    ]
+   ]
+  },
+  "contact": {
+   "title": "Contact",
+   "description": "Une question sur une commande, un retour ou un produit ? Écrivez-nous.",
+   "blocks": [
+    [
+     "p",
+     "Écrivez-nous à {email} ou directement ici. Si votre message concerne une commande, indiquez son numéro."
+    ],
+    [
+     "form",
+     "contact"
+    ],
+    [
+     "p",
+     "Nous répondons pendant nos heures de travail."
+    ],
+    [
+     "p",
+     "Vous souhaitez renvoyer un article ? Utilisez plutôt le [formulaire de retour](/pages/returns)."
+    ],
+    [
+     "h",
+     "Informations sur l'entreprise"
+    ],
+    [
+     "operator"
+    ],
+    [
+     "p",
+     "Il s'agit de notre siège social. N'y envoyez pas de retours."
+    ]
+   ]
+  }
+ },
+ "forms": {
+  "name": "Votre nom",
+  "email": "E-mail",
+  "order": "Numéro de commande",
+  "order_hint": "Il figure dans votre e-mail de confirmation.",
+  "order_optional": "Numéro de commande (facultatif)",
+  "reason": "Motif (facultatif)",
+  "message": "Message",
+  "sending": "Envoi…",
+  "back": "Retour",
+  "error": "Une erreur est survenue. Réessayez ou écrivez à {email}.",
+  "returns_title": "Demander un retour",
+  "returns_open": "Se rétracter ou retourner une commande",
+  "returns_items": "Quels articles ? (laissez vide pour toute la commande)",
+  "returns_next": "Continuer",
+  "returns_check": "Vérifiez vos informations",
+  "returns_confirm": "Confirmer la rétractation ou le retour",
+  "returns_done": "Votre demande est enregistrée",
+  "returns_done_text": "Votre référence : {ref}, reçue le {date}. Nous vous écrirons pour la suite. N'expédiez rien d'ici là.",
+  "email_yes": "Une confirmation est en route vers {to}.",
+  "email_no": "L'e-mail de confirmation n'a pas pu partir. Conservez bien cette référence.",
+  "contact_title": "Envoyez-nous un message",
+  "contact_send": "Envoyer",
+  "contact_done": "Merci, message bien reçu !",
+  "contact_done_text": "Nous répondrons à {to}."
+ },
+ "chat": {
+  "title": "Dudu (Yier)",
+  "role": "À votre service",
+  "hello": "Bonjour, moi c'est Dudu ! Choisissez une question ou laissez un message. Une vraie personne vous répondra par e-mail pendant nos heures de travail.",
+  "message": "Laisser un message",
+  "back": "Retour aux questions",
+  "questions": "Questions rapides"
+ }
+}

@@ -10,6 +10,7 @@ from app.kv import FileKV, RedisKV
 from app.main import app
 from app.schemas import Product
 from app.store import ProductStore
+from mock_catalog import US_ADDRESS
 
 client = TestClient(app)
 
@@ -45,7 +46,7 @@ def _buy(product, qty=1, currency="USD"):
     return client.post(
         "/api/checkout/session",
         json={
-            "items": [{"product_id": product["id"], "variant_id": product["variants"][0]["id"], "quantity": qty}],
+            "shipping_address": US_ADDRESS, "items": [{"product_id": product["id"], "variant_id": product["variants"][0]["id"], "quantity": qty}],
             "currency": currency,
         },
     )
@@ -234,13 +235,13 @@ def test_variant_price_and_image_override():
     assert full["image_url"] == "/uploads/set.webp"
     res = client.post(
         "/api/checkout/session",
-        json={"items": [{"product_id": p["id"], "variant_id": full["id"], "quantity": 2}], "currency": "USD"},
+        json={"shipping_address": US_ADDRESS, "items": [{"product_id": p["id"], "variant_id": full["id"], "quantity": 2}], "currency": "USD"},
     )
     assert res.status_code == 200, res.text
     assert res.json()["subtotal_cents"] == 7200
     res = client.post(
         "/api/checkout/session",
-        json={"items": [{"product_id": p["id"], "variant_id": full["id"], "quantity": 1}], "currency": "EUR"},
+        json={"shipping_address": US_ADDRESS, "items": [{"product_id": p["id"], "variant_id": full["id"], "quantity": 1}], "currency": "EUR"},
     )
     assert res.status_code == 200, res.text
     assert res.json()["currency"].lower() == "eur"

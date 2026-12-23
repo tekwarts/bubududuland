@@ -8,6 +8,7 @@ from app.config import get_settings
 from app.main import app
 from app.schemas import CheckoutLineSummary, OrderSessionDetails
 from app.stripe_service import mark_order_from_stripe_session, save_order
+from mock_catalog import US_ADDRESS
 from tests.test_account import google, sign_in  # noqa: F401 — fixture reuse
 
 
@@ -101,7 +102,7 @@ def test_no_api_key_sends_nothing(monkeypatch):
 
 def test_demo_guest_placeholder_gets_no_customer_email(resend):
     res = TestClient(app).post("/api/checkout/session", json={
-        "items": [{"product_id": "prod_cuddle_pillow", "variant_id": "var_cloud_white", "quantity": 1}]})
+        "shipping_address": US_ADDRESS, "items": [{"product_id": "prod_cuddle_pillow", "variant_id": "var_cloud_white", "quantity": 1}]})
     assert res.status_code == 200
     assert [m["to"] for m in resend.sent] == [["owner@example.com"]]
 

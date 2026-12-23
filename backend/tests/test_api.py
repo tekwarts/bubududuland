@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from app.main import app
+from mock_catalog import US_ADDRESS
 
 client = TestClient(app)
 
@@ -54,7 +55,7 @@ def test_checkout_session_demo_mode_and_promo():
 
     code = welcome_code_for("demo-promo@example.com")
     payload = {
-        "items": [
+        "shipping_address": US_ADDRESS, "items": [
             {"product_id": "prod_cuddle_pillow", "variant_id": "var_cloud_white", "quantity": 1},
             {"product_id": "prod_cuddle_stickers", "variant_id": "var_matte_finish", "quantity": 1},
         ],
@@ -79,7 +80,7 @@ def test_checkout_session_demo_mode_and_promo():
 
 def test_grand_tour_promo_requires_all_five_lands():
     incomplete_payload = {
-        "items": [
+        "shipping_address": US_ADDRESS, "items": [
             {"product_id": "prod_cuddle_pillow", "variant_id": "var_cloud_white", "quantity": 1},
         ],
         "promo_code": "GRANDTOUR20",
@@ -95,7 +96,7 @@ def test_grand_tour_promo_requires_all_five_lands():
     assert promo_check.status_code == 400
 
     complete_payload = {
-        "items": [
+        "shipping_address": US_ADDRESS, "items": [
             {"product_id": "prod_cuddle_pillow", "variant_id": "var_cloud_white", "quantity": 1},
             {"product_id": "prod_piggyback_pin", "variant_id": "var_rose_gold", "quantity": 1},
             {"product_id": "prod_paper_plane_keychain", "variant_id": "var_gold_clasp", "quantity": 1},
@@ -116,6 +117,6 @@ def test_grand_tour_promo_requires_all_five_lands():
 def test_checkout_rejects_invalid_product():
     res = client.post(
         "/api/checkout/session",
-        json={"items": [{"product_id": "nope", "variant_id": "nope", "quantity": 1}]},
+        json={"shipping_address": US_ADDRESS, "items": [{"product_id": "nope", "variant_id": "nope", "quantity": 1}]},
     )
     assert res.status_code == 400

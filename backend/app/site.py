@@ -15,6 +15,7 @@ import time
 from functools import lru_cache
 from pathlib import Path
 
+from app import shipping
 from app.kv import get_kv
 
 SETTINGS_KEY = "site_settings"
@@ -36,39 +37,34 @@ def brand() -> dict:
     return {k: v for k, v in data.items() if not k.startswith("_") and not k.endswith("_todo")}
 
 
-# Countries Stripe Checkout accepts today. [TODO: Rachel 确认] replace with the
-# Yanwen (燕文) destination list; remote areas go in ``remote_postcodes``.
-INITIAL_SHIPPING_COUNTRIES = [
-    "US", "CA", "GB", "DE", "FR", "ES", "IT", "NL", "BE", "AT", "CH",
-    "IE", "PT", "SE", "DK", "FI", "NO", "PL", "AU", "NZ", "JP", "SG",
-    "HK", "MX",
-]
-
 DEFAULT_SETTINGS: dict = {
-    "shipping_countries": INITIAL_SHIPPING_COUNTRIES,
-    # True until Rachel replaces the list above; the site then says
-    # "Ships internationally" instead of "Ships to N countries".
-    "shipping_countries_provisional": True,
-    # {"CA": ["X0A", "X0B"], ...}: postcode prefixes we cannot deliver to.
+    "shipping_countries": shipping.rules()["countries"],
+    # When True the site says "Ships internationally" instead of "Ships to N countries".
+    "shipping_countries_provisional": False,
+    # {"CA": ["X0A", "X0B"], ...}: extra postcode prefixes we cannot deliver to.
     "remote_postcodes": {},
+    # Business days to pack an order, then calendar days in transit.
+    "handling_days_min": 3,
+    "handling_days_max": 7,
     "delivery_days_min": 10,
     "delivery_days_max": 20,
     "free_shipping_threshold_cents": 5000,
-    # DUTIES_INCLUDED: off by default; per-country overrides {"CA": true}.
+    # Who pays duties: the customer by default; we pay for the countries set to True here.
     "duties_included_default": False,
-    "duties_included_countries": {},
+    "duties_included_countries": {"US": True},
     # "Only X left" — off until stock counts are confirmed real.
     "show_low_stock": False,
     "low_stock_threshold": 5,
     "return_days": 14,
     "announcement": {
         "enabled": True,
-        "deadline": "2027-01-24",
+        # Last day it is shown (Toronto time).
+        "deadline": "2027-01-20",
         "text": {
-            "en": "Order by Jan 24 for Valentine's delivery",
-            "de": "Bis 24. Jan. bestellen für Lieferung zum Valentinstag",
-            "fr": "Commandez avant le 24 janv. pour une livraison à la Saint-Valentin",
-            "es": "Pide antes del 24 de enero para recibirlo en San Valentín",
+            "en": "Order by Jan 20 for the best chance of Valentine's delivery",
+            "de": "Am besten bis 20. Januar bestellen, damit es zum Valentinstag klappen kann",
+            "fr": "Commande d'ici le 20 janvier pour mettre toutes les chances de ton côté avant la Saint-Valentin",
+            "es": "Haz tu pedido hasta el 20 de enero para tener más opciones de recibirlo por San Valentín",
         },
     },
 }
@@ -125,12 +121,14 @@ def shipping_countries() -> list[str]:
     return [c.upper() for c in get_settings_doc()["shipping_countries"]]
 
 
-def is_remote_postcode(country: str | None, postcode: str | None) -> bool:
-    if not country or not postcode:
-        return False
-    prefixes = get_settings_doc()["remote_postcodes"].get(country.upper(), [])
-    norm = postcode.replace(" ", "").upper()
-    return any(norm.startswith(p.replace(" ", "").upper()) for p in prefixes if p)
+def handling_text() -> str:
+    s = get_settings_doc()
+    return f"{s['handling_days_min']}–{s['handling_days_max']} business days"
+
+
+def transit_text() -> str:
+    s = get_settings_doc()
+    return f"{s['delivery_days_min']}–{s['delivery_days_max']} days"
 
 
 def public_settings() -> dict:
@@ -140,6 +138,8 @@ def public_settings() -> dict:
         "brand": brand(),
         "shipping_countries": s["shipping_countries"],
         "shipping_countries_provisional": s["shipping_countries_provisional"],
+        "handling_days_min": s["handling_days_min"],
+        "handling_days_max": s["handling_days_max"],
         "delivery_days_min": s["delivery_days_min"],
         "delivery_days_max": s["delivery_days_max"],
         "free_shipping_threshold_cents": s["free_shipping_threshold_cents"],

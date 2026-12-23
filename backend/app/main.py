@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from app import pages, seo
 from app.config import get_settings, is_hosted
 from app.kv import StorageNotConfigured
-from app.routers import account, admin, checkout, locale, products, site_info
+from app.routers import account, admin, admin_orders, checkout, locale, products, site_info, support
 
 logger = logging.getLogger("bubududuland")
 
@@ -61,8 +61,10 @@ def create_app() -> FastAPI:
     app.include_router(checkout.router)
     app.include_router(locale.router)
     app.include_router(admin.router)
+    app.include_router(admin_orders.router)
     app.include_router(account.router)
     app.include_router(site_info.router)
+    app.include_router(support.router)
 
     # Local dev only: hosted images live in Cloud Storage / Vercel Blob.
     if not is_hosted():
@@ -89,7 +91,7 @@ def _mount_frontend(app: FastAPI, root: Path, staging: bool = False) -> None:
     @app.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
     def sitemap():
         return Response(
-            seo.sitemap_xml(pages.sitemap_entries() if hasattr(pages, "sitemap_entries") else None),
+            seo.sitemap_xml(pages.sitemap_entries()),
             media_type="application/xml",
             headers={"Cache-Control": "public, max-age=600"},
         )

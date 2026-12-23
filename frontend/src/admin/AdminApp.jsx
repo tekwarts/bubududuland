@@ -27,32 +27,24 @@ import ProductCard from "../components/ProductCard";
 import { LocaleProvider } from "../context/LocaleContext";
 import { CartProvider } from "../context/CartContext";
 import { compressImage } from "./imageUpload";
+import OrdersPage, { needsAction } from "./OrdersPage";
+import {
+  CURRENCY_DIVISOR,
+  FilterChips,
+  LOCAL_CURRENCIES,
+  PageHead,
+  STATUS_LABEL,
+  SearchInput,
+  fmtDate,
+  formatOrderAmount,
+  revenueText,
+} from "./shared";
 
 const TOKEN_KEY = "bubududuland_admin_token";
 const MOODS = ["Cozy", "Playful", "Adventure", "Sweet", "Breezy"];
 const LANDS = PARK_ZONES.map((z) => z.land);
 const EXTRA_LANGS = LANGUAGES.filter((l) => l.code !== "en");
 const MAX_IMAGES = 8;
-// Must match backend app/currencies.py
-const LOCAL_CURRENCIES = [
-  { code: "EUR", symbol: "€", zeroDecimal: false },
-  { code: "GBP", symbol: "£", zeroDecimal: false },
-  { code: "JPY", symbol: "¥", zeroDecimal: true },
-  { code: "CAD", symbol: "CA$", zeroDecimal: false },
-  { code: "AUD", symbol: "A$", zeroDecimal: false },
-];
-const CURRENCY_DIVISOR = Object.fromEntries(LOCAL_CURRENCIES.map((c) => [c.code, c.zeroDecimal ? 1 : 100]));
-
-function formatOrderAmount(amount, currency = "usd") {
-  const code = currency.toUpperCase();
-  const divisor = CURRENCY_DIVISOR[code] ?? 100;
-  try {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency: code }).format(amount / divisor);
-  } catch {
-    return `${code} ${(amount / divisor).toFixed(2)}`;
-  }
-}
-
 function readToken() {
   try {
     return sessionStorage.getItem(TOKEN_KEY) || "";
@@ -329,69 +321,6 @@ function Switch({ checked, onChange, label, hideLabel = false, disabled = false 
     </label>
   );
 }
-
-function FilterChips({ options, value, onChange, label }) {
-  return (
-    <div className="admin-chips" role="group" aria-label={label}>
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          className={`admin-chip ${value === o.value ? "active" : ""} ${o.tone || ""}`}
-          aria-pressed={value === o.value}
-          onClick={() => onChange(o.value)}
-        >
-          {o.label}
-          {o.count != null && <span className="admin-chip-count">{o.count}</span>}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function PageHead({ title, subtitle, children }) {
-  return (
-    <div className="admin-page-head">
-      <div>
-        <h1 className="admin-page-title">{title}</h1>
-        {subtitle && <p className="admin-page-sub">{subtitle}</p>}
-      </div>
-      {children && <div className="admin-page-actions">{children}</div>}
-    </div>
-  );
-}
-
-function SearchInput({ value, onChange, placeholder, label }) {
-  return (
-    <div className="admin-search">
-      <Search size={16} aria-hidden="true" />
-      <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={label} />
-      {value && (
-        <button type="button" onClick={() => onChange("")} aria-label="Clear search">
-          <X size={14} />
-        </button>
-      )}
-    </div>
-  );
-}
-
-function revenueText(orders) {
-  const byCurrency = orders
-    .filter((o) => o.status === "paid")
-    .reduce((acc, o) => {
-      const code = (o.currency || "usd").toUpperCase();
-      acc[code] = (acc[code] || 0) + o.total_cents;
-      return acc;
-    }, {});
-  return (
-    Object.entries(byCurrency)
-      .map(([code, amount]) => formatOrderAmount(amount, code))
-      .join(" + ") || formatOrderAmount(0)
-  );
-}
-
-const fmtDate = (ts, withTime = false) =>
-  ts ? (withTime ? new Date(ts * 1000).toLocaleString() : new Date(ts * 1000).toLocaleDateString()) : "—";
 
 // ---------------------------------------------------------------------------
 // Product editor (side sheet)
@@ -1292,96 +1221,7 @@ function ProductsPanel({ products, loading, initialFilter, onAdd, onOpen, onTogg
 }
 
 // ---------------------------------------------------------------------------
-// Orders & subscribers
-
-const STATUS_LABEL = { paid: "Paid", unpaid: "Awaiting payment", expired: "Expired", failed: "Failed" };
-
-function OrdersPanel({ orders, error }) {
-  const [status, setStatus] = useState("all");
-  const [query, setQuery] = useState("");
-
-  if (error) return <div className="admin-error">{error}</div>;
-  if (!orders) return <p className="admin-empty">Loading orders…</p>;
-
-  const count = (s) => orders.filter((o) => o.status === s).length;
-  const q = query.trim().toLowerCase();
-  const filtered = orders.filter(
-    (o) =>
-      (status === "all" || o.status === status) &&
-      (!q ||
-        (o.customer_email || "guest").toLowerCase().includes(q) ||
-        o.items.some((i) => i.name.toLowerCase().includes(q)))
-  );
-
-  return (
-    <>
-      <PageHead
-        title="Orders"
-        subtitle={`${count("paid")} paid · ${revenueText(orders)} revenue (latest ${orders.length} checkouts)`}
-      />
-      <div className="admin-toolbar">
-        <SearchInput value={query} onChange={setQuery} placeholder="Search email or item…" label="Search orders" />
-      </div>
-      <FilterChips
-        label="Filter by order status"
-        value={status}
-        onChange={setStatus}
-        options={[
-          { value: "all", label: "All", count: orders.length },
-          ...Object.keys(STATUS_LABEL).map((s) => ({ value: s, label: STATUS_LABEL[s], count: count(s) })),
-        ]}
-      />
-      {filtered.length === 0 ? (
-        <div className="admin-empty-state">
-          <p>{orders.length ? "No orders match these filters." : "No orders yet. They appear here as soon as shoppers check out."}</p>
-        </div>
-      ) : (
-        <div className="admin-table">
-          {filtered.map((o) => (
-            <details key={o.session_id} className="admin-order">
-              <summary>
-                <div className="admin-td-text">
-                  <strong>{o.customer_email || "Guest"}</strong>
-                  <span className="admin-td-meta">
-                    {fmtDate(o.created_at, true)} · {o.items.reduce((n, i) => n + i.quantity, 0)} items ·{" "}
-                    {o.mode === "demo" ? "Demo" : "Stripe"}
-                  </span>
-                </div>
-                <span className="admin-mini-amount">{formatOrderAmount(o.total_cents, o.currency)}</span>
-                <span className={`admin-badge ${o.status === "paid" ? "ok" : o.status === "failed" ? "danger" : "muted"}`}>
-                  {STATUS_LABEL[o.status] || o.status}
-                </span>
-                <ChevronRight size={16} className="admin-order-chevron" aria-hidden="true" />
-              </summary>
-              <div className="admin-order-body">
-                {o.items.map((i, idx) => (
-                  <div key={idx} className="admin-order-line">
-                    <span>
-                      {i.quantity}× {i.name} <em>({i.variant_label})</em>
-                    </span>
-                    <span>{formatOrderAmount(i.line_total_cents, o.currency)}</span>
-                  </div>
-                ))}
-                {o.promo_code && (
-                  <div className="admin-order-line">
-                    <span>Promo {o.promo_code}</span>
-                    <span>−{formatOrderAmount(o.discount_cents, o.currency)}</span>
-                  </div>
-                )}
-                <div className="admin-order-line">
-                  <span>Shipping</span>
-                  <span>{formatOrderAmount(o.shipping_cents, o.currency)}</span>
-                </div>
-                {o.gift_note && <div className="admin-order-note">Postcard: “{o.gift_note}”</div>}
-                <div className="admin-hint">Session {o.session_id}</div>
-              </div>
-            </details>
-          ))}
-        </div>
-      )}
-    </>
-  );
-}
+// Subscribers
 
 function SubscribersPanel({ subs, error }) {
   const [query, setQuery] = useState("");
@@ -1453,6 +1293,7 @@ export default function AdminApp() {
   const [defaultPw, setDefaultPw] = useState(false);
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState(null);
+  const [returns, setReturns] = useState(null);
   const [subs, setSubs] = useState(null);
   const [ordersError, setOrdersError] = useState("");
   const [subsError, setSubsError] = useState("");
@@ -1503,6 +1344,7 @@ export default function AdminApp() {
     setToken("");
     setProducts([]);
     setOrders(null);
+    setReturns(null);
     setSubs(null);
   }, []);
 
@@ -1523,8 +1365,9 @@ export default function AdminApp() {
         else setter(err.message);
       };
       // Orders and sign-ups load alongside the catalog but never block it.
-      adminApi.listOrders(token).then((o) => {
+      Promise.all([adminApi.listOrders(token), adminApi.listReturns(token)]).then(([o, r]) => {
         setOrders(o);
+        setReturns(r);
         setOrdersError("");
       }, onErr(setOrdersError));
       adminApi.listSubscribers(token).then((s) => {
@@ -1626,7 +1469,13 @@ export default function AdminApp() {
   const nav = [
     { id: "overview", label: "Overview", icon: LayoutDashboard, badge: attentionCount || null, tone: "warn" },
     { id: "products", label: "Souvenirs", icon: Package, badge: products.length || null },
-    { id: "orders", label: "Orders", icon: Receipt, badge: orders?.length ?? null },
+    {
+      id: "orders",
+      label: "Orders & returns",
+      icon: Receipt,
+      badge: (orders && returns && needsAction(orders, returns)) || null,
+      tone: "warn",
+    },
     { id: "subscribers", label: "Drop alerts", icon: Mail, badge: subs?.length ?? null },
   ];
 
@@ -1707,7 +1556,20 @@ export default function AdminApp() {
             onDelete={remove}
           />
         )}
-        {view === "orders" && <OrdersPanel orders={orders} error={ordersError} />}
+        {view === "orders" && (
+          <OrdersPage
+            token={token}
+            orders={orders}
+            returns={returns}
+            error={ordersError}
+            onOrder={(id, fulfilment) =>
+              setOrders((prev) => prev.map((o) => (o.session_id === id ? { ...o, fulfilment } : o)))
+            }
+            onReturn={(saved) => setReturns((prev) => prev.map((r) => (r.id === saved.id ? saved : r)))}
+            onNotice={setNotice}
+            onAuthError={signOut}
+          />
+        )}
         {view === "subscribers" && <SubscribersPanel subs={subs} error={subsError} />}
       </main>
 

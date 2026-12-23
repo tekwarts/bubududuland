@@ -15,7 +15,7 @@ import uuid
 import stripe
 from fastapi import HTTPException, Request
 
-from app import promos
+from app import promos, shipping
 from app.config import Settings
 from app.kv import get_kv
 from app.schemas import (
@@ -26,7 +26,7 @@ from app.schemas import (
 )
 from app.pricing import BASE_CURRENCY, charge_currency, compute_totals, variant_prices
 from app.notifications import send_order_emails
-from app.site import get_settings_doc, shipping_countries
+from app.site import get_settings_doc, handling_text, shipping_countries, transit_text
 from app.store import get_store
 from app.users import User, index_order
 
@@ -178,6 +178,22 @@ def _create_stripe_session(session_kwargs: dict, settings: Settings, adaptive: b
     return stripe.checkout.Session.create(**session_kwargs)
 
 
+def _checked_shipping(payload: CheckoutSessionRequest) -> dict:
+    """The validated address, or a 400 with a code the bag can translate."""
+    if payload.shipping_address is None:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "incomplete", "message": "Please add your shipping address."},
+        )
+    try:
+        address = shipping.check_address(
+            payload.shipping_address, shipping_countries(), get_settings_doc()["remote_postcodes"]
+        )
+    except shipping.ShippingNotAvailable as exc:
+        raise HTTPException(status_code=400, detail={"code": exc.code, "message": str(exc)})
+    return address.as_order_shipping()
+
+
 # ---------- checkout ----------
 def create_checkout_session(
     payload: CheckoutSessionRequest,
@@ -186,6 +202,7 @@ def create_checkout_session(
     user: User | None = None,
 ) -> CheckoutSessionResponse:
     priced = _price_cart(payload)
+    ship_to = _checked_shipping(payload)
     # Signed-in shoppers: link the order to their account and prefill their email.
     user_id = user.id if user else None
     customer_email = payload.customer_email or (user.email if user else None)
@@ -219,7 +236,6 @@ def create_checkout_session(
     base = public_base_url(request, settings)
     totals = dict(**amounts, currency=currency)
 
-    ship_cfg = get_settings_doc()
     if settings.stripe_enabled:
         stripe.api_key = settings.stripe_secret_key.strip()
         stripe_line_items = [
@@ -241,19 +257,14 @@ def create_checkout_session(
         session_kwargs: dict = {
             "mode": "payment",
             "line_items": stripe_line_items,
-            "shipping_address_collection": {"allowed_countries": shipping_countries()},
             "shipping_options": [
                 {
                     "shipping_rate_data": {
                         "type": "fixed_amount",
                         "fixed_amount": {"amount": shipping_cents, "currency": currency},
-                        "display_name": "Free international shipping"
-                        if shipping_cents == 0
-                        else "International shipping",
-                        "delivery_estimate": {
-                            "minimum": {"unit": "day", "value": ship_cfg["delivery_days_min"]},
-                            "maximum": {"unit": "day", "value": ship_cfg["delivery_days_max"]},
-                        },
+                        # Same wording as the shipping page: packing time, then transit.
+                        "display_name": f"{'Free shipping' if shipping_cents == 0 else 'Shipping'}: "
+                        f"packed in {handling_text()}, then {transit_text()} in transit",
                     }
                 }
             ],
@@ -270,14 +281,22 @@ def create_checkout_session(
                 name=f"Promo {promo}",
             )
             session_kwargs["discounts"] = [{"coupon": coupon.id}]
-        if customer_email:
+        if customer_email and not settings.stripe_automatic_tax:
             session_kwargs["customer_email"] = customer_email
         if user_id:
             session_kwargs["client_reference_id"] = user_id
-        if settings.stripe_automatic_tax:
-            session_kwargs["automatic_tax"] = {"enabled": True}
 
         try:
+            if settings.stripe_automatic_tax:
+                # Stripe Tax rejects payment_intent_data.shipping and reads the customer's address instead.
+                customer = stripe.Customer.create(
+                    shipping=ship_to, **({"email": customer_email} if customer_email else {})
+                )
+                session_kwargs["customer"] = customer.id
+                session_kwargs["automatic_tax"] = {"enabled": True}
+            else:
+                # Fixed address: the payment page can't switch it to a place we don't ship to.
+                session_kwargs["payment_intent_data"] = {"shipping": ship_to}
             # Exact local prices are charged as-is; USD carts let Stripe convert.
             session = _create_stripe_session(
                 session_kwargs, settings, adaptive=currency == BASE_CURRENCY.lower()
@@ -296,6 +315,7 @@ def create_checkout_session(
                 promo_code=promo,
                 customer_email=customer_email,
                 user_id=user_id,
+                shipping=ship_to,
                 gift_note=payload.gift_note,
                 items=lines,
                 **totals,
@@ -320,6 +340,7 @@ def create_checkout_session(
         promo_code=promo,
         customer_email=customer_email or "bubu.fan@example.com",
         user_id=user_id,
+        shipping=ship_to,
         gift_note=payload.gift_note,
         items=lines,
         **totals,

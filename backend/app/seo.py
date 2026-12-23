@@ -24,7 +24,8 @@ from pathlib import Path
 
 from app.kv import get_kv
 from app.schemas import Product
-from app.site import brand, get_settings_doc
+from app.shipping import rules as shipping_rules
+from app.site import brand, get_settings_doc, handling_text, transit_text
 from app.store import get_store, resolve_slug_redirect
 
 TITLE_MAX = 60
@@ -132,17 +133,12 @@ def product_title(p: Product) -> str:
     return p.name + suffix if len(p.name + suffix) <= TITLE_MAX else clip(p.name, TITLE_MAX)
 
 
-def delivery_text() -> str:
-    s = get_settings_doc()
-    return f"{s['delivery_days_min']}–{s['delivery_days_max']} days"
-
-
 def product_description(p: Product) -> str:
     if p.seo_description:
         return clip(p.seo_description, DESC_MAX)
     low, _ = price_range(p)
     lead = p.subtitle or p.description
-    return clip(f"{p.name}. {lead}. From {money(low)}, delivered in {delivery_text()}.", DESC_MAX)
+    return clip(f"{p.name}. {lead}. From {money(low)}, shipped from Toronto.", DESC_MAX)
 
 
 # ---------- page model ----------
@@ -220,11 +216,20 @@ def _shipping_details(price_cents: int) -> dict:
             "value": "0.00" if free else f"{SHIPPING_FEES['USD'] / 100:.2f}",
             "currency": "USD",
         },
+        # United States: only the states we serve (no Alaska, Hawaii, territories or military mail).
         "shippingDestination": [
-            {"@type": "DefinedRegion", "addressCountry": c} for c in s["shipping_countries"]
+            {"@type": "DefinedRegion", "addressCountry": c}
+            | ({"addressRegion": list(shipping_rules()["us_states"])} if c == "US" else {})
+            for c in s["shipping_countries"]
         ],
         "deliveryTime": {
             "@type": "ShippingDeliveryTime",
+            "handlingTime": {
+                "@type": "QuantitativeValue",
+                "minValue": s["handling_days_min"],
+                "maxValue": s["handling_days_max"],
+                "unitCode": "DAY",
+            },
             "transitTime": {
                 "@type": "QuantitativeValue",
                 "minValue": s["delivery_days_min"],
@@ -240,10 +245,15 @@ def _return_policy() -> dict:
     return {
         "@type": "MerchantReturnPolicy",
         "applicableCountry": s["shipping_countries"],
+        "returnPolicyCountry": brand().get("ships_from_country"),
         "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
         "merchantReturnDays": s["return_days"],
         "returnMethod": "https://schema.org/ReturnByMail",
+        "itemCondition": "https://schema.org/NewCondition",
+        # Changed your mind: the buyer pays postage. Faulty or wrong item: we do.
         "returnFees": "https://schema.org/ReturnFeesCustomerResponsibility",
+        "customerRemorseReturnFees": "https://schema.org/ReturnFeesCustomerResponsibility",
+        "itemDefectReturnFees": "https://schema.org/FreeReturn",
         "refundType": "https://schema.org/FullRefund",
         "merchantReturnLink": f"{site_url()}/pages/returns",
     }
@@ -339,15 +349,16 @@ def home_page(products: list[Product]) -> Page:
     body = _wrap(
         f'<img class="ssr-hero" src="{hero}" alt="Bubu and Dudu hugging at sunset" width="1150" height="560" fetchpriority="high">'
         f"<h1>{e(b.get('brand_name'))}: Bubu &amp; Dudu plush, blind boxes &amp; gifts</h1>"
-        f"<p>{e(b.get('tagline'))}. Ships from {e(b.get('ships_from'))}, delivered in {e(delivery_text())}.</p>"
+        f"<p>{e(b.get('tagline'))}. {e(b.get('sub_tagline'))}.</p>"
+        f"<p>Packed in {e(b.get('ships_from'))} in {e(handling_text())}, then {e(transit_text())} in transit.</p>"
         f"<h2>Shop by collection</h2><ul class=\"ssr-collections\">{cols}</ul>"
         f"<h2>All products</h2>{_grid(products)}"
     )
     return Page(
         title=f"{b.get('brand_name')} — Bubu & Dudu Plush, Blind Boxes & Gifts"[:TITLE_MAX],
         description=clip(
-            "Bubu & Dudu plush charms, blind boxes, bags and matching pairs for you and your person. "
-            f"Ships from Toronto in {delivery_text()}.",
+            "Matching gifts for you & your loved one: Bubu & Dudu plush charms, blind boxes and bags. "
+            f"Ships from Toronto to {len(get_settings_doc()['shipping_countries'])} countries.",
             DESC_MAX,
         ),
         canonical=site_url() + "/",
@@ -425,7 +436,7 @@ def product_page(p: Product, products: list[Product]) -> Page:
         f"<p>{e(p.subtitle)}</p>{paragraphs}"
         f"<h2>Options</h2><ul>{variants}</ul>"
         + (f"<h2>Details</h2><dl>{details}</dl>" if details else "")
-        + f"<p>Ships from Toronto, delivered in {e(delivery_text())}. "
+        + f"<p>Packed in Toronto in {e(handling_text())}, then {e(transit_text())} in transit. "
         f'<a href="/pages/shipping">Shipping</a> · <a href="/pages/returns">14-day returns</a></p>'
         "</div></article>"
         + (f"<h2>You may also like</h2>{_grid(related, 0)}" if related else "")
@@ -474,14 +485,12 @@ def render(path: str) -> Page:
         return Page(title=brand().get("brand_name", ""), noindex=True)
     if path in STATIC_PAGES:
         return static_page(path)
-    from app import pages as content_pages  # trust pages (phase 2); optional
+    from app import pages as content_pages
 
-    if hasattr(content_pages, "render_page") and path.startswith("/pages/"):
+    if path.startswith("/pages/"):
         page = content_pages.render_page(path, _wrap)
         if page:
             return page
-    if path in getattr(content_pages, "APP_ONLY_PAGES", ()):
-        return Page(title=brand().get("brand_name", ""), canonical=site_url() + path)
 
     store = get_store()
     products = store.all(include_inactive=True)

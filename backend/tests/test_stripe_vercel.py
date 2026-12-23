@@ -12,6 +12,7 @@ from app.kv import RedisKV
 from app.main import app
 from app.schemas import OrderSessionDetails
 from app.stripe_service import load_order, save_order
+from mock_catalog import US_ADDRESS
 
 client = TestClient(app)
 WEBHOOK_SECRET = "whsec_test_secret"
@@ -73,7 +74,7 @@ def test_webhook_requires_secret():
 def test_demo_orders_listed_for_admin():
     order = client.post(
         "/api/checkout/session",
-        json={"items": [{"product_id": "prod_cuddle_pillow", "variant_id": "var_cloud_white", "quantity": 1}]},
+        json={"shipping_address": US_ADDRESS, "items": [{"product_id": "prod_cuddle_pillow", "variant_id": "var_cloud_white", "quantity": 1}]},
     ).json()
     token = client.post("/api/admin/login", json={"password": "test-pass"}).json()["token"]
     orders = client.get("/api/admin/orders", headers={"Authorization": f"Bearer {token}"}).json()
@@ -88,7 +89,7 @@ def test_vercel_production_disables_demo_checkout_and_default_password(monkeypat
     try:
         res = client.post(
             "/api/checkout/session",
-            json={"items": [{"product_id": "prod_cuddle_pillow", "variant_id": "var_cloud_white", "quantity": 1}]},
+            json={"shipping_address": US_ADDRESS, "items": [{"product_id": "prod_cuddle_pillow", "variant_id": "var_cloud_white", "quantity": 1}]},
         )
         assert res.status_code == 503
         assert client.get("/api/checkout/config").json()["mode"] == "unavailable"

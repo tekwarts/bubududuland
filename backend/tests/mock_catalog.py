@@ -586,3 +586,7 @@ MOCK_PRODUCTS: list[Product] = [
         ],
     ),
 ]
+
+US_ADDRESS = {
+    "name": "Bubu Fan", "line1": "1 Main St", "city": "Austin", "state": "TX", "postal_code": "78701", "country": "US",
+}

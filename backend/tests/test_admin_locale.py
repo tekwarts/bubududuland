@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from app.main import app
+from mock_catalog import US_ADDRESS
 
 client = TestClient(app)
 
@@ -55,7 +56,7 @@ def test_admin_product_crud_and_purchase():
     # Shoppers can buy the newly uploaded item
     checkout = client.post(
         "/api/checkout/session",
-        json={"items": [{"product_id": product["id"], "variant_id": variant_id, "quantity": 2}]},
+        json={"shipping_address": US_ADDRESS, "items": [{"product_id": product["id"], "variant_id": variant_id, "quantity": 2}]},
     )
     assert checkout.status_code == 200
     assert checkout.json()["subtotal_cents"] == 5000
@@ -68,7 +69,7 @@ def test_admin_product_crud_and_purchase():
     assert all(p["id"] != product["id"] for p in client.get("/api/products").json())
     hidden_checkout = client.post(
         "/api/checkout/session",
-        json={"items": [{"product_id": product["id"], "variant_id": variant_id, "quantity": 1}]},
+        json={"shipping_address": US_ADDRESS, "items": [{"product_id": product["id"], "variant_id": variant_id, "quantity": 1}]},
     )
     assert hidden_checkout.status_code == 400
 

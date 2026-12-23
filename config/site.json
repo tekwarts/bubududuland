@@ -1,8 +1,8 @@
 {
   "_comment": "Brand and operator facts shown across the site, emails and structured data. The backend serves these as defaults; admin Site settings can override them later. Read by frontend/src/config/site.js and backend/app/site.py.",
   "brand_name": "Bubu & Dudu Land",
-  "tagline": "Gifts for you & your person",
-  "tagline_todo": "[TODO: Rachel 确认] tagline wording",
+  "tagline": "Matching gifts for you & your loved one",
+  "sub_tagline": "For the Bubu to your Dudu",
   "site_url": "https://bubududuland.com",
   "contact_email": "bubududuland@bubududuland.com",
   "operator": {

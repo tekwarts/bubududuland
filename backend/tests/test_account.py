@@ -8,6 +8,7 @@ from app.config import get_settings
 from app.main import app
 from app.schemas import CheckoutLineSummary, OrderSessionDetails
 from app.stripe_service import save_order
+from mock_catalog import US_ADDRESS
 
 CLIENT_ID = "test-client.apps.googleusercontent.com"
 
@@ -41,7 +42,7 @@ def sign_in(sub: str, email: str) -> TestClient:
 
 def demo_checkout(client: TestClient, items=None) -> str:
     payload = {
-        "items": items or [{"product_id": "prod_cuddle_pillow", "variant_id": "var_cloud_white", "quantity": 2}],
+        "shipping_address": US_ADDRESS, "items": items or [{"product_id": "prod_cuddle_pillow", "variant_id": "var_cloud_white", "quantity": 2}],
         "gift_note": "",
         "promo_code": "",
     }

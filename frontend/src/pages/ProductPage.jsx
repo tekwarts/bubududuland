@@ -4,7 +4,7 @@ import { Check, ChevronRight, Gift, Heart, Info, Minus, Plus, RotateCcw, Star, T
 import { maxQuantity, useCart } from "../context/CartContext";
 import { useCatalog } from "../context/CatalogContext";
 import { useLocale } from "../context/LocaleContext";
-import { deliveryDays, useSiteSettings } from "../context/useSiteSettings";
+import { deliveryDays, handlingDays, useSiteSettings } from "../context/useSiteSettings";
 import { collectionForCategory } from "../config/collections";
 import ProductCard from "../components/ProductCard";
 import { altFor, Picture } from "../utils/images";
@@ -200,8 +200,8 @@ function ProductDetail({ product, products }) {
           </div>
 
           <ul className="pm-trust">
-            <li><Truck size={15} /> {t("pp.delivery", { days: deliveryDays(site) })}</li>
-            <li><RotateCcw size={15} /> {t("modal.short.returns")}</li>
+            <li><Truck size={15} /> {t("pp.delivery", { prep: handlingDays(site), days: deliveryDays(site) })}</li>
+            <li><RotateCcw size={15} /> <a href="/pages/returns">{t("modal.short.returns")}</a></li>
             <li><Gift size={15} /> {t("modal.short.gift")}</li>
             <li><Truck size={15} /> {t("modal.short.shipping", { amount: formatPrice(site.free_shipping_threshold_cents) })}</li>
           </ul>

@@ -1,0 +1,363 @@
+{
+ "common": {
+  "duties_off": "Duties and import taxes are not included in our prices. Depending on your country, they may be payable by the recipient when the parcel arrives.",
+  "duties_on": "We pay the duties and import taxes for you.",
+  "duties_some": "**{countries}:** we pay the duties and import taxes for you. **Other countries:** they are not included in our prices and may be payable by the recipient when the parcel arrives.",
+  "operator": "{brand} is operated by {legal}, {address}. {registration}."
+ },
+ "pages": {
+  "shipping": {
+   "title": "Shipping",
+   "description": "Where Bubu & Dudu Land ships, how long it takes, and what it costs. Packed in Toronto in {handling} business days, then {transit} days in transit.",
+   "blocks": [
+    [
+     "p",
+     "Every order is packed in Toronto, Canada."
+    ],
+    [
+     "h",
+     "How long it takes"
+    ],
+    [
+     "ul",
+     [
+      "**Packing:** {handling} business days",
+      "**In transit:** {transit} days after it leaves Toronto"
+     ]
+    ],
+    [
+     "p",
+     "These are estimates, not guaranteed delivery dates. Customs checks and busy seasons can add time."
+    ],
+    [
+     "h",
+     "What it costs"
+    ],
+    [
+     "p",
+     "Shipping is free on orders of {free} or more. Below that it is a flat {fee}, or the matching amount in your currency shown in your bag."
+    ],
+    [
+     "h",
+     "Where we ship"
+    ],
+    [
+     "p",
+     "We ship to these {count} countries:"
+    ],
+    [
+     "countries"
+    ],
+    [
+     "h",
+     "Where we can't ship"
+    ],
+    [
+     "ul",
+     [
+      "**United States:** we ship to the 48 contiguous states and Washington, D.C. only. We can't ship to Alaska, Hawaii, U.S. territories or APO/FPO/DPO addresses.",
+      "**Everywhere else:** we don't ship to overseas territories or remote islands, even if they belong to a country on the list."
+     ]
+    ],
+    [
+     "p",
+     "We check your address in the bag, before you pay. If we find out later that we can't reach it, we'll email you and refund the order in full."
+    ],
+    [
+     "h",
+     "Duties and import taxes"
+    ],
+    [
+     "duties"
+    ],
+    [
+     "p",
+     "Questions? Write to {email} or use our [contact page](/pages/contact)."
+    ]
+   ]
+  },
+  "returns": {
+   "title": "Returns",
+   "description": "Return unused items in their original packaging within {days} days of delivery. How to ask for a return, who pays postage, and how refunds work.",
+   "blocks": [
+    [
+     "p",
+     "Changed your mind? You have {days} days after delivery to ask for a return. No reason needed."
+    ],
+    [
+     "form",
+     "returns"
+    ],
+    [
+     "h",
+     "If you change your mind"
+    ],
+    [
+     "ul",
+     [
+      "Items must be unused, with their original packaging complete.",
+      "You pay the return postage.",
+      "Opened blind boxes can't be returned, unless there is a quality problem."
+     ]
+    ],
+    [
+     "h",
+     "If something is damaged, faulty or wrong"
+    ],
+    [
+     "p",
+     "That's on us. Email a photo and your order number to {email}, and we'll send a replacement or refund you. You won't pay any postage. This covers opened blind boxes too."
+    ],
+    [
+     "h",
+     "How a return works"
+    ],
+    [
+     "ol",
+     [
+      "Send us the return request form on this page.",
+      "We'll email you to approve it, with the return address in Toronto, Canada. Please wait for that email before posting anything.",
+      "Post the items back to us.",
+      "We'll refund you within 14 days of receiving them, to your original payment method."
+     ]
+    ],
+    [
+     "p",
+     "If you change your mind, we don't refund the original shipping fee. If the item is damaged, faulty or wrong, we do."
+    ],
+    [
+     "h",
+     "Your legal rights"
+    ],
+    [
+     "p",
+     "This policy comes on top of your rights under the law where you live, such as the 14-day right of withdrawal in the EU. It doesn't limit them."
+    ],
+    [
+     "h",
+     "Who you are buying from"
+    ],
+    [
+     "operator"
+    ],
+    [
+     "p",
+     "Please don't send returns to this address."
+    ]
+   ]
+  },
+  "faq": {
+   "title": "FAQ",
+   "description": "Quick answers about delivery times, countries, duties, blind boxes, matching pairs, payment and returns at Bubu & Dudu Land.",
+   "blocks": [
+    [
+     "h",
+     "Orders and delivery"
+    ],
+    [
+     "qa",
+     [
+      [
+       "Where do you ship from?",
+       "Toronto, Canada."
+      ],
+      [
+       "How long will my order take?",
+       "We pack it in {handling} business days. After that it spends {transit} days in transit. These are estimates."
+      ],
+      [
+       "Do you ship to my country?",
+       "We ship to {count} countries. See the full list on our [shipping page](/pages/shipping)."
+      ],
+      [
+       "Do you ship to Alaska, Hawaii or military addresses?",
+       "Not at the moment. In the United States we ship to the 48 contiguous states and Washington, D.C."
+      ],
+      [
+       "How much is shipping?",
+       "It's free from {free}. Below that it's a flat {fee}."
+      ],
+      [
+       "Will I have to pay duties?",
+       "{duties}"
+      ],
+      [
+       "Will I get a tracking number?",
+       "Yes. We'll email it to you once your order has shipped."
+      ],
+      [
+       "Can I change or cancel my order?",
+       "Yes. Email {email} with your order number as soon as you can, and we'll help you change or cancel it. If it has already shipped, you can still [return it](/pages/returns)."
+      ]
+     ]
+    ],
+    [
+     "h",
+     "Products"
+    ],
+    [
+     "qa",
+     [
+      [
+       "Who are Bubu and Dudu?",
+       "Bubu is the brown bear and Dudu is the white panda. In China, Dudu is called “Yier” (一二), so you may see that name on the packaging."
+      ],
+      [
+       "Can I choose what's in a blind box?",
+       "No, the design inside is a surprise."
+      ],
+      [
+       "What is a matching pair?",
+       "One Bubu and one Dudu together, for 20% less than buying the two separately."
+      ],
+      [
+       "Can I add a gift note?",
+       "Yes, it's free. Write it in your bag before you check out."
+      ]
+     ]
+    ],
+    [
+     "h",
+     "Payment and returns"
+    ],
+    [
+     "qa",
+     [
+      [
+       "How do I pay?",
+       "Checkout is handled by Stripe. You'll see the payment methods available to you there. We never see your card number."
+      ],
+      [
+       "Which currency will I be charged in?",
+       "Prices are set in US dollars. Amounts marked “≈” are estimates. Your bag tells you which currency you'll be charged in."
+      ],
+      [
+       "Can I return something?",
+       "Yes, within {days} days of delivery, if it's unused and the packaging is complete. You pay the return postage. See [Returns](/pages/returns)."
+      ],
+      [
+       "Can I return an opened blind box?",
+       "Only if there is a quality problem."
+      ],
+      [
+       "What if my order arrives damaged, or it's the wrong item?",
+       "Email a photo to {email}. We'll replace or refund it, and you won't pay any postage."
+      ]
+     ]
+    ]
+   ]
+  },
+  "about": {
+   "title": "About us",
+   "description": "Bubu & Dudu Land sells Bubu & Dudu plush, blind boxes, bags and matching gifts, shipped from Toronto. Meet the shop and the company behind it.",
+   "blocks": [
+    [
+     "lead",
+     "{tagline}"
+    ],
+    [
+     "p",
+     "Bubu & Dudu Land is an online gift shop for plush, blind boxes, bags and little keepsakes starring Bubu and Dudu. Many of them come as a matching pair, so each of you can keep one."
+    ],
+    [
+     "h",
+     "Our story"
+    ],
+    [
+     "p",
+     "[TODO: Rachel 确认]"
+    ],
+    [
+     "h",
+     "How we work"
+    ],
+    [
+     "ul",
+     [
+      "Orders are packed in Toronto, Canada, and shipped to {count} countries.",
+      "You can add a free gift note to any order.",
+      "Unused items can come back within {days} days of delivery."
+     ]
+    ],
+    [
+     "h",
+     "Who runs the shop"
+    ],
+    [
+     "operator"
+    ],
+    [
+     "p",
+     "Say hello at {email} or through our [contact page](/pages/contact)."
+    ]
+   ]
+  },
+  "contact": {
+   "title": "Contact",
+   "description": "Get in touch with Bubu & Dudu Land about an order, a return or a product. Email us or send a message with our contact form.",
+   "blocks": [
+    [
+     "p",
+     "Email us at {email}, or send a message here. If it's about an order, please add your order number."
+    ],
+    [
+     "form",
+     "contact"
+    ],
+    [
+     "p",
+     "We reply during working hours."
+    ],
+    [
+     "p",
+     "Want to send something back? Use the [return request form](/pages/returns) instead."
+    ],
+    [
+     "h",
+     "Company details"
+    ],
+    [
+     "operator"
+    ],
+    [
+     "p",
+     "This is our registered office. Please don't send returns here."
+    ]
+   ]
+  }
+ },
+ "forms": {
+  "name": "Your name",
+  "email": "Email",
+  "order": "Order number",
+  "order_hint": "It's in your order confirmation email.",
+  "order_optional": "Order number (optional)",
+  "reason": "Reason (optional)",
+  "message": "Message",
+  "sending": "Sending…",
+  "back": "Go back",
+  "error": "Something went wrong. Please try again, or email {email}.",
+  "returns_title": "Request a return",
+  "returns_open": "Withdraw or return an order",
+  "returns_items": "Which items? (leave empty for the whole order)",
+  "returns_next": "Continue",
+  "returns_check": "Please check your details",
+  "returns_confirm": "Confirm withdrawal or return",
+  "returns_done": "We've got your request",
+  "returns_done_text": "Your reference is {ref}, received {date}. We'll email you the next steps. Please don't post anything until then.",
+  "email_yes": "A confirmation is on its way to {to}.",
+  "email_no": "We couldn't send a confirmation email just now, so please save this reference.",
+  "contact_title": "Send us a message",
+  "contact_send": "Send message",
+  "contact_done": "Thanks, your message is in!",
+  "contact_done_text": "We'll reply to {to}."
+ },
+ "chat": {
+  "title": "Dudu (Yier)",
+  "role": "Your little shop helper",
+  "hello": "Hi, I'm Dudu! Tap a question for a quick answer, or leave a message. A real person will reply by email during working hours.",
+  "message": "Leave a message",
+  "back": "Back to questions",
+  "questions": "Quick questions"
+ }
+}

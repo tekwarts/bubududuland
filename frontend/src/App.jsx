@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Outlet, ScrollRestoration, useLocation, useNavigate, useOutletContext } from "react-router";
+import SupportChat from "./components/SupportChat";
 import CartDrawer from "./components/CartDrawer";
 import Footer from "./components/Footer";
 import Navbar from "./components/Navbar";
@@ -57,6 +58,7 @@ function Layout() {
       <Navbar savedOnly={savedOnly} onToggleSavedOnly={toggleSaved} />
       <Outlet context={{ savedOnly, onToggleSavedOnly: toggleSaved }} />
       <Footer />
+      <SupportChat />
       <CartDrawer checkoutMode={checkoutMode} />
       <MobileTabBar page={page} savedOnly={savedOnly} onToggleSavedOnly={toggleSaved} />
       {toast && (
@@ -103,6 +105,7 @@ export const routes = [
       { index: true, Component: withSaved(HomePage) },
       { path: "products/:slug", Component: ProductPage },
       { path: "collections/:slug", Component: withSaved(CollectionPage) },
+      { path: "pages/:slug", lazy: async () => ({ Component: (await import("./pages/ContentPage")).default }) },
       { path: "account", Component: AccountPage },
       { path: "privacy", element: <LegalPage kind="privacy" /> },
       { path: "terms", element: <LegalPage kind="terms" /> },

@@ -79,7 +79,7 @@ def start_checkout(
 @router.get(
     "/session/{session_id}",
     response_model=OrderSessionDetails,
-    response_model_exclude={"user_id"},
+    response_model_exclude={"user_id", "shipping"},
 )
 def read_checkout_session(
     session_id: str,

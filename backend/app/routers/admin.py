@@ -21,10 +21,9 @@ from app.config import Settings, get_settings, is_hosted
 from app.images import build_and_upload
 from app.kv import get_kv
 from app.routers.locale import _client_ip
-from app.schemas import OrderSessionDetails, Product, ProductInput
+from app.schemas import Product, ProductInput
 from app.store import VersionConflict, get_store
 from app.users import SESSION_COOKIE, get_user, read_session
-from app.stripe_service import list_orders
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -164,11 +163,6 @@ def admin_config() -> dict:
 @router.get("/me")
 def me(email: str = Depends(require_admin), settings: Settings = Depends(get_settings)) -> dict:
     return {"ok": True, "email": email, "using_default_password": settings.admin_using_default_password}
-
-
-@router.get("/orders", response_model=list[OrderSessionDetails], dependencies=[Depends(require_admin)])
-def admin_list_orders(limit: int = 100) -> list[OrderSessionDetails]:
-    return list_orders(min(max(limit, 1), 500))
 
 
 @router.get("/subscribers", dependencies=[Depends(require_admin)])

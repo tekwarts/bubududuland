@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import html
 import logging
+from datetime import datetime, timezone
 
 import httpx
 
@@ -19,7 +20,7 @@ from app.config import get_settings
 from app.currencies import ZERO_DECIMAL_CURRENCIES
 from app.kv import get_kv
 from app.schemas import OrderSessionDetails
-from app.site import brand, get_settings_doc
+from app.site import brand, get_settings_doc, handling_text, transit_text
 
 logger = logging.getLogger("bubududuland.email")
 
@@ -35,7 +36,7 @@ FONT = "'Nunito','Helvetica Neue',Arial,sans-serif"
 
 
 # ---------- sending ----------
-def _send(to: list[str], subject: str, html_body: str, text_body: str) -> bool:
+def _send(to: list[str], subject: str, html_body: str, text_body: str, reply_to: str | None = None) -> bool:
     settings = get_settings()
     key = settings.resend_api_key.strip()
     to = [t for t in to if t]
@@ -49,7 +50,7 @@ def _send(to: list[str], subject: str, html_body: str, text_body: str) -> bool:
         "html": html_body,
         "text": text_body,
     }
-    payload["reply_to"] = settings.email_reply_to.strip() or brand().get("contact_email") or None
+    payload["reply_to"] = reply_to or settings.email_reply_to.strip() or brand().get("contact_email") or None
     if not payload["reply_to"]:
         payload.pop("reply_to")
     res = httpx.post(RESEND_URL, json=payload, headers={"Authorization": f"Bearer {key}"}, timeout=10.0)
@@ -122,7 +123,7 @@ def _layout(preheader: str, inner: str) -> str:
 {inner}
 <tr><td align="center" style="padding:18px 24px 24px;font-size:12px;color:{COCOA_LIGHT};">
   Packed with extra bear hugs 🐾 · <a href="{site}" style="color:{PINK_DARK};">bubududuland.com</a><br>
-  <a href="{site}/privacy" style="color:{COCOA_LIGHT};">Privacy</a> · <a href="{site}/terms" style="color:{COCOA_LIGHT};">Terms</a><br>
+  <a href="{site}/pages/shipping" style="color:{COCOA_LIGHT};">Shipping</a> · <a href="{site}/pages/returns" style="color:{COCOA_LIGHT};">Returns</a> · <a href="{site}/privacy" style="color:{COCOA_LIGHT};">Privacy</a> · <a href="{site}/terms" style="color:{COCOA_LIGHT};">Terms</a><br>
   {_e(operator_line())}
 </td></tr>
 </table></td></tr></table></body></html>"""
@@ -135,8 +136,7 @@ def operator_line() -> str:
 
 
 def delivery_window() -> str:
-    s = get_settings_doc()
-    return f"{s['delivery_days_min']}–{s['delivery_days_max']} days"
+    return f"Packed in Toronto in {handling_text()}, then {transit_text()} in transit."
 
 
 def _button(href: str, label: str) -> str:
@@ -213,7 +213,7 @@ def welcome_email(name: str) -> tuple[str, str, str]:
     🛍️ &nbsp;<strong>Buy again</strong> in one tap from your purchase history<br>
     💗 &nbsp;Your <strong>saved keepsakes</strong> follow you to every device<br>
     🌟 &nbsp;Grow from Visitor to <strong>Grand Tourer</strong> as you collect<br>
-    🎁 &nbsp;Free Pastel Parcel shipping on orders over $50
+    🎁 &nbsp;Free shipping on orders of ${get_settings_doc()["free_shipping_threshold_cents"] / 100:g} or more
   </td></tr></table>
 </td></tr>
 <tr><td align="center" style="padding:18px 24px 0;">
@@ -272,7 +272,7 @@ def customer_order_email(order: OrderSessionDetails) -> tuple[str, str, str]:
     ship_block = (
         f'<tr><td style="padding:14px 28px 0;font-size:14px;line-height:1.5;"><strong>📦 Shipping to</strong><br>'
         f'<span style="color:{COCOA_LIGHT};">{ship}</span><br>'
-        f'<span style="color:{COCOA_LIGHT};font-size:12px;">Usually arrives in {delivery_window()} after it ships from Toronto.</span></td></tr>'
+        f'<span style="color:{COCOA_LIGHT};font-size:12px;">{delivery_window()}</span></td></tr>'
         if ship else ""
     )
     inner = f"""
@@ -340,3 +340,144 @@ def send_order_emails(order: OrderSessionDetails) -> None:
     if owners:
         subject, html_body, text = admin_order_email(order)
         _once(f"email_sent:order_admin:{order.session_id}", lambda: _send(owners, subject, html_body, text))
+
+
+# ---------- returns & contact ----------
+def _details_table(rows: list[tuple[str, str]]) -> str:
+    cells = "".join(
+        f'<tr><td style="padding:5px 12px 5px 0;font-size:13px;color:{COCOA_LIGHT};vertical-align:top;white-space:nowrap;">{_e(k)}</td>'
+        f'<td style="padding:5px 0;font-size:14px;white-space:pre-line;">{_e(v)}</td></tr>'
+        for k, v in rows if v
+    )
+    return f'<table role="presentation" cellpadding="0" cellspacing="0">{cells}</table>'
+
+
+def _message_email(
+    title: str, intro: str, rows: list[tuple[str, str]], outro: str = "", link: tuple[str, str] | None = None
+) -> tuple[str, str]:
+    button = f'<p style="margin:18px 0 0;">{_button(_e(link[0]), link[1])}</p>' if link else ""
+    inner = f"""
+<tr><td style="padding:12px 28px 0;"><h1 style="margin:0;font-size:22px;">{_e(title)}</h1>
+  <p style="margin:10px 0 14px;font-size:15px;line-height:1.6;">{_e(intro)}</p>
+  {_details_table(rows)}
+  {button}
+  <p style="margin:14px 0 0;font-size:14px;line-height:1.6;color:{COCOA_LIGHT};">{_e(outro)}</p></td></tr>"""
+    text = "\n\n".join(p for p in [title, intro, "\n".join(f"{k}: {v}" for k, v in rows if v), f"{link[1]}: {link[0]}" if link else "", outro] if p) + "\n"
+    return _layout(intro, inner), text
+
+
+def _received(ts: int) -> str:
+    return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+
+def return_request_emails(r: dict) -> tuple[tuple[str, str, str], tuple[str, str, str]]:
+    """(for the shopper, for the shop). The return address is never included: it is sent after approval."""
+    rows = [
+        ("Reference", r["id"]),
+        ("Received", _received(r["created_at"])),
+        ("Name", r["name"]),
+        ("Email", r["email"]),
+        ("Order number", r["order_number"]),
+        ("Items", r["items"] or "Whole order"),
+        ("Reason", r["reason"]),
+    ]
+    shopper_html, shopper_text = _message_email(
+        "We've got your return request",
+        "This confirms that we received your request to withdraw from or return your order.",
+        rows,
+        "We'll email you the next steps and the return address. Please don't post anything until then. "
+        "If you didn't send this request, just reply to this email.",
+    )
+    matched = "yes" if r["order_matched"] else "NO, please check the order number and email by hand"
+    shop_html, shop_text = _message_email(
+        "New return request", "Reply to this email to write to the customer.", [*rows, ("Order matches email", matched)]
+    )
+    return (
+        (f"We've got your return request ({r['id']})", shopper_html, shopper_text),
+        (f"Return request {r['id']}", shop_html, shop_text),
+    )
+
+
+def send_return_request(r: dict) -> bool:
+    """Notify the shop and confirm to the shopper. True if the shopper's confirmation went out."""
+    shopper, shop = return_request_emails(r)
+    contact = brand().get("contact_email", "")
+    _once(f"email_sent:return_shop:{r['id']}", lambda: _send([contact], *shop, reply_to=r["email"]))
+    return _once(f"email_sent:return:{r['id']}", lambda: _send([r["email"]], *shopper))
+
+
+def send_contact_message(m: dict) -> bool:
+    html_body, text = _message_email(
+        "New message from the contact form",
+        "Reply to this email to write to the customer.",
+        [("Received", _received(m["created_at"])), ("Name", m["name"]), ("Email", m["email"]),
+         ("Order number", m["order_number"]), ("Message", m["message"])],
+    )
+    contact = brand().get("contact_email", "")
+    return _once(
+        f"email_sent:contact:{m['id']}",
+        lambda: _send([contact], f"Contact form {m['id']}", html_body, text, reply_to=m["email"]),
+    )
+
+
+# ---------- sent when the shop acts in the admin ----------
+def _send_now(to: str | None, subject: str, html_body: str, text_body: str) -> str:
+    """Send one email and say what happened, so the admin page can show it and offer to retry."""
+    if not to or to == DEMO_PLACEHOLDER_EMAIL:
+        return "no_address"
+    try:
+        return "sent" if _send([to], subject, html_body, text_body) else "off"
+    except Exception:  # noqa: BLE001 — the decision is already saved; the admin can resend
+        logger.exception("Email failed: %s", subject)
+        return "failed"
+
+
+def shipped_email(order: OrderSessionDetails, f: dict) -> tuple[str, str, str]:
+    number = order.session_id[-12:]
+    html_body, text = _message_email(
+        "Your order is on its way! 📦",
+        "Bubu & Dudu have sent your parcel from Toronto.",
+        [
+            ("Order", number),
+            ("Items", "\n".join(f"{l.quantity}× {l.name} ({l.variant_label})" for l in order.items)),
+            ("Carrier", f["carrier"]),
+            ("Tracking number", f["tracking_number"]),
+            ("Shipping to", "\n".join(_address_lines(order.shipping))),
+        ],
+        f"Transit usually takes {transit_text()}. Questions? Just reply to this email.",
+        (f["tracking_url"], "Track my parcel") if f["tracking_url"] else None,
+    )
+    return f"Your Bubu & Dudu order is on its way ({number})", html_body, text
+
+
+def send_shipped(order: OrderSessionDetails, f: dict) -> str:
+    return _send_now(order.customer_email, *shipped_email(order, f))
+
+
+def return_update_email(r: dict, address: str) -> tuple[str, str, str]:
+    """The email for a return that is approved (with the return address), declined or refunded."""
+    basics = [("Reference", r["id"]), ("Order number", r["order_number"])]
+    if r["status"] == "approved":
+        postage = "You won't pay the return postage." if r.get("our_fault") else "You pay the return postage."
+        subject, title = f"Your return is approved ({r['id']})", "Your return is approved"
+        intro = "You can now post your return to us."
+        rows = [*basics, ("Items", r["items"] or "Whole order"), ("Return address", address), ("Note from us", r["note"])]
+        outro = (
+            f"{postage} Please write the reference on the parcel and keep your proof of postage. "
+            "We'll refund you within 14 days of receiving the items, to your original payment method."
+        )
+    elif r["status"] == "declined":
+        subject, title = f"About your return request ({r['id']})", "About your return request"
+        intro = "We're sorry, we can't accept this return."
+        rows = [*basics, ("Why", r["note"])]
+        outro = "Questions? Just reply to this email. This doesn't limit your rights under the law where you live."
+    else:
+        subject, title = f"Your refund is on its way ({r['id']})", "Your refund is on its way"
+        intro = "We've sent your refund to your original payment method."
+        rows = [*basics, ("Amount", r.get("refund_amount", "")), ("Note from us", r["note"])]
+        outro = "Your bank may need a few days to show it. Questions? Just reply to this email."
+    return (subject, *_message_email(title, intro, rows, outro))
+
+
+def send_return_update(r: dict, address: str) -> str:
+    return _send_now(r["email"], *return_update_email(r, address))

@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from app.config import get_settings
 from app.main import app, create_app
 from app.routers.admin import issue_token
+from mock_catalog import US_ADDRESS
 
 client = TestClient(app)
 CART = [{"product_id": "prod_cuddle_pillow", "variant_id": "var_cloud_white", "quantity": 1}]
@@ -22,7 +23,7 @@ def test_retired_codes_are_rejected():
     for code in ("COUPLE15", "BUBUDUDU10"):
         res = client.post("/api/checkout/promo", json={"code": code, "subtotal_cents": 9000, "distinct_land_count": 5})
         assert res.status_code == 404
-        res = client.post("/api/checkout/session", json={"items": CART, "promo_code": code})
+        res = client.post("/api/checkout/session", json={"shipping_address": US_ADDRESS, "items": CART, "promo_code": code})
         assert res.status_code == 400
 
 
@@ -39,9 +40,9 @@ def test_welcome_code_is_single_use_and_first_order_only():
     code = welcome_code_for("once@example.com")
     assert code.startswith("WELCOME-")
     assert welcome_code_for("once@example.com") == code  # stable per email
-    first = client.post("/api/checkout/session", json={"items": CART, "promo_code": code})
+    first = client.post("/api/checkout/session", json={"shipping_address": US_ADDRESS, "items": CART, "promo_code": code})
     assert first.status_code == 200 and first.json()["discount_cents"] > 0
-    again = client.post("/api/checkout/session", json={"items": CART, "promo_code": code})
+    again = client.post("/api/checkout/session", json={"shipping_address": US_ADDRESS, "items": CART, "promo_code": code})
     assert again.status_code == 400
 
 

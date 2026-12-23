@@ -1,0 +1,363 @@
+{
+ "common": {
+  "duties_off": "Zölle und Einfuhrabgaben sind in unseren Preisen nicht enthalten. Je nach Land können sie bei der Zustellung anfallen und sind dann vom Empfänger zu zahlen.",
+  "duties_on": "Zölle und Einfuhrabgaben übernehmen wir für dich.",
+  "duties_some": "**{countries}:** Zölle und Einfuhrabgaben übernehmen wir für dich. **Andere Länder:** Sie sind in unseren Preisen nicht enthalten und können bei der Zustellung vom Empfänger zu zahlen sein.",
+  "operator": "{brand} wird betrieben von {legal}, {address}. {registration}."
+ },
+ "pages": {
+  "shipping": {
+   "title": "Versand",
+   "description": "Wohin wir liefern, wie lange es dauert und was es kostet.",
+   "blocks": [
+    [
+     "p",
+     "Wir packen jede Bestellung in Toronto, Kanada."
+    ],
+    [
+     "h",
+     "So lange dauert es"
+    ],
+    [
+     "ul",
+     [
+      "**Verpacken:** {handling} Werktage",
+      "**Unterwegs:** {transit} Tage ab Versand in Toronto"
+     ]
+    ],
+    [
+     "p",
+     "Das sind Richtwerte, keine garantierten Liefertermine. Zollkontrollen und Stoßzeiten können die Lieferung verzögern."
+    ],
+    [
+     "h",
+     "Versandkosten"
+    ],
+    [
+     "p",
+     "Ab {free} Bestellwert ist der Versand kostenlos. Darunter kostet er pauschal {fee} oder den entsprechenden Betrag in deiner Währung, den du im Warenkorb siehst."
+    ],
+    [
+     "h",
+     "Hierhin liefern wir"
+    ],
+    [
+     "p",
+     "Wir liefern in diese {count} Länder:"
+    ],
+    [
+     "countries"
+    ],
+    [
+     "h",
+     "Hierhin können wir nicht liefern"
+    ],
+    [
+     "ul",
+     [
+      "**USA:** Wir liefern nur in die 48 zusammenhängenden Bundesstaaten und nach Washington, D.C. Alaska, Hawaii, US-Außengebiete und Militäradressen (APO/FPO/DPO) sind ausgeschlossen.",
+      "**Alle anderen Länder:** Überseegebiete und abgelegene Inseln beliefern wir nicht, auch wenn sie zu einem Land auf der Liste gehören."
+     ]
+    ],
+    [
+     "p",
+     "Wir prüfen deine Adresse schon im Warenkorb, bevor du bezahlst. Sollte sich später zeigen, dass wir sie doch nicht erreichen, melden wir uns per E-Mail und erstatten dir den vollen Betrag."
+    ],
+    [
+     "h",
+     "Zoll und Einfuhrabgaben"
+    ],
+    [
+     "duties"
+    ],
+    [
+     "p",
+     "Noch Fragen? Schreib uns an {email} oder über unsere [Kontaktseite](/pages/contact)."
+    ]
+   ]
+  },
+  "returns": {
+   "title": "Rückgabe",
+   "description": "Unbenutzte Artikel in vollständiger Originalverpackung kannst du innerhalb von {days} Tagen nach Lieferung zurückgeben.",
+   "blocks": [
+    [
+     "p",
+     "Doch nicht das Richtige? Nach der Lieferung hast du {days} Tage Zeit, eine Rückgabe anzumelden. Einen Grund brauchst du nicht."
+    ],
+    [
+     "form",
+     "returns"
+    ],
+    [
+     "h",
+     "Wenn du es dir anders überlegst"
+    ],
+    [
+     "ul",
+     [
+      "Die Artikel müssen unbenutzt und die Originalverpackung vollständig sein.",
+      "Die Kosten der Rücksendung trägst du.",
+      "Geöffnete Blindboxen können wir nicht zurücknehmen, außer bei Qualitätsmängeln."
+     ]
+    ],
+    [
+     "h",
+     "Wenn etwas beschädigt, fehlerhaft oder falsch ist"
+    ],
+    [
+     "p",
+     "Das geht auf uns. Schick ein Foto und deine Bestellnummer an {email}. Du bekommst Ersatz oder dein Geld zurück und zahlst kein Porto. Das gilt auch für geöffnete Blindboxen."
+    ],
+    [
+     "h",
+     "So läuft die Rückgabe ab"
+    ],
+    [
+     "ol",
+     [
+      "Fülle das Rückgabeformular auf dieser Seite aus.",
+      "Wir bestätigen deine Rückgabe per E-Mail und nennen dir die Adresse in Toronto, Kanada. Bitte warte diese E-Mail ab, bevor du etwas losschickst.",
+      "Schick uns die Artikel zurück.",
+      "Innerhalb von 14 Tagen nach Eingang erstatten wir den Betrag über deine ursprüngliche Zahlungsart."
+     ]
+    ],
+    [
+     "p",
+     "Wenn du es dir anders überlegst, erstatten wir die ursprünglichen Versandkosten nicht. Ist der Artikel beschädigt, fehlerhaft oder falsch, erstatten wir sie."
+    ],
+    [
+     "h",
+     "Deine gesetzlichen Rechte"
+    ],
+    [
+     "p",
+     "Diese Regelung gilt zusätzlich zu deinen gesetzlichen Rechten, zum Beispiel dem 14-tägigen Widerrufsrecht in der EU, und schränkt sie nicht ein."
+    ],
+    [
+     "h",
+     "Dein Vertragspartner"
+    ],
+    [
+     "operator"
+    ],
+    [
+     "p",
+     "Bitte schick keine Rücksendungen an diese Adresse."
+    ]
+   ]
+  },
+  "faq": {
+   "title": "Häufige Fragen",
+   "description": "Kurze Antworten zu Lieferzeit, Ländern, Zoll, Blindboxen, Partner-Sets, Zahlung und Rückgabe.",
+   "blocks": [
+    [
+     "h",
+     "Bestellung und Lieferung"
+    ],
+    [
+     "qa",
+     [
+      [
+       "Von wo wird verschickt?",
+       "Aus Toronto, Kanada."
+      ],
+      [
+       "Wie lange dauert die Lieferung?",
+       "Wir packen deine Bestellung in {handling} Werktagen. Danach ist sie {transit} Tage unterwegs. Beides sind Richtwerte."
+      ],
+      [
+       "Liefert ihr in mein Land?",
+       "Wir liefern in {count} Länder. Die ganze Liste findest du unter [Versand](/pages/shipping)."
+      ],
+      [
+       "Liefert ihr nach Alaska, Hawaii oder an Militäradressen?",
+       "Im Moment nicht. In den USA liefern wir in die 48 zusammenhängenden Bundesstaaten und nach Washington, D.C."
+      ],
+      [
+       "Was kostet der Versand?",
+       "Ab {free} nichts, darunter pauschal {fee}."
+      ],
+      [
+       "Muss ich Zoll zahlen?",
+       "{duties}"
+      ],
+      [
+       "Bekomme ich eine Sendungsnummer?",
+       "Ja. Wir schicken sie dir per E-Mail, sobald deine Bestellung unterwegs ist."
+      ],
+      [
+       "Kann ich meine Bestellung ändern oder stornieren?",
+       "Ja. Schreib uns so schnell wie möglich mit deiner Bestellnummer an {email}, dann ändern oder stornieren wir sie mit dir. Ist sie schon unterwegs, kannst du sie immer noch [zurückgeben](/pages/returns)."
+      ]
+     ]
+    ],
+    [
+     "h",
+     "Produkte"
+    ],
+    [
+     "qa",
+     [
+      [
+       "Wer sind Bubu und Dudu?",
+       "Bubu ist der braune Bär, Dudu der weiße Panda. In China heißt Dudu „Yier“ (一二), deshalb steht dieser Name manchmal auf der Verpackung."
+      ],
+      [
+       "Kann ich mir den Inhalt einer Blindbox aussuchen?",
+       "Nein, welches Motiv drin ist, bleibt eine Überraschung."
+      ],
+      [
+       "Was ist ein Partner-Set?",
+       "Ein Bubu und ein Dudu zusammen, 20 % günstiger als beide einzeln."
+      ],
+      [
+       "Kann ich eine Grußkarte dazulegen lassen?",
+       "Ja, kostenlos. Schreib deinen Text einfach vor dem Bezahlen in den Warenkorb."
+      ]
+     ]
+    ],
+    [
+     "h",
+     "Zahlung und Rückgabe"
+    ],
+    [
+     "qa",
+     [
+      [
+       "Wie kann ich bezahlen?",
+       "Die Zahlung läuft über Stripe. Dort siehst du, welche Zahlungsarten dir zur Verfügung stehen. Deine Kartennummer bekommen wir nie zu sehen."
+      ],
+      [
+       "In welcher Währung wird abgebucht?",
+       "Unsere Preise sind in US-Dollar festgelegt. Beträge mit „≈“ sind Schätzwerte. Im Warenkorb steht, in welcher Währung abgebucht wird."
+      ],
+      [
+       "Kann ich etwas zurückgeben?",
+       "Ja, innerhalb von {days} Tagen nach Lieferung, wenn der Artikel unbenutzt und die Verpackung vollständig ist. Das Rückporto zahlst du. Mehr dazu unter [Rückgabe](/pages/returns)."
+      ],
+      [
+       "Kann ich eine geöffnete Blindbox zurückgeben?",
+       "Nur bei einem Qualitätsmangel."
+      ],
+      [
+       "Was, wenn etwas beschädigt oder falsch ankommt?",
+       "Schick ein Foto an {email}. Du bekommst Ersatz oder dein Geld zurück, ohne Portokosten für dich."
+      ]
+     ]
+    ]
+   ]
+  },
+  "about": {
+   "title": "Über uns",
+   "description": "Bubu & Dudu Plüsch, Blindboxen, Taschen und Geschenke im Doppelpack, verschickt aus Toronto.",
+   "blocks": [
+    [
+     "lead",
+     "{tagline}"
+    ],
+    [
+     "p",
+     "Bubu & Dudu Land ist ein Online-Geschenkeladen für Plüsch, Blindboxen, Taschen und kleine Andenken mit Bubu und Dudu. Vieles gibt es als Partner-Set, damit jeder von euch eins behalten kann."
+    ],
+    [
+     "h",
+     "Unsere Geschichte"
+    ],
+    [
+     "p",
+     "[TODO: Rachel 确认]"
+    ],
+    [
+     "h",
+     "So arbeiten wir"
+    ],
+    [
+     "ul",
+     [
+      "Wir packen in Toronto, Kanada, und liefern in {count} Länder.",
+      "Eine Grußkarte legen wir auf Wunsch kostenlos dazu.",
+      "Unbenutzte Artikel nehmen wir innerhalb von {days} Tagen nach Lieferung zurück."
+     ]
+    ],
+    [
+     "h",
+     "Wer hinter dem Shop steht"
+    ],
+    [
+     "operator"
+    ],
+    [
+     "p",
+     "Schreib uns gern an {email} oder über die [Kontaktseite](/pages/contact)."
+    ]
+   ]
+  },
+  "contact": {
+   "title": "Kontakt",
+   "description": "Fragen zu Bestellung, Rückgabe oder Produkten? Schreib uns.",
+   "blocks": [
+    [
+     "p",
+     "Schreib uns an {email} oder direkt hier. Wenn es um eine Bestellung geht, gib bitte die Bestellnummer an."
+    ],
+    [
+     "form",
+     "contact"
+    ],
+    [
+     "p",
+     "Wir antworten während unserer Arbeitszeiten."
+    ],
+    [
+     "p",
+     "Du möchtest etwas zurückgeben? Dann nutze bitte das [Rückgabeformular](/pages/returns)."
+    ],
+    [
+     "h",
+     "Angaben zum Unternehmen"
+    ],
+    [
+     "operator"
+    ],
+    [
+     "p",
+     "Das ist unser Firmensitz. Bitte schick keine Rücksendungen hierher."
+    ]
+   ]
+  }
+ },
+ "forms": {
+  "name": "Dein Name",
+  "email": "E-Mail",
+  "order": "Bestellnummer",
+  "order_hint": "Sie steht in deiner Bestellbestätigung.",
+  "order_optional": "Bestellnummer (optional)",
+  "reason": "Grund (optional)",
+  "message": "Nachricht",
+  "sending": "Wird gesendet …",
+  "back": "Zurück",
+  "error": "Das hat leider nicht geklappt. Versuch es noch einmal oder schreib an {email}.",
+  "returns_title": "Rückgabe anmelden",
+  "returns_open": "Vertrag widerrufen oder Artikel zurückgeben",
+  "returns_items": "Welche Artikel? (leer lassen für die ganze Bestellung)",
+  "returns_next": "Weiter",
+  "returns_check": "Stimmt alles?",
+  "returns_confirm": "Widerruf oder Rückgabe bestätigen",
+  "returns_done": "Deine Anfrage ist da",
+  "returns_done_text": "Deine Referenz: {ref}, eingegangen am {date}. Wir melden uns per E-Mail mit den nächsten Schritten. Bitte schick bis dahin nichts zurück.",
+  "email_yes": "Eine Bestätigung ist unterwegs an {to}.",
+  "email_no": "Die Bestätigung konnte gerade nicht verschickt werden. Bitte notiere dir die Referenz.",
+  "contact_title": "Schreib uns",
+  "contact_send": "Nachricht senden",
+  "contact_done": "Danke, deine Nachricht ist da!",
+  "contact_done_text": "Wir antworten an {to}."
+ },
+ "chat": {
+  "title": "Dudu (Yier)",
+  "role": "Hilft dir im Shop",
+  "hello": "Hallo, ich bin Dudu! Tippe auf eine Frage oder schreib uns eine Nachricht. Ein echter Mensch antwortet dir während unserer Arbeitszeiten per E-Mail.",
+  "message": "Nachricht schreiben",
+  "back": "Zurück zu den Fragen",
+  "questions": "Schnelle Fragen"
+ }
+}

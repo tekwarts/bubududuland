@@ -1,10 +1,23 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Lock, Minus, Plus, ShoppingBag, Sparkles, Stamp, Tag, Trash2, X } from "lucide-react";
 import { createCheckoutSession, validatePromoCode } from "../api/client";
 import { maxQuantity, useCart } from "../context/CartContext";
 import { useLocale } from "../context/LocaleContext";
 import { PARK_ZONES } from "../data/parkZones";
+import { useSiteSettings } from "../context/useSiteSettings";
 import ProductVisual from "./ProductVisual";
+import ShippingAddressForm, { EMPTY_ADDRESS } from "./ShippingAddressForm";
+
+// Kept for this browser tab only, so coming back from the payment page doesn't lose it.
+const ADDRESS_KEY = "bubududuland_ship_to";
+
+function readAddress() {
+  try {
+    return { ...EMPTY_ADDRESS, ...JSON.parse(sessionStorage.getItem(ADDRESS_KEY) || "{}") };
+  } catch {
+    return EMPTY_ADDRESS;
+  }
+}
 
 export default function CartDrawer({ checkoutMode }) {
   const {
@@ -27,7 +40,10 @@ export default function CartDrawer({ checkoutMode }) {
     unitAmount,
     formatCharge,
   } = useCart();
-  const { t, formatPrice, formatUsd, isUsd, currency, localize, landName } = useLocale();
+  const { t, formatPrice, formatUsd, isUsd, currency, localize, landName, detected } = useLocale();
+  const site = useSiteSettings();
+  const [address, setAddress] = useState(readAddress);
+  const addressForm = useRef(null);
 
   const [promoInput, setPromoInput] = useState(promoCode);
   const [promoStatus, setPromoStatus] = useState("");
@@ -53,6 +69,24 @@ export default function CartDrawer({ checkoutMode }) {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen, setIsOpen]);
+
+  // Start with the visitor's own country when we ship there.
+  useEffect(() => {
+    const country = detected?.country;
+    if (country && site.shipping_countries.includes(country)) {
+      setAddress((a) => (a.country ? a : { ...a, country }));
+    }
+  }, [detected, site.shipping_countries]);
+
+  const changeAddress = (next) => {
+    setAddress(next);
+    setCheckoutError("");
+    try {
+      sessionStorage.setItem(ADDRESS_KEY, JSON.stringify(next));
+    } catch {
+      // storage unavailable: the address just won't survive a reload
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -81,6 +115,7 @@ export default function CartDrawer({ checkoutMode }) {
 
   const handleCheckout = async () => {
     setCheckoutError("");
+    if (addressForm.current && !addressForm.current.reportValidity()) return;
     setSubmitting(true);
     try {
       const payload = {
@@ -92,11 +127,12 @@ export default function CartDrawer({ checkoutMode }) {
         gift_note: giftNote.trim(),
         promo_code: promoCode,
         currency: chargeCurrency,
+        shipping_address: address,
       };
       const session = await createCheckoutSession(payload);
       window.location.href = session.checkout_url;
     } catch (err) {
-      setCheckoutError(err.message || "Unable to start checkout.");
+      setCheckoutError(err.code ? t(`ship.error.${err.code}`) : err.message || "Unable to start checkout.");
       setSubmitting(false);
     }
   };
@@ -310,6 +346,10 @@ export default function CartDrawer({ checkoutMode }) {
                   </div>
                 )}
               </form>
+
+              <form ref={addressForm} onSubmit={(e) => { e.preventDefault(); handleCheckout(); }}>
+                <ShippingAddressForm value={address} onChange={changeAddress} />
+              </form>
             </>
           )}
         </div>
@@ -356,7 +396,7 @@ export default function CartDrawer({ checkoutMode }) {
             </div>
 
             {checkoutError && (
-              <div style={{ color: "#d62828", fontSize: "0.84rem", fontWeight: 700, marginBottom: 10 }}>
+              <div role="alert" style={{ color: "#d62828", fontSize: "0.84rem", fontWeight: 700, marginBottom: 10 }}>
                 {checkoutError}
               </div>
             )}

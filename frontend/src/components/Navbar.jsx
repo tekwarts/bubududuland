@@ -1,13 +1,15 @@
 import { Heart, ShieldCheck, ShoppingBag, UserRound } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
-import { BRAND_NAME, TAGLINE } from "../config/site";
+import { BRAND_NAME } from "../config/site";
 import { useLocale } from "../context/LocaleContext";
+import { activeAnnouncement, useSiteSettings } from "../context/useSiteSettings";
 import LocaleSwitcher from "./LocaleSwitcher";
 
 export default function Navbar({ savedOnly, onToggleSavedOnly }) {
   const { setIsOpen, totals, savedIds } = useCart();
-  const { t, formatPrice } = useLocale();
+  const { t, formatPrice, language } = useLocale();
+  const notice = activeAnnouncement(useSiteSettings(), language);
   const { user } = useAuth();
   const path = window.location.pathname.replace(/\/+$/, "");
   const onAccountPage = path === "/account";
@@ -25,10 +27,11 @@ export default function Navbar({ savedOnly, onToggleSavedOnly }) {
 
   return (
     <>
-      <div className="announcement-bar pb-ticker" aria-label={t("announce", { amount: formatPrice(5000) })}>
+      <div className="announcement-bar pb-ticker" aria-label={[notice, t("announce", { amount: formatPrice(5000) })].filter(Boolean).join(" • ")}>
         <div className="pb-ticker-track" aria-hidden="true">
           {[0, 1].map((copy) => (
             <span key={copy} className="pb-ticker-group">
+              {notice && <span>{notice}</span>}
               <span>{t("ticker.1", { amount: formatPrice(5000) })}</span>
               <span>{t("ticker.2")}</span>
               <span>{t("ticker.3")}</span>
@@ -47,7 +50,7 @@ export default function Navbar({ savedOnly, onToggleSavedOnly }) {
               <div className="brand-title font-display">
                 {BRAND_NAME.split(" & ")[0]} <span className="brand-amp">&amp;</span> {BRAND_NAME.split(" & ")[1]}
               </div>
-              <div className="brand-sub">{TAGLINE}</div>
+              <div className="brand-sub">{t("brand.tagline")}</div>
             </div>
           </a>
 

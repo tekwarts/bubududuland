@@ -12,7 +12,7 @@
   {"slug": "pins-keychains", "title": "Pins & Keychains", "category": "Pins & Keychains",
    "description": "Bubu & Dudu keychains, phone straps and small charms. Little gifts to carry everywhere."},
   {"slug": "pairs", "title": "Matching Pairs", "pairs": true,
-   "description": "One Bubu, one Dudu: matching pairs for you and your person, 20% less than buying the two separately."},
+   "description": "One Bubu, one Dudu: matching pairs for you and your loved one, 20% less than buying the two separately."},
   {"slug": "under-30", "title": "Gifts Under $30", "max_price_cents": 3000,
    "description": "Bubu & Dudu gifts under $30: charms, keychains, blind boxes and small surprises."}
 ]

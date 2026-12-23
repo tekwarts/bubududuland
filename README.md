@@ -117,12 +117,12 @@ cd backend && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/python 
 - `BUBUDUDU10` — 10% off
 - `COUPLE15` — 15% off
 - `GRANDTOUR20` — 20% off (unlocked when your bag includes souvenirs from all 5 Park Lands)
-- Orders $50+ unlock Free Express Shipping automatically.
+- Orders $50+ unlock free shipping automatically.
 
 ## Stripe Payments
 
 1. Put your secret key in `backend/.env`: `STRIPE_SECRET_KEY=sk_test_...` (use `sk_live_...` in production).
-2. Checkout creates a Stripe Checkout Session in USD (collects shipping address, applies promo coupons) and saves an
+2. Checkout creates a Stripe Checkout Session in USD (the shipping address is collected and checked in the bag first, see below; applies promo coupons) and saves an
    order. With `STRIPE_ADAPTIVE_PRICING=true`, Stripe shows the shopper their local currency at checkout
    (also enable Adaptive Pricing in Stripe Dashboard → Settings → Payments).
 3. Add a webhook endpoint in Stripe Dashboard → Developers → Webhooks: `https://<your-domain>/api/checkout/webhook`, events
@@ -152,3 +152,15 @@ Notes:
 - Visitor country comes from Vercel's `X-Vercel-IP-Country` header, so no external GeoIP call is needed there.
 - Uploads are limited to 4 MB (Vercel Functions accept bodies up to 4.5 MB).
 - The first request seeds the 25 starter souvenirs into Redis; after that the admin page is the source of truth.
+
+## Shipping rules and trust pages
+
+- `config/shipping.json` — the countries we ship to, US states, postcode formats and blocked postcodes. The address is
+  asked for in the bag and checked in `backend/app/shipping.py` before a Stripe session is created; Stripe's page can't
+  change it. `remote_suggested` is only enforced once `remote_confirmed` is `true`.
+- `config/pages/<en|de|fr|es>.json` — text of `/pages/shipping`, `returns`, `faq`, `about` and `contact`.
+- Return and contact forms post to `/api/support/*`, are stored in the database and emailed to the shop (needs
+  `RESEND_API_KEY`).
+- `/admin` → **Orders & returns**: add a tracking number (emails the customer), approve or decline returns, mark parcels
+  received and refunds done. Refunds themselves are made in Stripe. Approving needs a return address, which is entered
+  there, stored in the database only and emailed to approved customers.

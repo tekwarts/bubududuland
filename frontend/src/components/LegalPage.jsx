@@ -2,8 +2,9 @@
 // so there is a single authoritative version. Linked from the footer and from the
 // Google sign-in consent screen (Google requires a public privacy policy).
 
-const CONTACT = "eddie.li.cs@gmail.com";
-const UPDATED = "December 14, 2026";
+import { CONTACT_EMAIL as CONTACT, OPERATOR_LINE } from "../config/site";
+
+const UPDATED = "December 22, 2026";
 
 function Privacy() {
   return (
@@ -23,6 +24,10 @@ function Privacy() {
           your card number.
         </li>
         <li>
+          <strong>When you contact us or ask for a return:</strong> your name, email address, order number and
+          what you write in the form.
+        </li>
+        <li>
           <strong>Saved keepsakes:</strong> the products you heart, so they appear on all your devices.
         </li>
         <li>
@@ -40,8 +45,8 @@ function Privacy() {
 
       <h2 className="account-h2">Who we share it with</h2>
       <p>
-        Only the services that run the shop: Stripe (payments), Google Cloud (hosting and database), and the
-        carrier that delivers your parcel. Each handles your data under its own privacy terms.
+        Only the services that run the shop: Stripe (payments), Google Cloud (hosting and database), Resend
+        (order and support emails), and the carrier that delivers your parcel. Each handles your data under its own privacy terms.
       </p>
 
       <h2 className="account-h2">Cookies</h2>
@@ -78,8 +83,18 @@ function Terms() {
 
       <h2 className="account-h2">Shipping and returns</h2>
       <p>
-        Delivery times are estimates. If something arrives damaged or isn't what you ordered, email us within
-        30 days of delivery and we'll make it right.
+        We pack orders in Toronto, Canada, in 3–7 business days. They then spend 10–20 days in transit. These
+        times are estimates. We ship to the countries listed on our <a href="/pages/shipping">shipping page</a>.
+        In the United States we ship to the 48 contiguous states and Washington, D.C. only. We don't ship to
+        overseas territories or remote islands. We pay duties and import taxes on orders to the United
+        States. For other countries they are not included and may be payable by the recipient.
+      </p>
+      <p>
+        You can return unused items, with their original packaging complete, within 14 days of delivery for any
+        reason. You pay the return postage and we don't refund the original shipping fee. Opened blind boxes can't be returned unless there is a quality
+        problem. If something arrives damaged, faulty or isn't what you ordered, email us: we'll replace or
+        refund it, including the original shipping fee, and cover the postage. See <a href="/pages/returns">Returns</a> for how it works. None of this
+        limits your rights under the law where you live.
       </p>
 
       <h2 className="account-h2">Your account</h2>
@@ -92,6 +107,7 @@ function Terms() {
       <p>
         Questions? Email <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
       </p>
+      <p>{OPERATOR_LINE}.</p>
     </>
   );
 }
